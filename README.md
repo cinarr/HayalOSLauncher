@@ -1,58 +1,59 @@
-# HayalOS Launcher
+# HAYALOS — Beyond the Screen
 
-**Beyond the Screen** — Android TV / Android TV Box launcher, Android 8.0+ (API 26+).
+Native Android HOME launcher project for Android TV and Android TV Box. Minimum Android version: 8.0 (API 26). The source is Kotlin + Jetpack Compose.
 
-## What is included
+## Included in this repository
 
-- Native Android HOME launcher entry and Android TV Leanback discovery.
-- Adaptive dark premium interface, HayalOS H mark, hero area and floating dock.
-- Installed-app discovery and launch, searchable application library.
-- Quick control panel with safe links to Android Wi-Fi, Bluetooth, display and sound controls.
-- Notification center backed by Android `NotificationListenerService` (user must grant access).
-- Categorized, locally persisted preference controls in SharedPreferences.
-- Live/video navigation areas that act as organized shortcuts; no TV channels or streaming service is bundled.
-- GitHub Actions workflow that builds and uploads a debug APK artifact.
+- Android HOME intent filter and Android TV Leanback discovery.
+- Animated HayalOS opening screen and custom vector H launcher icon.
+- Seven selectable visual presets: Sinematik, Neon Evren, OLED Minimal, Premium Cam, Dashboard, Uzay Derinliği and Klasik TV. Presets change the accent palette and persist locally.
+- Home screen with hero area, installed-app strip, smart information cards and floating dock.
+- Installed launcher-app discovery, app search and app launching.
+- Live/video areas that organize shortcuts to apps installed by the device owner. No channels or paid streams are bundled.
+- Quick settings shortcuts for Android Wi-Fi, Bluetooth, display, sound and notification-access settings.
+- Optional notification listener bridge. The user must explicitly grant notification access.
+- Categorized settings catalog with locally persisted toggles and safe Android settings shortcuts.
+- GitHub Actions workflow for a debug APK artifact.
 
-## Build APK on GitHub (phone-only workflow)
+## Build the APK using only a phone
 
-1. Create a GitHub repository and upload the **contents** of this folder (not the parent folder) to its root.
-2. Open the repository's **Actions** tab. Allow workflows if GitHub asks.
-3. Choose **HayalOS Android APK** and tap **Run workflow**, or push a commit to `main` / `master`.
-4. Open the completed workflow run, scroll to **Artifacts**, and download `HayalOS-debug-APK`.
-5. Extract the ZIP and install the APK on the Android TV / TV Box. Enable installation from the file manager/browser if Android asks.
-6. Press Home and choose HayalOS as the home app when prompted. You can change the default Home app later in Android settings.
+1. Create a new repository on GitHub.
+2. Upload the **contents** of this folder to the repository root. The `.github/workflows/android.yml` file must remain inside `.github/workflows/`.
+3. Open the repository's **Actions** tab and enable workflows if GitHub asks.
+4. Select **HayalOS Android APK** and tap **Run workflow**. A push to `main` or `master` also starts a build.
+5. When the run completes successfully, open it and download **HayalOS-debug-APK** under Artifacts.
+6. Extract the artifact ZIP and install the APK on the TV / TV Box. Android may require enabling installation from the app used to download or open the APK.
+7. Press the Home button and select HayalOS as the Home app. The exact chooser/settings path differs by device manufacturer.
 
-The artifact is a **debug APK** for testing/sideloading. A distributable release build should be signed with a private keystore stored in GitHub Actions Secrets; never commit the keystore or passwords.
+## Local build
 
-## Build locally
-
-Requires JDK 17 and Gradle 8.9:
+Requires JDK 17, Android SDK platform 35 and Gradle 8.9:
 
 ```bash
-gradle clean assembleDebug
+gradle --no-daemon clean assembleDebug
 ```
 
-APK output: `app/build/outputs/apk/debug/app-debug.apk`.
+Output: `app/build/outputs/apk/debug/app-debug.apk`.
 
-## Permissions and Android limitations
+## Important Android limitations
 
-- Notification access is optional and must be granted by the user in Android settings. Without it, the notification panel remains empty.
-- Wi-Fi, Bluetooth, display and other protected system controls open the device's native settings where Android restricts direct control.
-- Brightness, HDMI/CEC, USB status, media-session metadata and device-specific TV inputs differ across vendors; unsupported controls are not faked.
-- The Dynamic Island concept is represented by the launcher's own in-app status/notification surfaces. It is not a privileged system overlay.
-- Weather, live TV channels and video streams are not bundled. A provider app or a separately configured service is required.
-
-## Compatibility
-
-Minimum SDK 26 (Android 8.0). The project targets API 28 to preserve broad legacy TV-box compatibility while compiling against SDK 35. Test on the actual target device: TV vendors customize package visibility, HOME selection, notification access and remote-control behavior.
+- This is a native launcher foundation, not a replacement Android operating system or firmware.
+- Notification access is optional and must be granted manually in Android settings.
+- Wi-Fi, Bluetooth, display and other protected controls open Android's own settings screens when direct control is restricted.
+- The smart cards currently show local time, date and installed-app count. Weather, calendar account sync, media-session cards, USB state and provider-specific live content are not implemented in this first build.
+- The dock is a working fixed navigation dock in this build; user drag-reordering and per-item pin management remain future work.
+- The Dynamic Island concept is an in-launcher UI surface, not a privileged overlay above other apps.
+- Hardware, remote-control focus behavior, Home-app selection and vendor package visibility must be tested on the actual TV / TV Box model.
+- The workflow produces a debug APK for testing. A public release needs a private signing keystore stored in GitHub Secrets. Never commit keystores or passwords.
 
 ## Project structure
 
-- `app/src/main/AndroidManifest.xml` — HOME / Leanback declarations and notification listener.
-- `app/src/main/java/com/hayalos/launcher/MainActivity.kt` — launcher UI, navigation, app discovery, settings and panels.
-- `app/src/main/java/com/hayalos/launcher/service/` — optional notification bridge.
-- `.github/workflows/android.yml` — GitHub Actions APK pipeline.
+- `app/src/main/AndroidManifest.xml` — HOME / DEFAULT / LEANBACK filters and optional notification service.
+- `app/src/main/java/com/hayalos/launcher/MainActivity.kt` — launcher screens, presets, app library, dock, cards, settings and system shortcuts.
+- `app/src/main/java/com/hayalos/launcher/service/HayalNotificationListener.kt` — optional notification bridge.
+- `app/src/main/res/` — launcher vector icon and theme resources.
+- `.github/workflows/android.yml` — GitHub Actions build and APK artifact upload.
 
-## Roadmap
+## Before calling it production-ready
 
-This is the first complete buildable foundation, not a claim that every advanced Android feature is already implemented. Next production milestones: reorderable dock persistence, real wallpaper picker, media-session integration, weather provider configuration, backup/restore export, profiles, and signed release automation.
+Run the GitHub Actions build, install on at least one Android 8 TV Box and one newer Android TV device, and test every screen with the actual remote. The repository is not claiming a successful build until GitHub Actions reports success.

@@ -1,17 +1,12 @@
 package com.hayalos.launcher
 
-import android.app.Activity
-import android.app.AlertDialog
-import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
-import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
-import android.content.pm.ApplicationInfo
-import android.content.pm.PackageManager
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
@@ -22,13 +17,10 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -58,8 +50,10 @@ import java.util.Locale
 private val Night = Color(0xFF080D18)
 private val Panel = Color(0xFF111D30)
 private val Panel2 = Color(0xFF192A42)
-private val Cyan = Color(0xFF39DDF2)
-private val Violet = Color(0xFF8C78FF)
+private val AccentColor = mutableStateOf(Color(0xFF39DDF2))
+private val VioletColor = mutableStateOf(Color(0xFF8C78FF))
+private val Cyan: Color get() = AccentColor.value
+private val Violet: Color get() = VioletColor.value
 private val White = Color(0xFFF3F7FF)
 private val Muted = Color(0xFF9AAAC1)
 
@@ -79,6 +73,7 @@ data class SettingItem(val title: String, val detail: String, val group: String,
 fun HayalOSApp() {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences("hayalos_preferences", Context.MODE_PRIVATE) }
+    LaunchedEffect(Unit) { applyStyle(prefs.getString("selected_style", "Sinematik") ?: "Sinematik") }
     var page by remember { mutableStateOf("home") }
     var quickPanel by remember { mutableStateOf(false) }
     var showNotifications by remember { mutableStateOf(false) }
@@ -88,9 +83,15 @@ fun HayalOSApp() {
     var booting by remember { mutableStateOf(true) }
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(1450); booting = false }
     val apps = remember(refresh) { loadApps(context) }
-    val categories = listOf("Görünüm", "Ana ekran", "Dock", "Kartlar", "Dynamic Island", "Bildirimler", "Animasyonlar", "Ses", "Uygulamalar", "Ekran", "Kumanda", "Erişilebilirlik", "Gizlilik", "Yedekleme", "Sistem", "Gelişmiş")
+    val categories = listOf("Hazır stiller", "Görünüm", "Ana ekran", "Dock", "Kartlar", "Dynamic Island", "Bildirimler", "Animasyonlar", "Ses", "Uygulamalar", "Ekran", "Kumanda", "Erişilebilirlik", "Gizlilik", "Yedekleme", "Sistem", "Gelişmiş")
     val settings = remember { buildSettings() }
-    val isTv = remember { context.packageManager.hasSystemFeature("android.software.leanback") }
+    BackHandler(enabled = true) {
+        when {
+            showNotifications -> showNotifications = false
+            quickPanel -> quickPanel = false
+            page != "home" -> page = "home"
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Night, Color(0xFF0C1830), Color(0xFF11152B))))) {
         if (booting) {
@@ -168,7 +169,7 @@ private fun TopBar(onQuick: () -> Unit, onNotifications: () -> Unit, onSettings:
 @Composable
 private fun HeaderIcon(icon: ImageVector, label: String, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
-    Column(Modifier.padding(start = 5.dp).clip(RoundedCornerShape(13.dp)).background(if (focused) Panel2 else Color.Transparent).clickable(onClick = onClick).onFocusChanged { focused = it.isFocused }.focusable().padding(horizontal = 13.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.padding(start = 5.dp).clip(RoundedCornerShape(13.dp)).background(if (focused) Panel2 else Color.Transparent).onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick).padding(horizontal = 13.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, null, tint = if (focused) Cyan else Muted, modifier = Modifier.size(20.dp))
         Text(label, color = Muted, fontSize = 9.sp)
     }
@@ -181,7 +182,7 @@ private fun HomeScreen(apps: List<TvApp>, prefs: android.content.SharedPreferenc
     Column(Modifier.fillMaxSize().padding(bottom = 88.dp)) {
         Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1.08f).padding(end = 25.dp)) {
-                Text("PAZARTESİ • ${SimpleDateFormat("d MMMM yyyy", Locale("tr")).format(Date()).uppercase(Locale("tr"))}", color = Cyan, fontSize = 11.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
+                Text("${SimpleDateFormat("EEEE • d MMMM yyyy", Locale("tr")).format(Date()).uppercase(Locale("tr"))}", color = Cyan, fontSize = 11.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(13.dp))
                 Text(featured[hero % featured.size], color = White, fontSize = 35.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
@@ -213,6 +214,27 @@ private fun HomeScreen(apps: List<TvApp>, prefs: android.content.SharedPreferenc
             items(apps.take(10), key = { it.packageName }) { app -> AppTile(app, { onLaunch(app) }) }
             item { AddTile { onPage("apps") } }
         }
+        Spacer(Modifier.height(14.dp))
+        Text("AKILLI KARTLAR", color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SmartInfoCard("SAAT", nowTime(), "Yerel cihaz saati", Icons.Default.Schedule, Modifier.weight(1f))
+            SmartInfoCard("TARİH", SimpleDateFormat("d MMMM yyyy", Locale("tr")).format(Date()), "Takvim bilgisi", Icons.Default.CalendarMonth, Modifier.weight(1f))
+            SmartInfoCard("UYGULAMA", "${apps.size} uygulama", "Kurulu başlatıcılar", Icons.Default.Apps, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun SmartInfoCard(title: String, value: String, detail: String, icon: ImageVector, modifier: Modifier = Modifier) {
+    Row(modifier.height(66.dp).clip(RoundedCornerShape(14.dp)).background(Panel.copy(alpha = .9f)).border(1.dp, Color(0x2239DDF2), RoundedCornerShape(14.dp)).padding(horizontal = 13.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, tint = Cyan, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = Muted, fontSize = 8.sp, letterSpacing = 1.sp)
+            Text(value, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, color = Muted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -220,8 +242,8 @@ private fun HomeScreen(apps: List<TvApp>, prefs: android.content.SharedPreferenc
 private fun AppTile(app: TvApp, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (focused) 1.06f else 1f, tween(140), label = "tile-scale")
-    Column(Modifier.width(94.dp).scale(scale).clip(RoundedCornerShape(17.dp)).background(if (focused) Panel2 else Panel.copy(alpha = .88f)).border(if (focused) 1.5.dp else 1.dp, if (focused) Cyan else Color(0x223B5975), RoundedCornerShape(17.dp)).onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick).focusable().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        androidx.compose.foundation.Image(app.icon.toBitmapImage(), null, Modifier.size(42.dp))
+    Column(Modifier.width(94.dp).scale(scale).clip(RoundedCornerShape(17.dp)).background(if (focused) Panel2 else Panel.copy(alpha = .88f)).border(if (focused) 1.5.dp else 1.dp, if (focused) Cyan else Color(0x223B5975), RoundedCornerShape(17.dp)).onFocusChanged { focused = it.isFocused }.clickable(onClick = onClick).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        androidx.compose.foundation.Image(remember(app.packageName) { app.icon.toBitmapImage() }, null, Modifier.size(42.dp))
         Spacer(Modifier.height(8.dp))
         Text(app.label, color = White, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -229,7 +251,7 @@ private fun AppTile(app: TvApp, onClick: () -> Unit) {
 
 @Composable
 private fun AddTile(onClick: () -> Unit) {
-    Column(Modifier.width(94.dp).height(95.dp).clip(RoundedCornerShape(17.dp)).background(Color(0x55111D30)).border(1.dp, Color(0x4439DDF2), RoundedCornerShape(17.dp)).clickable(onClick = onClick).focusable().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+    Column(Modifier.width(94.dp).height(95.dp).clip(RoundedCornerShape(17.dp)).background(Color(0x55111D30)).border(1.dp, Color(0x4439DDF2), RoundedCornerShape(17.dp)).clickable(onClick = onClick).padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Icon(Icons.Default.Add, null, tint = Cyan, modifier = Modifier.size(30.dp)); Text("Daha fazla", color = Muted, fontSize = 10.sp)
     }
 }
@@ -258,7 +280,7 @@ private fun BottomDock(onApps: () -> Unit, onLive: () -> Unit, onVideo: () -> Un
 @Composable
 private fun DockButton(label: String, icon: ImageVector, active: Boolean, onClick: () -> Unit) {
     var focus by remember { mutableStateOf(false) }
-    Column(Modifier.clip(RoundedCornerShape(13.dp)).background(if (active || focus) Panel2 else Color.Transparent).onFocusChanged { focus = it.isFocused }.clickable(onClick = onClick).focusable().padding(horizontal = 15.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.clip(RoundedCornerShape(13.dp)).background(if (active || focus) Panel2 else Color.Transparent).onFocusChanged { focus = it.isFocused }.clickable(onClick = onClick).padding(horizontal = 15.dp, vertical = 7.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(icon, null, tint = if (active || focus) Cyan else Muted, modifier = Modifier.size(20.dp))
         Text(label, color = if (active || focus) White else Muted, fontSize = 9.sp)
     }
@@ -282,8 +304,8 @@ private fun AppLibrary(apps: List<TvApp>, search: String, onSearch: (String) -> 
 @Composable
 private fun AppLibraryTile(app: TvApp, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focus by remember { mutableStateOf(false) }
-    Row(modifier.height(70.dp).clip(RoundedCornerShape(14.dp)).background(if (focus) Panel2 else Panel).border(1.dp, if (focus) Cyan else Color.Transparent, RoundedCornerShape(14.dp)).onFocusChanged { focus = it.isFocused }.clickable(onClick = onClick).focusable().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.foundation.Image(app.icon.toBitmapImage(), null, Modifier.size(38.dp)); Spacer(Modifier.width(9.dp)); Text(app.label, color = White, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Row(modifier.height(70.dp).clip(RoundedCornerShape(14.dp)).background(if (focus) Panel2 else Panel).border(1.dp, if (focus) Cyan else Color.Transparent, RoundedCornerShape(14.dp)).onFocusChanged { focus = it.isFocused }.clickable(onClick = onClick).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.foundation.Image(remember(app.packageName) { app.icon.toBitmapImage() }, null, Modifier.size(38.dp)); Spacer(Modifier.width(9.dp)); Text(app.label, color = White, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -294,7 +316,7 @@ private fun ContentScreen(title: String, subtitle: String, cards: List<String>, 
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             cards.forEachIndexed { i, item ->
-                Column(Modifier.weight(1f).height(180.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Panel2, Color(0xFF202348)))).border(1.dp, Color(0x3339DDF2), RoundedCornerShape(20.dp)).clickable(onClick = onApps).focusable().padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f).height(180.dp).clip(RoundedCornerShape(20.dp)).background(Brush.linearGradient(listOf(Panel2, Color(0xFF202348)))).border(1.dp, Color(0x3339DDF2), RoundedCornerShape(20.dp)).clickable(onClick = onApps).padding(18.dp), verticalArrangement = Arrangement.SpaceBetween) {
                     Icon(if (i % 2 == 0) Icons.Default.PlayCircle else Icons.Default.LiveTv, null, tint = Cyan, modifier = Modifier.size(30.dp)); Text(item, color = White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -320,7 +342,7 @@ private fun QuickPanel(context: Context, onClose: () -> Unit, onSettings: () -> 
 }
 @Composable
 private fun QuickItem(title: String, icon: ImageVector, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Panel2).clickable(onClick = onClick).focusable().padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(icon, null, tint = Cyan); Spacer(Modifier.width(13.dp)); Text(title, color = White, fontSize = 13.sp) }
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(13.dp)).background(Panel2).clickable(onClick = onClick).padding(15.dp), verticalAlignment = Alignment.CenterVertically) { Icon(icon, null, tint = Cyan); Spacer(Modifier.width(13.dp)); Text(title, color = White, fontSize = 13.sp) }
 }
 
 @Composable
@@ -345,7 +367,7 @@ private fun SettingsScreen(categories: List<String>, selected: String, onSelect:
             Text("HAYALOS", color = Cyan, fontSize = 11.sp, letterSpacing = 2.sp, modifier = Modifier.padding(12.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(3.dp)) { items(categories) { category ->
                 val active = selected == category
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (active) Panel2 else Color.Transparent).clickable { onSelect(category) }.focusable().padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(if (active) Panel2 else Color.Transparent).clickable { onSelect(category) }.padding(horizontal = 12.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(6.dp).clip(CircleShape).background(if (active) Cyan else Muted)); Spacer(Modifier.width(10.dp)); Text(category, color = if (active) White else Muted, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
                 }
             } }
@@ -372,6 +394,12 @@ private fun SettingsScreen(categories: List<String>, selected: String, onSelect:
                                 openSettings(context, action)
                             }) { Text("Aç", color = Cyan) }
                             "select" -> TextButton(onClick = { val next = !prefs.getBoolean(key, item.default); prefs.edit().putBoolean(key, next).apply(); onChanged() }) { Text(if (value) "Etkin" else "Varsayılan", color = Cyan) }
+                            "style" -> TextButton(onClick = {
+                                val styles = listOf("Sinematik", "Neon Evren", "OLED Minimal", "Premium Cam", "Dashboard", "Uzay Derinliği", "Klasik TV")
+                                val current = prefs.getString("selected_style", "Sinematik") ?: "Sinematik"
+                                val next = styles[(styles.indexOf(current).coerceAtLeast(0) + 1) % styles.size]
+                                prefs.edit().putString("selected_style", next).apply(); applyStyle(next); onChanged()
+                            }) { Text(prefs.getString("selected_style", "Sinematik") ?: "Sinematik", color = Cyan) }
                             else -> Switch(checked = value, onCheckedChange = { prefs.edit().putBoolean(key, it).apply(); onChanged() }, colors = SwitchDefaults.colors(checkedThumbColor = Night, checkedTrackColor = Cyan))
                         }
                     }
@@ -383,6 +411,7 @@ private fun SettingsScreen(categories: List<String>, selected: String, onSelect:
 
 private fun buildSettings(): List<SettingItem> {
     val data = linkedMapOf(
+        "Hazır stiller" to listOf("Ekran stili"),
         "Görünüm" to listOf("Dinamik renk paleti", "OLED siyah arka plan", "Cam yüzey efekti", "Vurgu parıltısı", "Gradyan arka plan", "Yüksek kontrast", "Büyük metin", "Kompakt metin", "Sembol animasyonu", "Duvar kâğıdını karart", "Kart köşeleri", "Kart gölgesi"),
         "Ana ekran" to listOf("Karşılama alanını göster", "Tarih ve saati göster", "Hava durumu kartı", "Son kullanılanlar", "Öne çıkan içerik", "Öneri satırı", "Uygulama satırı", "Otomatik sayfa kaydırma", "Ana ekranı kilitle", "Yatay yerleşim", "Açılışta ana sayfayı göster"),
         "Dock" to listOf("Dock'u göster", "Dock etiketleri", "Dock arka planı", "Dock otomatik gizle", "Dock büyütme efekti", "Son uygulamaları dock'a ekle", "Favorileri sabitle", "Dock simge boyutu", "Dock boşlukları", "Dock saydamlığı"),
@@ -402,16 +431,31 @@ private fun buildSettings(): List<SettingItem> {
     )
     return data.flatMap { (group, names) -> names.mapIndexed { index, name ->
         val action = name.contains("kısayol") || name.contains("bilgileri")
-        SettingItem(name, if (action) "Android'in ilgili sistem ekranına güvenli kısayol" else "Bu tercihi cihazında kaydet ve yönet", group, if (action) "action" else "toggle", default = index < 2)
+        val type = when { group == "Hazır stiller" -> "style"; action -> "action"; else -> "toggle" }
+        SettingItem(name, when { group == "Hazır stiller" -> "7 hazır ana ekran görünümü arasında geçiş yap"; action -> "Android'in ilgili sistem ekranına güvenli kısayol"; else -> "Bu tercihi cihazında kaydet ve yönet" }, group, type, default = index < 2)
     } }
+}
+
+private fun applyStyle(name: String) {
+    val palette = when (name) {
+        "Neon Evren" -> Color(0xFFFF4FD8) to Color(0xFF6C63FF)
+        "OLED Minimal" -> Color(0xFFE6EAF2) to Color(0xFF7B8798)
+        "Premium Cam" -> Color(0xFF73E5C2) to Color(0xFF65A8FF)
+        "Dashboard" -> Color(0xFFFFC857) to Color(0xFFFF7B54)
+        "Uzay Derinliği" -> Color(0xFF8D9BFF) to Color(0xFFCB78FF)
+        "Klasik TV" -> Color(0xFF62B5FF) to Color(0xFF4267B2)
+        else -> Color(0xFF39DDF2) to Color(0xFF8C78FF)
+    }
+    AccentColor.value = palette.first
+    VioletColor.value = palette.second
 }
 
 private fun loadApps(context: Context): List<TvApp> {
     return try {
         val pm = context.packageManager
-        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        @Suppress("DEPRECATION")
-        pm.queryIntentActivities(intent, PackageManager.MATCH_ALL).mapNotNull { ri ->
+        val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        val tv = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER)
+        (pm.queryIntentActivities(main, 0) + pm.queryIntentActivities(tv, 0)).mapNotNull { ri ->
             val ai = ri.activityInfo.applicationInfo
             if (ai.packageName == context.packageName) null else TvApp(ri.loadLabel(pm).toString(), ai.packageName, ri.loadIcon(pm))
         }.distinctBy { it.packageName }.sortedBy { it.label.lowercase(Locale.getDefault()) }
@@ -427,6 +471,7 @@ private fun nowTime() = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Da
 private fun android.graphics.drawable.Drawable.toBitmapImage(): androidx.compose.ui.graphics.ImageBitmap {
     val bmp = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
     val canvas = android.graphics.Canvas(bmp)
-    setBounds(0, 0, canvas.width, canvas.height); draw(canvas)
+    val oldBounds = copyBounds()
+    setBounds(0, 0, canvas.width, canvas.height); draw(canvas); bounds = oldBounds
     return bmp.asImageBitmap()
 }

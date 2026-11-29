@@ -1,47 +1,61 @@
-# HayalOS — Product & Engineering Specification
+# HAYALOS — Product & Engineering Specification
 
-## Product direction
-A premium, landscape-first Android HOME launcher for Android TV and TV Box devices, minimum Android 8.0 (API 26). The experience is remote-first, D-pad navigable, high-contrast at TV viewing distance and adaptable to touch devices where supported.
+## Product
+A native Android HOME launcher for Android TV and TV Box devices, minimum API 26 / Android 8.0. Landscape-first composition adapts to available screen dimensions. Primary interaction is TV remote D-pad / OK / Back, with touch support where available.
 
-## Visual system
-- Base: OLED night `#080D18`; elevated panels `#111D30` and `#192A42`.
-- Accent: electric cyan `#39DDF2`; holographic violet `#8C78FF`.
-- Typography: bold geometric-feeling system sans; large titles, short labels, clear hierarchy.
-- Surfaces: restrained translucent panels, 1dp borders, 16–28dp corner radii, radial ambient glows.
-- Focus: visible cyan outline / surface lift; no focus state depends on color alone.
-- Motion: short ease-out transitions; reduce-motion preference is part of the settings schema.
+## Brand and visual language
+- Name: HAYALOS
+- Slogan: BEYOND THE SCREEN
+- Signature H mark, OLED night base, elevated navy surfaces, cyan/violet accent system.
+- Animated boot identity and clear focus treatment for remote navigation.
+- Seven selectable accent presets: Cinematic, Neon Universe, OLED Minimal, Premium Glass, Dashboard, Space Depth and Classic TV.
 
-## Information architecture
-1. Home — time/date, hero feature, app row, dock.
-2. Apps — installed app index, search, launch.
-3. Live — shortcut collection for user-installed live/TV providers.
-4. Discover — shortcut collection for video/media apps.
-5. Control center — Wi-Fi, Bluetooth, volume, display and notification-access shortcuts.
-6. Notifications — optional notification listener feed.
-7. Settings — 16 categories, locally persisted preferences.
+## Current screens and behavior
+1. Home: hero panel, local date, app strip, smart cards and bottom dock.
+2. App library: installed launcher activities, text search and launch.
+3. Live: shortcut destination for installed TV/live provider apps; no channels are bundled.
+4. Discover/video: shortcut destination for installed video/media apps.
+5. Quick control panel: Android settings shortcuts for Wi-Fi, Bluetooth, display, volume and notification access.
+6. Notifications: optional notification feed via `NotificationListenerService`, only after explicit user authorization.
+7. Settings: appearance, home, dock, cards, Dynamic Island, notifications, animations, sound, apps, display, remote, accessibility, privacy, backup, system and advanced groups. The settings catalog is data-driven. Some toggles currently save a preference value only and do not yet alter a system or screen behavior; they are scaffolding for subsequent implementation. Android settings shortcuts open the corresponding system page.
 
-## Settings taxonomy
-Appearance; Home; Dock; Cards; Dynamic Island; Notifications; Animations; Sound; Apps; Display; Remote; Accessibility; Privacy; Backup; System; Advanced. The settings catalog is data-driven so new settings can be added without redesigning the screen. Each setting must declare key, category, type, default, description, persistence and capability/permission requirement. A visible control must only be enabled when its behavior exists.
+## Current smart cards
+- Local time
+- Local date
+- Number of installed launcher apps
 
-## Runtime architecture
-- Kotlin + Jetpack Compose; Android framework APIs for package discovery and system intents.
-- SharedPreferences for first-release local settings; migrate to DataStore when schema/versioned migrations are introduced.
-- `PackageManager` launcher activity query for installed apps.
-- `NotificationListenerService` for notifications, requiring explicit user approval.
-- Android settings intents for privileged controls rather than bypassing platform restrictions.
+## Current dock
+Fixed bottom navigation for Home, Apps, Live, Video and Settings. Reordering, custom app pinning and per-profile docks are planned, not represented as completed functionality.
 
-## Permissions and trust
-No account, telemetry, analytics, ads or remote backend is required by the base launcher. Network permission is reserved for future opt-in weather/content providers. Never request notification access without explaining why. Do not request accessibility, overlay, device-admin or all-files access for the first release.
+## Technical architecture
+- Kotlin, Android Gradle Plugin, Jetpack Compose, Material 3.
+- `PackageManager` query for launcher activities.
+- `SharedPreferences` for first-release local preferences.
+- `NotificationListenerService` for optional notification access.
+- Android settings intents for restricted system controls.
+- GitHub Actions with JDK 17 / Gradle 8.9 to build `assembleDebug` and upload the APK artifact.
 
-## GitHub Actions delivery
-Workflow uses JDK 17, Gradle 8.9 and `assembleDebug`; uploads the APK as an artifact. Release signing is intentionally not configured with fake credentials. For release signing, store keystore/base64 and passwords in GitHub Secrets and decode only during the workflow.
+## Privacy and permissions
+No sign-in, analytics, ad SDK, remote backend, accessibility service, overlay permission, device-admin permission or all-files permission is required for the current base launcher. Notification access is optional and user-controlled.
 
-## Release acceptance checklist
-- Installs on Android 8+ ARM TV Box and current Android TV device.
-- Appears as a HOME app and Leanback app.
-- All primary screens reachable with D-pad and Back.
-- Installed apps launch correctly.
-- Settings survive process restart.
-- Notification feed remains empty until access is granted and populates afterward.
-- Missing/unsupported system capabilities show a safe settings route or disabled state.
-- APK builds in a clean GitHub Actions runner.
+## Planned next releases
+- Drag-reorderable dock with persistent pins and folders.
+- User-resizable/reorderable widgets and additional real data sources.
+- MediaSession integration and richer playback controls.
+- Weather provider configuration with clear network/permission behavior.
+- Wallpaper picker, screensaver and deeper visual layout presets.
+- Profiles, child/guest mode and PIN-protected settings.
+- Backup/restore export and signed release workflow.
+- Device matrix and remote-control regression tests.
+
+## Acceptance checklist
+- [ ] GitHub Actions build completes successfully.
+- [ ] Installs on Android 8.0 / API 26 TV Box.
+- [ ] Installs on a recent Android TV device.
+- [ ] Appears in Android Home-app selection.
+- [ ] D-pad can reach all primary actions and Back behaves predictably.
+- [ ] Installed apps appear and launch.
+- [ ] Preset selection persists after process restart.
+- [ ] Settings persist after process restart.
+- [ ] Notification list remains empty until access is granted and populates afterward.
+- [ ] Unsupported system functions fail safely or open Android settings.
