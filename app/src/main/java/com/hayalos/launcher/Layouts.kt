@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Dashboard
@@ -131,8 +133,8 @@ private fun CyberHome(ui: UiCtx) {
                     Panel(Modifier.fillMaxWidth(), greeting() + "!", "Tümü", { ui.goApps("Tümü") }) {
                         val list = (ui.favorites + ui.top + ui.apps).distinctBy { it.pkg }.take(12)
                         if (list.isEmpty()) Text("Uygulama bulunamadı.", color = Ink.muted, fontSize = 10.sp)
-                        else androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            androidx.compose.foundation.lazy.items(list, key = { it.pkg }) { AppTile(it, ui, 46.dp) }
+                        else LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(list, key = { it.pkg }) { AppTile(it, ui, 46.dp) }
                         }
                     }
                 }
