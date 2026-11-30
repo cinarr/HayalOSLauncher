@@ -22,19 +22,26 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import com.hayalos.launcher.service.HayalNotificationListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import java.util.Locale
 
 class MainActivity : ComponentActivity() {
     private val homeSignal = mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(6, 9, 17)
-        window.navigationBarColor = android.graphics.Color.rgb(6, 9, 17)
+        window.statusBarColor = android.graphics.Color.rgb(5, 6, 9)
+        window.navigationBarColor = android.graphics.Color.rgb(5, 6, 9)
         setContent { HayalApp(homeSignal.intValue) }
     }
 
@@ -44,102 +51,118 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private fun sceneMatches(scene: Scene, app: TvApp, fav: Set<String>): Boolean = when (scene) {
-    Scene.ALL -> true
-    Scene.FAV -> app.pkg in fav
-    Scene.VIDEO -> app.kind == Kind.VIDEO
-    Scene.GAME -> app.kind == Kind.GAME
-    Scene.MUSIC -> app.kind == Kind.MUSIC
-    Scene.TOOLS -> app.kind == Kind.TOOLS
-}
-
 @Composable
 fun HayalApp(homeSignal: Int) {
     val ctx = LocalContext.current
     val prefs = remember { ctx.getSharedPreferences("hayalos_v2", Context.MODE_PRIVATE) }
     val cfg = remember { Cfg(prefs) }
     val store = remember { Store(prefs) }
+    val live = remember { Live() }
+    val theme = Themes[cfg.theme.intValue.coerceIn(0, Themes.size - 1)]
 
+    // Uygulama listesi
     var tick by remember { mutableIntStateOf(0) }
-    val apps by produceState(initialValue = emptyList<TvApp>(), tick) {
-        value = withContext(Dispatchers.Default) { loadApps(ctx) }
-    }
-    val stats by produceState(initialValue = Stats()) {
-        while (true) {
-            value = withContext(Dispatchers.Default) { readStats(ctx) }
-            delay(6000)
-        }
-    }
-
+    val rawApps by produceState(initialValue = emptyList<TvApp>(), tick) { value = withContext(Dispatchers.Default) { loadApps(ctx) } }
     DisposableEffect(Unit) {
-        val receiver = object : BroadcastReceiver() {
-            override fun onReceive(c: Context?, i: Intent?) { tick++ }
-        }
+        val receiver = object : BroadcastReceiver() { override fun onReceive(c: Context?, i: Intent?) { tick++ } }
         val f = IntentFilter().apply {
-            addAction(Intent.ACTION_PACKAGE_ADDED)
-            addAction(Intent.ACTION_PACKAGE_REMOVED)
-            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addAction(Intent.ACTION_PACKAGE_ADDED); addAction(Intent.ACTION_PACKAGE_REMOVED); addAction(Intent.ACTION_PACKAGE_REPLACED)
             addDataScheme("package")
         }
         ctx.registerReceiver(receiver, f)
         onDispose { try { ctx.unregisterReceiver(receiver) } catch (_: Exception) {} }
     }
 
+    // Canlı veriler
+    LaunchedEffect(Unit) {
+        while (true) {
+            live.stats = withContext(Dispatchers.Default) { readStats(ctx) }
+            val b = readBattery(ctx); live.battery = b.first; live.charging = b.second
+            live.usb = readUsb(ctx); live.bluetooth = readBluetooth(ctx)
+            live.notifCount = HayalNotificationListener.items.size
+            delay(5000)
+        }
+    }
+    LaunchedEffect(cfg.wMedia.value) {
+        while (cfg.wMedia.value) {
+            val r = withContext(Dispatchers.Default) { readMedia(ctx) }
+            live.mediaPermission = r.first; live.media = r.second
+            delay(2000)
+        }
+    }
+    LaunchedEffect(cfg.city.intValue, cfg.wWeather.value) {
+        live.weather = null; live.weatherFailed = false
+        while (cfg.wWeather.value) {
+            val w = withContext(Dispatchers.IO) { fetchWeather(Cities[cfg.city.intValue.coerceIn(0, Cities.size - 1)]) }
+            if (w != null) { live.weather = w; live.weatherFailed = false } else live.weatherFailed = true
+            delay(if (w == null) 60_000L else 1_800_000L)
+        }
+    }
+
+    // Gezinme durumu
     var page by remember { mutableStateOf("home") }
+    var appsTab by remember { mutableStateOf("Tümü") }
     var scene by remember { mutableStateOf(Scene.values().getOrElse(prefs.getInt("scene", 0)) { Scene.ALL }) }
     var turn by remember { mutableIntStateOf(0) }
     var booting by remember { mutableStateOf(cfg.boot.value) }
     var sheet by remember { mutableStateOf<TvApp?>(null) }
+    var renaming by remember { mutableStateOf<TvApp?>(null) }
 
-    LaunchedEffect(booting) { if (booting) { delay(1800); booting = false } }
-    LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null } }
+    LaunchedEffect(booting) { if (booting) { delay(2600); booting = false } }
+    LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null; renaming = null } }
     BackHandler(enabled = true) {
-        if (sheet != null) sheet = null else if (page != "home") page = "home"
+        if (page == "keytest") page = "settings" else if (page != "home") page = "home"
     }
 
-    val visibleApps = apps.filter { it.pkg !in store.hidden }
-    val sorted = when (cfg.sort.intValue) {
-        1 -> visibleApps.sortedWith(compareByDescending<TvApp> { store.counts[it.pkg] ?: 0 }.thenBy { it.label.lowercase(Locale("tr")) })
-        2 -> visibleApps.sortedWith(compareByDescending<TvApp> { store.last[it.pkg] ?: 0L }.thenBy { it.label.lowercase(Locale("tr")) })
-        else -> visibleApps.sortedBy { it.label.lowercase(Locale("tr")) }
-    }
-    val ordered = if (cfg.favFirst.value) sorted.sortedByDescending { it.pkg in store.favorites } else sorted
-    val ring = ordered.filter { sceneMatches(scene, it, store.favorites) }
-
-    val hues = if (cfg.sceneColors.value && scene.hues != null) scene.hues!! else Palettes[cfg.palette.intValue.coerceIn(0, Palettes.size - 1)]
+    val apps = rawApps.map { a -> store.names[a.pkg]?.let { a.copy(label = it) } ?: a }
+    val visibleApps = orderApps(apps.filter { it.pkg !in store.hidden }, cfg, store)
 
     val open: (TvApp) -> Unit = { a ->
         if (launchPkg(ctx, a.pkg)) store.recordLaunch(a.pkg)
         else Toast.makeText(ctx, "Uygulama açılamadı", Toast.LENGTH_SHORT).show()
     }
+    val ui = UiCtx(
+        cfg, store, live, visibleApps, open, { sheet = it },
+        { p -> page = p }, { tab -> appsTab = tab; page = "apps" }, { action -> openSys(ctx, action) }
+    )
 
-    CompositionLocalProvider(LocalHues provides hues) {
-        Box(Modifier.fillMaxSize()) {
-            AuroraBackground(hues, cfg.bg.intValue, cfg.anim.value)
-            if (booting) {
-                BootScreen()
-            } else when (page) {
-                "apps" -> AppsPage(cfg, store, ordered, open, { sheet = it }, { page = "home" })
-                "panel" -> PanelPage(store, ordered, stats, open, { page = "home" })
-                "settings" -> SettingsPage(cfg, store, apps, { page = "home" })
-                "search" -> SearchPage(visibleApps.sortedBy { it.label.lowercase(Locale("tr")) }, open, { sheet = it }, { page = "home" })
-                "notif" -> NotifPage { page = "home" }
-                else -> HomePage(
-                    cfg, store, ring, scene,
-                    { s -> scene = s; turn = 0; prefs.edit().putInt("scene", s.ordinal).apply() },
-                    turn, { turn = it }, stats, open, { sheet = it }, { page = it },
-                    { a -> appInfo(ctx, a.pkg) }, { a -> uninstall(ctx, a.pkg) }
-                )
+    val dens = LocalDensity.current
+    val density = if (cfg.bigText.value) Density(dens.density, dens.fontScale * 1.2f) else dens
+    val glass = floatArrayOf(0.6f, 1f, 1.35f)[cfg.glass.intValue.coerceIn(0, 2)]
+    val grow = floatArrayOf(1.03f, 1.06f, 1.10f)[cfg.focusGrow.intValue.coerceIn(0, 2)]
+
+    CompositionLocalProvider(
+        LocalDensity provides density, LocalTheme provides theme, LocalHues provides theme.hues,
+        LocalGlass provides glass, LocalFocusGrow provides grow
+    ) {
+        Box(
+            Modifier.fillMaxSize().onKeyEvent { e ->
+                if (e.type == KeyEventType.KeyDown && e.key == Key.Menu && page != "keytest") { page = "control"; true } else false
+            }
+        ) {
+            ThemeBackground(theme, cfg.anim.value)
+            if (booting) BootScreen() else when (page) {
+                "apps" -> AppsPage(ui, apps, appsTab) { page = "home" }
+                "widgets" -> WidgetStudioPage(ui) { page = "home" }
+                "orbit" -> OrbitPage(ui, scene, { s -> scene = s; turn = 0; prefs.edit().putInt("scene", s.ordinal).apply() }, turn, { turn = it }) { page = "home" }
+                "control" -> ControlCenterPage(ui) { page = "home" }
+                "settings" -> SettingsPage(ui, apps) { page = "home" }
+                "search" -> SearchPage(ui, visibleApps) { page = "home" }
+                "notif" -> NotifPage(ui) { page = "home" }
+                "keytest" -> KeyTestPage { page = "settings" }
+                else -> HomeLayout(ui, theme)
             }
             sheet?.let { app ->
                 AppSheet(
-                    app, app.pkg in store.favorites, { sheet = null },
+                    app, store, { sheet = null },
                     { sheet = null; open(app) },
-                    { store.toggleFav(app.pkg); sheet = null },
-                    { store.toggleHidden(app.pkg); sheet = null },
+                    { sheet = null; renaming = app },
                     { appInfo(ctx, app.pkg); sheet = null },
                     { uninstall(ctx, app.pkg); sheet = null }
                 )
+            }
+            renaming?.let { app ->
+                RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
             }
         }
     }

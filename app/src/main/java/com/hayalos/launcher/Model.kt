@@ -27,7 +27,7 @@ import java.util.Locale
 
 enum class Kind(val label: String) { VIDEO("Sinema"), GAME("Oyun"), MUSIC("Müzik"), TOOLS("Araç") }
 
-data class TvApp(val label: String, val pkg: String, val icon: ImageBitmap, val kind: Kind)
+data class TvApp(val label: String, val pkg: String, val icon: ImageBitmap, val kind: Kind, val system: Boolean = false, val installed: Long = 0L)
 
 data class Stats(
     val ramPct: Int = 0, val ramText: String = "…",
@@ -50,6 +50,20 @@ class Cfg(private val p: SharedPreferences) {
     val showDate = mutableStateOf(p.getBoolean("showDate", true))
     val showStats = mutableStateOf(p.getBoolean("showStats", true))
     val favFirst = mutableStateOf(p.getBoolean("favFirst", true))
+    val theme = mutableIntStateOf(p.getInt("theme", 0))
+    val city = mutableIntStateOf(p.getInt("city", 0))
+    val glass = mutableIntStateOf(p.getInt("glass", 1))
+    val focusGrow = mutableIntStateOf(p.getInt("focusGrow", 1))
+    val bigText = mutableStateOf(p.getBoolean("bigText", false))
+    val wClock = mutableStateOf(p.getBoolean("wClock", true))
+    val wWeather = mutableStateOf(p.getBoolean("wWeather", true))
+    val wPrayer = mutableStateOf(p.getBoolean("wPrayer", true))
+    val wSystem = mutableStateOf(p.getBoolean("wSystem", true))
+    val wMedia = mutableStateOf(p.getBoolean("wMedia", true))
+    val wRecent = mutableStateOf(p.getBoolean("wRecent", true))
+    val wFav = mutableStateOf(p.getBoolean("wFav", true))
+    val wQuick = mutableStateOf(p.getBoolean("wQuick", true))
+    val wDock = mutableStateOf(p.getBoolean("wDock", true))
 
     fun cycle(key: String, s: MutableIntState, n: Int) {
         s.intValue = (s.intValue + 1) % n
@@ -67,6 +81,9 @@ class Cfg(private val p: SharedPreferences) {
         iconSize.intValue = 1; sort.intValue = 0
         sceneColors.value = true; anim.value = true; boot.value = true; clock24.value = true
         showDate.value = true; showStats.value = true; favFirst.value = true
+        theme.intValue = 0; city.intValue = 0; glass.intValue = 1; focusGrow.intValue = 1; bigText.value = false
+        wClock.value = true; wWeather.value = true; wPrayer.value = true; wSystem.value = true
+        wMedia.value = true; wRecent.value = true; wFav.value = true; wQuick.value = true; wDock.value = true
     }
 }
 
@@ -78,11 +95,36 @@ class Store(private val p: SharedPreferences) {
         private set
     val counts = mutableStateMapOf<String, Int>()
     val last = mutableStateMapOf<String, Long>()
+    val names = mutableStateMapOf<String, String>()
+    var dock by mutableStateOf(p.getString("dock", "")?.split(",")?.filter { it.isNotBlank() } ?: emptyList())
+        private set
+
+    fun toggleDock(pkg: String) {
+        dock = if (pkg in dock) dock - pkg else dock + pkg
+        p.edit().putString("dock", dock.joinToString(",")).apply()
+    }
+
+    fun moveDock(pkg: String, delta: Int) {
+        val i = dock.indexOf(pkg)
+        val j = i + delta
+        if (i < 0 || j < 0 || j >= dock.size) return
+        val m = dock.toMutableList(); m[i] = m[j].also { m[j] = m[i] }
+        dock = m
+        p.edit().putString("dock", dock.joinToString(",")).apply()
+    }
+
+    fun clearDock() { dock = emptyList(); p.edit().putString("dock", "").apply() }
+
+    fun rename(pkg: String, name: String) {
+        if (name.isBlank()) { names.remove(pkg); p.edit().remove("name.$pkg").apply() }
+        else { names[pkg] = name.trim(); p.edit().putString("name.$pkg", name.trim()).apply() }
+    }
 
     init {
         p.all.forEach { (k, v) ->
             if (k.startsWith("cnt.") && v is Int) counts[k.removePrefix("cnt.")] = v
             if (k.startsWith("last.") && v is Long) last[k.removePrefix("last.")] = v
+            if (k.startsWith("name.") && v is String) names[k.removePrefix("name.")] = v
         }
     }
 
@@ -151,7 +193,9 @@ fun loadApps(ctx: Context): List<TvApp> {
                         ri.loadLabel(pm).toString(),
                         ri.activityInfo.packageName,
                         ri.loadIcon(pm).toBitmap(128, 128).asImageBitmap(),
-                        kindOf(ri.activityInfo.applicationInfo)
+                        kindOf(ri.activityInfo.applicationInfo),
+                        (ri.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
+                        try { pm.getPackageInfo(ri.activityInfo.packageName, 0).firstInstallTime } catch (_: Exception) { 0L }
                     )
                 } catch (_: Exception) { null }
             }

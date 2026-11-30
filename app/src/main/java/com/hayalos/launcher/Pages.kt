@@ -1,19 +1,24 @@
 package com.hayalos.launcher
 
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
+import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
+import android.view.KeyEvent as AndroidKeyEvent
+import android.widget.Toast
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -21,10 +26,12 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -36,47 +43,51 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
+import androidx.compose.material.icons.rounded.Storage
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.VolumeDown
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Wifi
-import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.nativeKeyCode
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,239 +97,212 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.hayalos.launcher.service.HayalNotificationListener
+import kotlinx.coroutines.delay
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlinx.coroutines.delay
+import kotlin.math.cos
+import kotlin.math.sin
 
-private val tr = Locale("tr")
+val TrLocale = Locale("tr")
 
-// ───────────────────────── Açılış ─────────────────────────
-@Composable
-fun BootScreen() {
-    val h = LocalHues.current
-    val inf = rememberInfiniteTransition(label = "boot")
-    val a = inf.animateFloat(0f, 360f, infiniteRepeatable(tween(2200, easing = LinearEasing)), label = "bootAngle")
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                val sw = 3.dp.toPx()
-                val sz = Size(size.width - sw * 2, size.height - sw * 2)
-                drawArc(brush = Brush.linearGradient(listOf(h.a, h.b)), startAngle = a.value, sweepAngle = 250f, useCenter = false, topLeft = Offset(sw, sw), size = sz, style = Stroke(sw, cap = StrokeCap.Round))
-                drawArc(color = h.c.copy(alpha = 0.7f), startAngle = -a.value * 1.5f, sweepAngle = 70f, useCenter = false, topLeft = Offset(sw * 6, sw * 6), size = Size(size.width - sw * 12, size.height - sw * 12), style = Stroke(sw, cap = StrokeCap.Round))
-            }
-            Text("H", color = Ink.text, fontSize = 52.sp, fontWeight = FontWeight.Black)
-        }
-        Spacer(Modifier.height(22.dp))
-        Text("HAYALOS", color = Ink.text, fontSize = 28.sp, letterSpacing = 9.sp, fontWeight = FontWeight.Bold)
-        Text("O R B I T", color = h.a, fontSize = 11.sp, letterSpacing = 6.sp)
+fun orderApps(list: List<TvApp>, cfg: Cfg, store: Store): List<TvApp> {
+    val sorted = when (cfg.sort.intValue) {
+        1 -> list.sortedWith(compareByDescending<TvApp> { store.counts[it.pkg] ?: 0 }.thenBy { it.label.lowercase(TrLocale) })
+        2 -> list.sortedWith(compareByDescending<TvApp> { store.last[it.pkg] ?: 0L }.thenBy { it.label.lowercase(TrLocale) })
+        else -> list.sortedBy { it.label.lowercase(TrLocale) }
     }
+    return if (cfg.favFirst.value) sorted.sortedByDescending { it.pkg in store.favorites } else sorted
+}
+
+// ───────────────────────── Açılış animasyonu ─────────────────────────
+private val bootParticles: List<FloatArray> by lazy {
+    val r = kotlin.random.Random(5)
+    List(90) { floatArrayOf(r.nextFloat() * 6.2832f, 0.35f + r.nextFloat() * 0.65f, 0.8f + r.nextFloat() * 2f) }
 }
 
 @Composable
-private fun PageHeader(title: String, subtitle: String, onBack: () -> Unit, right: @Composable () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+fun BootScreen() {
+    val h = LocalTheme.current.hues
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { p.animateTo(1f, tween(2500, easing = LinearEasing)) }
+    Box(Modifier.fillMaxSize().background(Color(0xFF050609))) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width; val hh = size.height
+            val cx = w / 2; val cy = hh / 2
+            val v = p.value
+            val conv = (v / 0.5f).coerceIn(0f, 1f)
+            val ease = 1f - (1f - conv) * (1f - conv)
+            val maxR = maxOf(w, hh) * 0.55f
+            bootParticles.forEach { s ->
+                val d = s[1] * maxR * (1f - ease)
+                val col = if (s[2] > 1.6f) h.a else h.b
+                drawCircle(col.copy(alpha = 0.9f * (1f - 0.6f * ease)), s[2].dp.toPx(), Offset(cx + cos(s[0]) * d, cy + sin(s[0]) * d))
+            }
+            if (v > 0.55f) {
+                val k = (v - 0.55f) / 0.45f
+                val r = k * maxR * 1.4f
+                drawCircle(h.a.copy(alpha = (1f - k).coerceIn(0f, 1f)), r, Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
+                drawCircle(h.b.copy(alpha = (0.7f - k).coerceIn(0f, 1f)), r * 0.7f, Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+            }
+        }
+        Column(
+            Modifier.align(Alignment.Center).graphicsLayer { alpha = ((p.value - 0.4f) / 0.25f).coerceIn(0f, 1f) },
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            HLogo(120.dp)
+            Spacer(Modifier.height(10.dp))
+            Text("HAYALOS", color = Ink.text, fontSize = 26.sp, letterSpacing = 9.sp, fontWeight = FontWeight.Bold)
+            Text("BEYOND THE SCREEN", color = h.a, fontSize = 10.sp, letterSpacing = 5.sp)
+        }
+    }
+}
+
+// ───────────────────────── Ortak parçalar ─────────────────────────
+@Composable
+fun PageHeader(title: String, subtitle: String, onBack: () -> Unit, right: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        HLogo(36.dp)
+        Spacer(Modifier.width(8.dp))
         Column {
-            Text(title, color = Ink.text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Text(subtitle, color = Ink.muted, fontSize = 12.sp)
+            Text(title, color = Ink.text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, color = Ink.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.weight(1f))
         right()
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(8.dp))
         GlassButton("Ana ekran", Icons.Rounded.Home, onClick = onBack)
     }
 }
 
+data class SRow(val title: String, val desc: String, val value: String, val onClick: () -> Unit)
+
 @Composable
-private fun StatusChip(icon: ImageVector, text: String, on: Boolean = true) {
-    val h = LocalHues.current
-    Row(
-        Modifier.clip(CircleShape).background(Ink.glass).padding(horizontal = 11.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Icon(icon, null, tint = if (on) h.a else Ink.muted, modifier = Modifier.size(14.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(text, color = Ink.text, fontSize = 11.sp, maxLines = 1)
-    }
-}
-
-// ───────────────────────── Ana ekran ─────────────────────────
-@Composable
-fun HomePage(
-    cfg: Cfg, store: Store, ring: List<TvApp>, scene: Scene, onScene: (Scene) -> Unit,
-    turn: Int, onTurn: (Int) -> Unit, stats: Stats,
-    onOpen: (TvApp) -> Unit, onSheet: (TvApp) -> Unit, onPage: (String) -> Unit, onInfo: (TvApp) -> Unit, onRemove: (TvApp) -> Unit
-) {
-    val h = LocalHues.current
-    val fr = remember { FocusRequester() }
-    LaunchedEffect(Unit) { delay(120); try { fr.requestFocus() } catch (_: Exception) {} }
-
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(5000) } }
-    val time = SimpleDateFormat(if (cfg.clock24.value) "HH:mm" else "h:mm a", tr).format(Date(now))
-    val date = SimpleDateFormat("EEEE, d MMMM", tr).format(Date(now))
-
-    val sel = if (ring.isEmpty()) null else ring[Math.floorMod(turn, ring.size)]
-    val visible = intArrayOf(5, 7, 9)[cfg.orbitCount.intValue.coerceIn(0, 2)]
-    val curve = intArrayOf(0, 8, 14)[cfg.curve.intValue.coerceIn(0, 2)]
-    val iconDp = intArrayOf(84, 104, 124)[cfg.iconSize.intValue.coerceIn(0, 2)]
-
-    Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 22.dp)) {
-        // Üst şerit
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column {
-                Text(time, color = Ink.text, fontSize = 40.sp, fontWeight = FontWeight.Light)
-                if (cfg.showDate.value) Text(date.uppercase(tr), color = h.a, fontSize = 11.sp, letterSpacing = 1.5.sp, fontWeight = FontWeight.SemiBold)
-            }
-            Spacer(Modifier.weight(1f))
-            if (cfg.showStats.value) {
-                StatusChip(if (stats.netOn) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, stats.net, stats.netOn)
-                Spacer(Modifier.width(8.dp))
-                StatusChip(Icons.Rounded.Memory, "RAM %" + stats.ramPct)
-                Spacer(Modifier.width(14.dp))
-            }
-            IconBtn(Icons.Rounded.Search) { onPage("search") }
-            Spacer(Modifier.width(8.dp))
-            IconBtn(Icons.Rounded.Notifications) { onPage("notif") }
-            Spacer(Modifier.width(8.dp))
-            IconBtn(Icons.Rounded.Dashboard) { onPage("panel") }
-            Spacer(Modifier.width(8.dp))
-            IconBtn(Icons.Rounded.Settings) { onPage("settings") }
-        }
-
-        // Orbit
-        OrbitCarousel(
-            apps = ring, turn = turn, onTurn = onTurn, onLaunch = onOpen,
-            visible = visible, curveDp = curve, iconDp = iconDp, animate = cfg.anim.value,
-            focusRequester = fr, modifier = Modifier.weight(1f).fillMaxWidth()
-        )
-
-        // Seçili uygulama paneli
-        Row(Modifier.fillMaxWidth().height(58.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (sel != null) {
-                Column(Modifier.weight(1f)) {
-                    Text(sel.label, color = Ink.text, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val c = store.counts[sel.pkg] ?: 0
-                    Text(sel.kind.label + " • " + c + " açılış" + (if (sel.pkg in store.favorites) " • ★ Favori" else ""), color = Ink.muted, fontSize = 11.sp)
+fun SettingsList(rows: List<SRow>, modifier: Modifier = Modifier) {
+    val h = LocalTheme.current.hues
+    LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 4.dp)) {
+        items(rows) { r ->
+            FocusBox(Modifier.fillMaxWidth(), RoundedCornerShape(14.dp), onClick = r.onClick) { f ->
+                Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(r.title, color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(r.desc, color = Ink.muted, fontSize = 10.sp)
+                    }
+                    Text(r.value, color = if (f) h.a else Ink.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
-                GlassButton("Aç", Icons.Rounded.PlayArrow) { onOpen(sel) }
-                Spacer(Modifier.width(6.dp))
-                val fav = sel.pkg in store.favorites
-                GlassButton(if (fav) "Favoriden çıkar" else "Favori", if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder) { store.toggleFav(sel.pkg) }
-                Spacer(Modifier.width(6.dp))
-                GlassButton("Gizle", Icons.Rounded.VisibilityOff) { store.toggleHidden(sel.pkg) }
-                Spacer(Modifier.width(6.dp))
-                GlassButton("Bilgi", Icons.Rounded.Info) { onInfo(sel) }
-                Spacer(Modifier.width(6.dp))
-                GlassButton("Kaldır", Icons.Rounded.Delete) { onRemove(sel) }
-            } else {
-                Text(if (scene == Scene.FAV) "Henüz favori yok. Bir uygulamada Favori'ye bas." else "Bu sahnede gösterilecek uygulama yok.", color = Ink.muted, fontSize = 13.sp)
             }
-        }
-        Spacer(Modifier.height(12.dp))
-
-        // Sahneler
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("SAHNE", color = Ink.muted, fontSize = 10.sp, letterSpacing = 2.sp, modifier = Modifier.padding(end = 6.dp))
-            Scene.values().forEach { s -> GlassButton(s.title, s.icon, selected = s == scene) { onScene(s) } }
-            Spacer(Modifier.weight(1f))
-            GlassButton("Tüm uygulamalar", Icons.Rounded.Apps) { onPage("apps") }
         }
     }
 }
+
+fun onOff(b: Boolean) = if (b) "Açık" else "Kapalı"
 
 // ───────────────────────── Uygulama menüsü ─────────────────────────
 @Composable
 fun AppSheet(
-    app: TvApp, isFav: Boolean, onDismiss: () -> Unit, onOpen: () -> Unit, onFav: () -> Unit,
-    onHide: () -> Unit, onInfo: () -> Unit, onRemove: () -> Unit
+    app: TvApp, store: Store, onDismiss: () -> Unit, onOpen: () -> Unit, onRename: () -> Unit,
+    onInfo: () -> Unit, onRemove: () -> Unit
 ) {
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(80); try { fr.requestFocus() } catch (_: Exception) {} }
+    val fav = app.pkg in store.favorites
+    val inDock = app.pkg in store.dock
+    val hidden = app.pkg in store.hidden
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
-            Modifier.width(340.dp).clip(RoundedCornerShape(24.dp)).background(Color(0xF2101828)).padding(22.dp),
-            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)
+            Modifier.width(330.dp).heightIn(max = 470.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xF2101828))
+                .padding(18.dp).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Image(app.icon, null, Modifier.size(64.dp))
-            Text(app.label, color = Ink.text, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Image(app.icon, null, Modifier.size(56.dp))
+            Text(app.label, color = Ink.text, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(app.pkg, color = Ink.muted, fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             GlassButton("Aç", Icons.Rounded.PlayArrow, Modifier.fillMaxWidth().focusRequester(fr), onClick = onOpen)
-            GlassButton(if (isFav) "Favorilerden çıkar" else "Favorilere ekle", if (isFav) Icons.Rounded.Star else Icons.Rounded.StarBorder, Modifier.fillMaxWidth(), onClick = onFav)
-            GlassButton("Gizle", Icons.Rounded.VisibilityOff, Modifier.fillMaxWidth(), onClick = onHide)
+            GlassButton(if (fav) "Favorilerden çıkar" else "Favorilere ekle", if (fav) Icons.Rounded.Star else Icons.Rounded.StarBorder, Modifier.fillMaxWidth()) { store.toggleFav(app.pkg); onDismiss() }
+            GlassButton(if (inDock) "Dock'tan çıkar" else "Dock'a ekle", Icons.Rounded.Apps, Modifier.fillMaxWidth()) { store.toggleDock(app.pkg); onDismiss() }
+            if (inDock) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                GlassButton("← Sola taşı", Icons.Rounded.Apps, Modifier.weight(1f)) { store.moveDock(app.pkg, -1) }
+                GlassButton("Sağa taşı →", Icons.Rounded.Apps, Modifier.weight(1f)) { store.moveDock(app.pkg, 1) }
+            }
+            GlassButton("Yeniden adlandır", Icons.Rounded.Edit, Modifier.fillMaxWidth(), onClick = onRename)
+            GlassButton(if (hidden) "Göster" else "Gizle", if (hidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, Modifier.fillMaxWidth()) { store.toggleHidden(app.pkg); onDismiss() }
             GlassButton("Uygulama bilgisi", Icons.Rounded.Info, Modifier.fillMaxWidth(), onClick = onInfo)
-            GlassButton("Kaldır", Icons.Rounded.Delete, Modifier.fillMaxWidth(), onClick = onRemove)
+            GlassButton("Kaldır (sistem ekranı)", Icons.Rounded.Delete, Modifier.fillMaxWidth(), onClick = onRemove)
         }
     }
 }
 
-// ───────────────────────── Tüm uygulamalar ─────────────────────────
 @Composable
-fun AppsPage(cfg: Cfg, store: Store, apps: List<TvApp>, onOpen: (TvApp) -> Unit, onSheet: (TvApp) -> Unit, onBack: () -> Unit) {
-    val h = LocalHues.current
+fun RenameDialog(app: TvApp, store: Store, original: String, onDismiss: () -> Unit) {
+    val h = LocalTheme.current.hues
+    var text by remember { mutableStateOf(store.names[app.pkg] ?: original) }
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(120); try { fr.requestFocus() } catch (_: Exception) {} }
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.width(360.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xF2101828)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Uygulama adı", color = Ink.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("Yalnızca HayalOS içinde görünür. Orijinal uygulama değişmez.", color = Ink.muted, fontSize = 10.sp)
+            OutlinedTextField(
+                value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(fr),
+                colors = OutlinedTextFieldDefaults.colors(focusedTextColor = Ink.text, unfocusedTextColor = Ink.text, focusedBorderColor = h.a, unfocusedBorderColor = Ink.line, cursorColor = h.a)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassButton("Kaydet", Icons.Rounded.Edit) { store.rename(app.pkg, text); onDismiss() }
+                GlassButton("Varsayılan ad", Icons.Rounded.Home) { store.rename(app.pkg, ""); onDismiss() }
+            }
+        }
+    }
+}
+
+// ───────────────────────── Uygulama merkezi ─────────────────────────
+val AppTabs = listOf("Tümü", "Kullanıcı", "Sistem", "Oyun", "Medya", "Favoriler", "Son kullanılan", "Son yüklenen", "Gizli")
+
+@Composable
+fun AppsPage(ui: UiCtx, all: List<TvApp>, initialTab: String, onBack: () -> Unit) {
+    val cfg = ui.cfg; val store = ui.store
+    var tab by remember { mutableStateOf(if (initialTab in AppTabs) initialTab else "Tümü") }
     val sortNames = listOf("Alfabetik", "En çok kullanılan", "Son kullanılan")
-    Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 22.dp)) {
-        PageHeader("Tüm uygulamalar", apps.size.toString() + " uygulama • uzun bas veya menü için seç", onBack) {
-            GlassButton("Sıralama: " + sortNames[cfg.sort.intValue.coerceIn(0, 2)], Icons.Rounded.Tune) { cfg.cycle("sort", cfg.sort, 3) }
-        }
-        if (apps.isEmpty()) Text("Listelenecek uygulama bulunamadı.", color = Ink.muted)
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(128.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp)
-        ) {
-            items(apps, key = { it.pkg }) { app ->
-                FocusBox(Modifier.fillMaxWidth().aspectRatio(1.05f), RoundedCornerShape(20.dp), onLongClick = { onSheet(app) }, onClick = { onOpen(app) }) { f ->
-                    Column(Modifier.fillMaxSize().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Image(app.icon, null, Modifier.size(54.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
-                    }
-                    if (app.pkg in store.favorites) Icon(Icons.Rounded.Star, null, tint = h.a, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(14.dp))
-                }
-            }
-        }
+    val visible = all.filter { it.pkg !in store.hidden }
+    val list = when (tab) {
+        "Kullanıcı" -> orderApps(visible.filter { !it.system }, cfg, store)
+        "Sistem" -> orderApps(visible.filter { it.system }, cfg, store)
+        "Oyun" -> orderApps(visible.filter { it.kind == Kind.GAME }, cfg, store)
+        "Medya" -> orderApps(visible.filter { it.kind == Kind.VIDEO || it.kind == Kind.MUSIC }, cfg, store)
+        "Favoriler" -> orderApps(visible.filter { it.pkg in store.favorites }, cfg, store)
+        "Son kullanılan" -> visible.filter { (store.last[it.pkg] ?: 0L) > 0L }.sortedByDescending { store.last[it.pkg] ?: 0L }
+        "Son yüklenen" -> visible.sortedByDescending { it.installed }
+        "Gizli" -> orderApps(all.filter { it.pkg in store.hidden }, cfg, store)
+        else -> orderApps(visible, cfg, store)
     }
-}
-
-// ───────────────────────── Cihaz paneli ─────────────────────────
-@Composable
-fun PanelPage(store: Store, apps: List<TvApp>, stats: Stats, onOpen: (TvApp) -> Unit, onBack: () -> Unit) {
-    val ctx = LocalContext.current
-    val h = LocalHues.current
-    val top = apps.filter { (store.counts[it.pkg] ?: 0) > 0 }.sortedByDescending { store.counts[it.pkg] ?: 0 }.take(8)
-    Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 22.dp).verticalScroll(rememberScrollState())) {
-        PageHeader("Cihaz paneli", deviceName() + " • Android " + Build.VERSION.RELEASE, onBack)
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Ink.glass).padding(18.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Gauge(stats.ramPct, "Bellek", stats.ramText)
-            Gauge(stats.storagePct, "Depolama", stats.storageText)
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = Modifier.height(140.dp)) {
-                Icon(if (stats.netOn) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, null, tint = if (stats.netOn) h.a else Ink.muted, modifier = Modifier.size(46.dp))
-                Spacer(Modifier.height(8.dp))
-                Text(stats.net, color = Ink.text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                Text("Ağ durumu", color = Ink.muted, fontSize = 10.sp)
-            }
+    val h = LocalTheme.current.hues
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
+        PageHeader("Uygulama merkezi", list.size.toString() + " uygulama • uzun bas veya Menü tuşu: seçenekler", onBack) {
+            GlassButton("Sıralama: " + sortNames[cfg.sort.intValue.coerceIn(0, 2)], Icons.Rounded.Tune) { cfg.cycle("sort", cfg.sort, 3) }
+            Spacer(Modifier.width(8.dp))
+            GlassButton("Ara", Icons.Rounded.Search) { ui.go("search") }
         }
-        Spacer(Modifier.height(16.dp))
-        Text("HIZLI ERİŞİM", color = Ink.muted, fontSize = 10.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassButton("Wi‑Fi", Icons.Rounded.Wifi) { openSys(ctx, Settings.ACTION_WIFI_SETTINGS) }
-            GlassButton("Bluetooth", Icons.Rounded.Bluetooth) { openSys(ctx, Settings.ACTION_BLUETOOTH_SETTINGS) }
-            GlassButton("Ekran", Icons.Rounded.Tune) { openSys(ctx, Settings.ACTION_DISPLAY_SETTINGS) }
-            GlassButton("Ses", Icons.Rounded.VolumeUp) { openSys(ctx, Settings.ACTION_SOUND_SETTINGS) }
-            GlassButton("Android ayarları", Icons.Rounded.Settings) { openSys(ctx, Settings.ACTION_SETTINGS) }
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+            items(AppTabs) { t -> GlassButton(t, Icons.Rounded.Apps, selected = tab == t) { tab = t } }
         }
-        Spacer(Modifier.height(18.dp))
-        Text("EN ÇOK KULLANILAN", color = Ink.muted, fontSize = 10.sp, letterSpacing = 2.sp)
-        Spacer(Modifier.height(8.dp))
-        if (top.isEmpty()) Text("Uygulama açtıkça burada görünecek.", color = Ink.muted, fontSize = 12.sp)
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            top.forEach { app ->
-                FocusBox(Modifier.size(86.dp), RoundedCornerShape(18.dp), onClick = { onOpen(app) }) { _ ->
+        if (list.isEmpty()) Text(
+            when (tab) { "Favoriler" -> "Henüz favori yok."; "Son kullanılan" -> "Henüz uygulama açılmadı."; "Gizli" -> "Gizli uygulama yok."; else -> "Bu kategoride uygulama yok." },
+            color = Ink.muted, fontSize = 12.sp
+        )
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(120.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(5.dp)
+        ) {
+            items(list, key = { it.pkg }) { app ->
+                FocusBox(Modifier.fillMaxWidth().aspectRatio(1.05f), LocalTheme.current.shape(-6.dp), onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
                     Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Image(app.icon, null, Modifier.size(40.dp))
-                        Text((store.counts[app.pkg] ?: 0).toString() + "×", color = Ink.muted, fontSize = 10.sp)
+                        Image(app.icon, null, Modifier.size(50.dp))
+                        Spacer(Modifier.height(6.dp))
+                        Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     }
+                    if (app.pkg in store.favorites) Icon(Icons.Rounded.Star, null, tint = h.a, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(13.dp))
                 }
             }
         }
@@ -327,13 +311,13 @@ fun PanelPage(store: Store, apps: List<TvApp>, stats: Stats, onOpen: (TvApp) -> 
 
 // ───────────────────────── Arama ─────────────────────────
 @Composable
-fun SearchPage(apps: List<TvApp>, onOpen: (TvApp) -> Unit, onSheet: (TvApp) -> Unit, onBack: () -> Unit) {
-    val h = LocalHues.current
+fun SearchPage(ui: UiCtx, apps: List<TvApp>, onBack: () -> Unit) {
+    val h = LocalTheme.current.hues
     var q by remember { mutableStateOf("") }
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(150); try { fr.requestFocus() } catch (_: Exception) {} }
     val results = if (q.isBlank()) apps else apps.filter { it.label.contains(q, ignoreCase = true) }
-    Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 22.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
         PageHeader("Ara", "Uygulama adını yaz", onBack)
         OutlinedTextField(
             value = q, onValueChange = { q = it }, singleLine = true,
@@ -347,19 +331,18 @@ fun SearchPage(apps: List<TvApp>, onOpen: (TvApp) -> Unit, onSheet: (TvApp) -> U
                 focusedLeadingIconColor = h.a, unfocusedLeadingIconColor = Ink.muted
             )
         )
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(12.dp))
         if (results.isEmpty()) Text("Sonuç yok.", color = Ink.muted)
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(128.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp)
+            columns = GridCells.Adaptive(120.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(5.dp)
         ) {
             items(results, key = { it.pkg }) { app ->
-                FocusBox(Modifier.fillMaxWidth().aspectRatio(1.05f), RoundedCornerShape(20.dp), onLongClick = { onSheet(app) }, onClick = { onOpen(app) }) { f ->
-                    Column(Modifier.fillMaxSize().padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Image(app.icon, null, Modifier.size(54.dp))
-                        Spacer(Modifier.height(8.dp))
-                        Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                FocusBox(Modifier.fillMaxWidth().aspectRatio(1.05f), LocalTheme.current.shape(-6.dp), onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
+                    Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Image(app.icon, null, Modifier.size(50.dp))
+                        Spacer(Modifier.height(6.dp))
+                        Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -369,104 +352,279 @@ fun SearchPage(apps: List<TvApp>, onOpen: (TvApp) -> Unit, onSheet: (TvApp) -> U
 
 // ───────────────────────── Bildirimler ─────────────────────────
 @Composable
-fun NotifPage(onBack: () -> Unit) {
+fun NotifPage(ui: UiCtx, onBack: () -> Unit) {
     val ctx = LocalContext.current
+    val h = LocalTheme.current.hues
     var list by remember { mutableStateOf(HayalNotificationListener.items.toList()) }
     LaunchedEffect(Unit) { while (true) { list = HayalNotificationListener.items.toList(); delay(1500) } }
-    Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 22.dp)) {
-        PageHeader("Bildirim merkezi", "Yalnızca izin verirsen ve bu cihazda tutulur", onBack) {
-            GlassButton("Bildirim erişimi", Icons.Rounded.Notifications) { openSys(ctx, "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") }
+    val fmt = remember { SimpleDateFormat("HH:mm", Locale.US) }
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
+        PageHeader("Bildirim merkezi", list.size.toString() + " bildirim • yalnızca bu cihazda tutulur", onBack) {
+            GlassButton("Temizle", Icons.Rounded.Delete) { HayalNotificationListener.clearAll(); list = emptyList() }
+            Spacer(Modifier.width(8.dp))
+            GlassButton("Erişim izni", Icons.Rounded.Notifications) { ui.system("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") }
         }
-        if (list.isEmpty()) Text("Henüz bildirim yok. Bildirimleri görmek için HayalOS'a bildirim erişimi ver.", color = Ink.muted, fontSize = 13.sp)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (list.isEmpty()) Text("Henüz bildirim yok. Bildirimleri görmek için HayalOS'a bildirim erişimi ver.", color = Ink.muted, fontSize = 12.sp)
+        LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items(list, key = { it.key }) { n ->
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Ink.glass).padding(14.dp)) {
-                    Text(n.title, color = Ink.text, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(n.body, color = Ink.muted, fontSize = 12.sp)
-                    Text(n.packageName, color = LocalHues.current.a, fontSize = 9.sp)
+                val app = ui.apps.firstOrNull { it.pkg == n.packageName }
+                Panel(Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (app != null) { Image(app.icon, null, Modifier.size(30.dp)); Spacer(Modifier.width(10.dp)) }
+                        Column(Modifier.weight(1f)) {
+                            Text(n.title, color = Ink.text, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(n.body, color = Ink.muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text((app?.label ?: n.packageName), color = h.a, fontSize = 9.sp)
+                        }
+                        Text(fmt.format(Date(n.time)), color = Ink.muted, fontSize = 10.sp)
+                    }
                 }
             }
         }
     }
 }
 
-// ───────────────────────── Ayarlar ─────────────────────────
-private data class SRow(val title: String, val desc: String, val value: String, val onClick: () -> Unit)
+// ───────────────────────── Kontrol merkezi ─────────────────────────
+@Composable
+private fun CCTile(title: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    val h = LocalTheme.current.hues
+    FocusBox(modifier, LocalTheme.current.shape(-4.dp), onClick = onClick) { f ->
+        Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Icon(icon, null, tint = if (f) h.a else Ink.text, modifier = Modifier.size(24.dp))
+            Column {
+                Text(title, color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(sub, color = Ink.muted, fontSize = 9.sp, maxLines = 1)
+            }
+        }
+    }
+}
 
 @Composable
-fun SettingsPage(cfg: Cfg, store: Store, apps: List<TvApp>, onBack: () -> Unit) {
+fun ControlCenterPage(ui: UiCtx, onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val tabs = listOf("Görünüm", "Orbit", "Uygulamalar", "Sistem")
+    val audio = remember { ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager }
+    var vol by remember { mutableIntStateOf(audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)) }
+    val s = ui.live.stats
+    fun setVol(dir: Int) {
+        try { audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, dir, AudioManager.FLAG_SHOW_UI) } catch (_: Exception) {}
+        vol = audio.getStreamVolume(AudioManager.STREAM_MUSIC) * 100 / audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp).verticalScroll(rememberScrollState())) {
+        PageHeader("Kontrol merkezi", "Menü tuşu ile her yerden açılır • işlemler cihaz yetkilerine göre çalışır", onBack)
+        val tiles = listOf<Triple<String, String, Pair<androidx.compose.ui.graphics.vector.ImageVector, () -> Unit>>>(
+            Triple("Wi‑Fi", s.net, Icons.Rounded.Wifi to { ui.system(Settings.ACTION_WIFI_SETTINGS) }),
+            Triple("Bluetooth", when (ui.live.bluetooth) { true -> "Açık"; false -> "Kapalı"; null -> "Desteklenmiyor" }, Icons.Rounded.Bluetooth to { ui.system(Settings.ACTION_BLUETOOTH_SETTINGS) }),
+            Triple("Ses +", "%$vol", Icons.Rounded.VolumeUp to { setVol(AudioManager.ADJUST_RAISE) }),
+            Triple("Ses −", "%$vol", Icons.Rounded.VolumeDown to { setVol(AudioManager.ADJUST_LOWER) }),
+            Triple("Ekran", "Çözünürlük ve görüntü", Icons.Rounded.Tune to { ui.system(Settings.ACTION_DISPLAY_SETTINGS) }),
+            Triple("Uygulama yönetimi", "Android uygulamaları", Icons.Rounded.Apps to { ui.system(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS) }),
+            Triple("Depolama", s.storageText, Icons.Rounded.Storage to { ui.system(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }),
+            Triple("Ekran koruyucu", "Sistem ayarı", Icons.Rounded.Dashboard to { ui.system("android.settings.DREAM_SETTINGS") }),
+            Triple("Tema değiştir", LocalTheme.current.title, Icons.Rounded.Dashboard to { ui.cfg.cycle("theme", ui.cfg.theme, Themes.size) }),
+            Triple("Bildirimler", ui.live.notifCount.toString() + " bildirim", Icons.Rounded.Notifications to { ui.go("notif") }),
+            Triple("Orbit", "Dairesel gezinme", Icons.Rounded.Dashboard to { ui.go("orbit") }),
+            Triple("Android ayarları", "Tüm sistem ayarları", Icons.Rounded.Settings to { ui.system(Settings.ACTION_SETTINGS) })
+        )
+        tiles.chunked(4).forEach { row ->
+            Row(Modifier.fillMaxWidth().height(84.dp).padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (t, sub, ic) -> CCTile(t, sub, ic.first, Modifier.weight(1f).fillMaxHeight(), ic.second) }
+            }
+        }
+        Panel(Modifier.fillMaxWidth(), "Sistem bilgisi") {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                MiniRing(s.ramPct, "RAM", 64.dp)
+                MiniRing(s.storagePct, "Depolama", 64.dp)
+                ui.live.battery?.let { MiniRing(it, "Pil", 64.dp) }
+                Column {
+                    Text(deviceName(), color = Ink.text, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")", color = Ink.muted, fontSize = 10.sp)
+                    Text("Bellek: " + s.ramText, color = Ink.muted, fontSize = 10.sp)
+                    Text("USB aygıt: " + ui.live.usb, color = Ink.muted, fontSize = 10.sp)
+                    Text("HayalOS 3.0.0 Cosmic Infinity", color = Ink.muted, fontSize = 10.sp)
+                }
+            }
+        }
+    }
+}
+
+// ───────────────────────── Widget Studio ─────────────────────────
+@Composable
+fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
+    val c = ui.cfg
+    val rows = listOf(
+        SRow("Saat ve tarih", "Veri kaynağı: cihaz saati", onOff(c.wClock.value)) { c.flip("wClock", c.wClock) },
+        SRow("Hava durumu", "Open-Meteo • internet gerekir • şehir: " + ui.city.name, onOff(c.wWeather.value)) { c.flip("wWeather", c.wWeather) },
+        SRow("Namaz vakitleri", "Çevrimdışı astronomik hesap • şehir: " + ui.city.name, onOff(c.wPrayer.value)) { c.flip("wPrayer", c.wPrayer) },
+        SRow("Sistem durumu", "RAM, depolama, pil (varsa), ağ", onOff(c.wSystem.value)) { c.flip("wSystem", c.wSystem) },
+        SRow("Şu an çalıyor", "MediaSession • bildirim erişimi gerekir", onOff(c.wMedia.value)) { c.flip("wMedia", c.wMedia) },
+        SRow("Son uygulamalar", "HayalOS'tan açtıklarını gösterir", onOff(c.wRecent.value)) { c.flip("wRecent", c.wRecent) },
+        SRow("Favoriler", "Favori yaptığın uygulamalar", onOff(c.wFav.value)) { c.flip("wFav", c.wFav) },
+        SRow("Hızlı erişim", "Wi‑Fi, Bluetooth, ekran, ses kısayolları", onOff(c.wQuick.value)) { c.flip("wQuick", c.wQuick) },
+        SRow("Dock", "Alt uygulama çubuğu", onOff(c.wDock.value)) { c.flip("wDock", c.wDock) },
+        SRow("Şehir", "Hava ve namaz vakitleri için konum", ui.city.name) { c.cycle("city", c.city, Cities.size) }
+    )
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
+        PageHeader("Widget Studio", "Widget'ları aç/kapat • veri bulunamazsa sahte bilgi gösterilmez", onBack)
+        SettingsList(rows, Modifier.weight(1f))
+    }
+}
+
+// ───────────────────────── Yedekleme ─────────────────────────
+private fun backupFile(ctx: Context): File = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "hayalos-backup.json")
+
+fun exportBackup(ctx: Context): String? = try {
+    val p = ctx.getSharedPreferences("hayalos_v2", Context.MODE_PRIVATE)
+    val out = JSONObject()
+    p.all.forEach { (k, v) ->
+        val o = JSONObject()
+        when (v) {
+            is Int -> { o.put("t", "i"); o.put("v", v) }
+            is Long -> { o.put("t", "l"); o.put("v", v) }
+            is Boolean -> { o.put("t", "b"); o.put("v", v) }
+            is String -> { o.put("t", "s"); o.put("v", v) }
+            is Set<*> -> { o.put("t", "set"); o.put("v", JSONArray(v.map { it.toString() })) }
+            else -> return@forEach
+        }
+        out.put(k, o)
+    }
+    val root = JSONObject().put("app", "HayalOS").put("version", 3).put("prefs", out)
+    val f = backupFile(ctx)
+    f.writeText(root.toString(2))
+    f.absolutePath
+} catch (_: Exception) { null }
+
+/** Bozuk yedekleri kontrol eder; başarılıysa true. */
+fun importBackup(ctx: Context): Boolean {
+    return try {
+        val f = backupFile(ctx)
+        if (!f.exists()) return false
+        val root = JSONObject(f.readText())
+        if (root.optString("app") != "HayalOS") return false
+        val prefs = root.getJSONObject("prefs")
+        val e = ctx.getSharedPreferences("hayalos_v2", Context.MODE_PRIVATE).edit().clear()
+        prefs.keys().forEach { k ->
+            val o = prefs.getJSONObject(k)
+            when (o.getString("t")) {
+                "i" -> e.putInt(k, o.getInt("v"))
+                "l" -> e.putLong(k, o.getLong("v"))
+                "b" -> e.putBoolean(k, o.getBoolean("v"))
+                "s" -> e.putString(k, o.getString("v"))
+                "set" -> { val a = o.getJSONArray("v"); e.putStringSet(k, (0 until a.length()).map { a.getString(it) }.toSet()) }
+            }
+        }
+        e.commit()
+    } catch (_: Exception) { false }
+}
+
+private fun Context.findActivity(): Activity? {
+    var c = this
+    while (c is ContextWrapper) { if (c is Activity) return c; c = c.baseContext }
+    return null
+}
+
+// ───────────────────────── Tuş test ekranı ─────────────────────────
+@Composable
+fun KeyTestPage(onBack: () -> Unit) {
+    val log = remember { mutableStateListOf<String>() }
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(100); try { fr.requestFocus() } catch (_: Exception) {} }
+    Column(
+        Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)
+            .onPreviewKeyEvent { e ->
+                if (e.key == Key.Back) false else {
+                    val n = e.nativeKeyEvent
+                    log.add(0, AndroidKeyEvent.keyCodeToString(n.keyCode) + " (" + n.keyCode + ") • scan " + n.scanCode + " • " + (if (e.type == KeyEventType.KeyDown) "BAS" else "BIRAK"))
+                    while (log.size > 14) log.removeAt(log.lastIndex)
+                    true
+                }
+            }
+            .focusRequester(fr).focusable()
+    ) {
+        PageHeader("Tuş test ekranı", "Kumandada bir tuşa bas • Geri tuşu çıkar", onBack)
+        if (log.isEmpty()) Text("Henüz tuş basılmadı.", color = Ink.muted, fontSize = 12.sp)
+        log.forEachIndexed { i, l -> Text(l, color = if (i == 0) LocalTheme.current.hues.a else Ink.muted, fontSize = if (i == 0) 18.sp else 12.sp, fontWeight = if (i == 0) FontWeight.Bold else FontWeight.Normal) }
+    }
+}
+
+// ───────────────────────── Ayarlar ─────────────────────────
+@Composable
+fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
+    val ctx = LocalContext.current
+    val c = ui.cfg; val store = ui.store
+    val tabs = listOf("Genel", "Görünüm", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Yedekleme", "Kumanda", "Sistem")
     var tab by remember { mutableStateOf(0) }
-    fun onOff(b: Boolean) = if (b) "Açık" else "Kapalı"
-    val bgNames = listOf("Aurora", "Yıldız tozu", "OLED siyah")
-    val countNames = listOf("5 uygulama", "7 uygulama", "9 uygulama")
-    val curveNames = listOf("Düz", "Orta", "Derin")
-    val sizeNames = listOf("Küçük", "Orta", "Büyük")
-    val sortNames = listOf("Alfabetik", "En çok kullanılan", "Son kullanılan")
+    val glassN = listOf("Düşük", "Orta", "Yüksek"); val growN = listOf("Düşük", "Orta", "Yüksek")
+    val countN = listOf("5 uygulama", "7 uygulama", "9 uygulama"); val curveN = listOf("Düz", "Orta", "Derin"); val sizeN = listOf("Küçük", "Orta", "Büyük")
+    val sortN = listOf("Alfabetik", "En çok kullanılan", "Son kullanılan")
 
     val rows: List<SRow> = when (tab) {
         0 -> listOf(
-            SRow("Renk paleti", "Ana vurgu renkleri", Palettes[cfg.palette.intValue.coerceIn(0, Palettes.size - 1)].name) { cfg.cycle("palette", cfg.palette, Palettes.size) },
-            SRow("Sahneye göre renk", "Sinema, Oyun, Müzik sahnelerinde renkler değişir", onOff(cfg.sceneColors.value)) { cfg.flip("sceneColors", cfg.sceneColors) },
-            SRow("Arka plan", "Aurora ışıkları, yıldız tozu veya saf siyah", bgNames[cfg.bg.intValue.coerceIn(0, 2)]) { cfg.cycle("bg", cfg.bg, 3) },
-            SRow("Animasyonlar", "Kapatınca düşük donanımlı cihazlarda daha akıcı olur", onOff(cfg.anim.value)) { cfg.flip("anim", cfg.anim) },
-            SRow("Açılış animasyonu", "HayalOS açılırken logo gösterilir", onOff(cfg.boot.value)) { cfg.flip("boot", cfg.boot) },
-            SRow("24 saat biçimi", "Kapalıyken 12 saat (AM/PM)", onOff(cfg.clock24.value)) { cfg.flip("clock24", cfg.clock24) },
-            SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(cfg.showDate.value)) { cfg.flip("showDate", cfg.showDate) },
-            SRow("Durum çipleri", "Ağ ve bellek bilgisi üst şeritte", onOff(cfg.showStats.value)) { cfg.flip("showStats", cfg.showStats) }
+            SRow("Tema", Themes[c.theme.intValue.coerceIn(0, 4)].tagline, Themes[c.theme.intValue.coerceIn(0, 4)].title) { c.cycle("theme", c.theme, Themes.size) },
+            SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) },
+            SRow("24 saat biçimi", "Kapalıyken 12 saat", onOff(c.clock24.value)) { c.flip("clock24", c.clock24) },
+            SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
+            SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) }
         )
         1 -> listOf(
-            SRow("Yörüngede görünen", "Aynı anda görünen uygulama sayısı", countNames[cfg.orbitCount.intValue.coerceIn(0, 2)]) { cfg.cycle("orbitCount", cfg.orbitCount, 3) },
-            SRow("Yay eğimi", "Yörüngenin kavis derinliği", curveNames[cfg.curve.intValue.coerceIn(0, 2)]) { cfg.cycle("curve", cfg.curve, 3) },
-            SRow("Simge boyutu", "Yörüngedeki kart boyutu", sizeNames[cfg.iconSize.intValue.coerceIn(0, 2)]) { cfg.cycle("iconSize", cfg.iconSize, 3) },
-            SRow("Sıralama", "Uygulamaların diziliş sırası", sortNames[cfg.sort.intValue.coerceIn(0, 2)]) { cfg.cycle("sort", cfg.sort, 3) },
-            SRow("Favoriler önde", "Favori uygulamalar yörüngenin başında", onOff(cfg.favFirst.value)) { cfg.flip("favFirst", cfg.favFirst) }
+            SRow("Cam şeffaflığı", "Panel yüzey yoğunluğu", glassN[c.glass.intValue.coerceIn(0, 2)]) { c.cycle("glass", c.glass, 3) },
+            SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
+            SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
+            SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) }
         )
-        2 -> {
-            val hiddenApps = apps.filter { it.pkg in store.hidden }
-            val base = listOf(
-                SRow("Kullanım geçmişini sıfırla", "Açılış sayaçlarını siler", "Sıfırla") { store.clearUsage() },
-                SRow("Favorileri temizle", store.favorites.size.toString() + " favori uygulama", "Temizle") { store.clearFavorites() }
-            )
-            base + hiddenApps.map { a -> SRow(a.label, "Gizli uygulama", "Göster") { store.toggleHidden(a.pkg) } }
+        2 -> listOf(
+            SRow("Widget Studio", "Widget'ları aç/kapat, şehir seç", "Aç") { ui.go("widgets") },
+            SRow("Orbit görünümü", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") }
+        )
+        3 -> {
+            val hiddenApps = all.filter { it.pkg in store.hidden }
+            listOf(
+                SRow("Sıralama", "Uygulama listelerinin sırası", sortN[c.sort.intValue.coerceIn(0, 2)]) { c.cycle("sort", c.sort, 3) },
+                SRow("Favoriler önde", "Favoriler listelerin başında", onOff(c.favFirst.value)) { c.flip("favFirst", c.favFirst) },
+                SRow("Kullanım geçmişini sıfırla", "Yalnızca HayalOS'un kendi kayıtları", "Sıfırla") { store.clearUsage() },
+                SRow("Favorileri temizle", store.favorites.size.toString() + " favori", "Temizle") { store.clearFavorites() },
+                SRow("Özel adları sıfırla", store.names.size.toString() + " özel ad", "Sıfırla") { store.names.keys.toList().forEach { store.rename(it, "") } }
+            ) + hiddenApps.map { a -> SRow(a.label, "Gizli uygulama", "Göster") { store.toggleHidden(a.pkg) } }
         }
+        4 -> listOf(
+            SRow("Dock'u otomatik düzenle", "Dock listesini temizler; favoriler ve sık kullanılanlar gösterilir", "Sıfırla") { store.clearDock() },
+            SRow("Dock'taki uygulama", store.dock.size.toString() + " uygulama • uygulamaya uzun basarak ekle/çıkar/taşı", if (store.dock.isEmpty()) "Otomatik" else "Özel") {}
+        )
+        5 -> listOf(
+            SRow("Yörüngede görünen", "Aynı anda görünen uygulama", countN[c.orbitCount.intValue.coerceIn(0, 2)]) { c.cycle("orbitCount", c.orbitCount, 3) },
+            SRow("Yay eğimi", "Yörüngenin kavis derinliği", curveN[c.curve.intValue.coerceIn(0, 2)]) { c.cycle("curve", c.curve, 3) },
+            SRow("Simge boyutu", "Yörüngedeki kart boyutu", sizeN[c.iconSize.intValue.coerceIn(0, 2)]) { c.cycle("iconSize", c.iconSize, 3) }
+        )
+        6 -> listOf(
+            SRow("Ayarları dışa aktar", "JSON dosyası olarak uygulama klasörüne yazar", "Dışa aktar") {
+                val p = exportBackup(ctx)
+                Toast.makeText(ctx, if (p != null) "Yedek yazıldı: $p" else "Yedek alınamadı", Toast.LENGTH_LONG).show()
+            },
+            SRow("Yedekten geri yükle", "Aynı klasördeki hayalos-backup.json dosyasını okur ve doğrular", "İçe aktar") {
+                if (importBackup(ctx)) { Toast.makeText(ctx, "Yedek geri yüklendi, yeniden başlatılıyor", Toast.LENGTH_SHORT).show(); ctx.findActivity()?.recreate() }
+                else Toast.makeText(ctx, "Yedek bulunamadı veya bozuk", Toast.LENGTH_LONG).show()
+            }
+        )
+        7 -> listOf(
+            SRow("Tuş test ekranı", "Kumanda tuş kodu ve scancode değerlerini gösterir", "Aç") { ui.go("keytest") },
+            SRow("Menü tuşu", "Her yerden kontrol merkezini açar; uygulamada seçenekleri açar", "Sabit") {}
+        )
         else -> listOf(
-            SRow("Varsayılan ana ekran", "HayalOS'u ana ekran olarak seç", "Aç") { openSys(ctx, Settings.ACTION_HOME_SETTINGS) },
-            SRow("Wi‑Fi", "Ağ ayarları", "Aç") { openSys(ctx, Settings.ACTION_WIFI_SETTINGS) },
-            SRow("Bluetooth", "Kumanda ve kulaklık eşleştirme", "Aç") { openSys(ctx, Settings.ACTION_BLUETOOTH_SETTINGS) },
-            SRow("Ekran", "Çözünürlük ve görüntü", "Aç") { openSys(ctx, Settings.ACTION_DISPLAY_SETTINGS) },
-            SRow("Ses", "Ses ve çıkış aygıtı", "Aç") { openSys(ctx, Settings.ACTION_SOUND_SETTINGS) },
-            SRow("Uygulamalar", "Android uygulama yöneticisi", "Aç") { openSys(ctx, Settings.ACTION_APPLICATION_SETTINGS) },
-            SRow("Bildirim erişimi", "Bildirim merkezi için izin", "Aç") { openSys(ctx, "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") },
-            SRow("Tüm Android ayarları", "Sistem ayarlarını aç", "Aç") { openSys(ctx, Settings.ACTION_SETTINGS) },
-            SRow("HayalOS ayarlarını sıfırla", "Tüm görünüm tercihlerini varsayılana döndürür", "Sıfırla") { cfg.reset() },
-            SRow("Sürüm", deviceName() + " • Android " + Build.VERSION.RELEASE, "HayalOS Orbit 2.0") {}
+            SRow("Varsayılan ana ekran", "HayalOS'u ana ekran olarak seç", "Aç") { ui.system(Settings.ACTION_HOME_SETTINGS) },
+            SRow("Bildirim erişimi", "Bildirim merkezi ve medya için izin", "Aç") { ui.system("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") },
+            SRow("Tüm Android ayarları", "Sistem ayarlarını aç", "Aç") { ui.system(Settings.ACTION_SETTINGS) },
+            SRow("HayalOS ayarlarını sıfırla", "Tüm HayalOS tercihlerini varsayılana döndürür", "Sıfırla") { c.reset() },
+            SRow("Sürüm", deviceName() + " • Android " + Build.VERSION.RELEASE, "HayalOS 3.0.0") {}
         )
     }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 22.dp)) {
-        PageHeader("Ayarlar", "HayalOS Orbit deneyimini düzenle", onBack)
+    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
+        PageHeader("Ayarlar", "Her ayar kalıcıdır ve arayüze gerçekten uygulanır", onBack)
         Row(Modifier.fillMaxSize()) {
-            Column(Modifier.width(200.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                tabs.forEachIndexed { i, t ->
-                    GlassButton(t, if (i == 0) Icons.Rounded.Tune else if (i == 1) Icons.Rounded.Apps else if (i == 2) Icons.Rounded.Visibility else Icons.Rounded.Settings, Modifier.fillMaxWidth(), selected = tab == i) { tab = i }
-                }
+            Column(Modifier.width(170.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                tabs.forEachIndexed { i, t -> GlassButton(t, Icons.Rounded.Tune, Modifier.fillMaxWidth(), selected = tab == i) { tab = i } }
             }
-            Spacer(Modifier.width(20.dp))
-            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(rows) { r ->
-                    FocusBox(Modifier.fillMaxWidth(), RoundedCornerShape(16.dp), onClick = r.onClick) { f ->
-                        Row(Modifier.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(r.title, color = Ink.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                                Text(r.desc, color = Ink.muted, fontSize = 11.sp)
-                            }
-                            Text(r.value, color = if (f) LocalHues.current.a else Ink.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
+            Spacer(Modifier.width(16.dp))
+            SettingsList(rows, Modifier.weight(1f))
         }
     }
 }
