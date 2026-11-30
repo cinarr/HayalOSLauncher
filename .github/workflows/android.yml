@@ -27,7 +27,13 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Build debug APK
-        run: gradle --no-daemon clean assembleDebug
+        run: |
+          set -o pipefail
+          gradle --no-daemon clean assembleDebug 2>&1 | tee build.log
+      - name: Report compiler errors
+        if: failure()
+        run: |
+          grep -E '^e: |error:|FAILED|What went wrong' -A2 build.log | head -60 | while IFS= read -r l; do echo "::error::${l}"; done
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
