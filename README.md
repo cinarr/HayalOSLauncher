@@ -1,14 +1,18 @@
-# HAYALOS — COSMIC INFINITY (v3.0.0)
+# HAYALOS — COSMIC INFINITY (v4.0.0)
 **BEYOND THE SCREEN** · Android TV / Google TV / TV Box ana ekran (HOME) uygulaması
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
 
-## 5 tema (her biri kendi yerleşim, yüzey, saat, dock ve arka planıyla)
-COSMIC INFINITY · OBSIDIAN LUXURY · CYBER DIMENSION · QUANTUM GLASS · NEBULA
+## 10 tema (her biri kendi renk, yerleşim, kart, dock ve arka planıyla)
+COSMIC INFINITY · OBSIDIAN LUXURY · CYBER DIMENSION · QUANTUM GLASS · NEBULA · AURORA · SUNSET DRIFT · MIDNIGHT OCEAN (dikey dock) · CRIMSON FORGE (üst dock, konsol) · SAKURA (yuvarlak kartlar)
+Yan menü yoktur; tüm gezinme Ayarlar → Menü bölümündedir.
 Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 
 ## Gerçek çalışan özellikler
 - Ana ekran widget'ları: saat/tarih, **hava durumu** (Open-Meteo, internet gerekir), **namaz vakitleri** (çevrimdışı astronomik hesap, 24 şehir), sistem durumu (RAM/depolama/pil/ağ), **şu an çalan medya** (MediaSession + oynat/duraklat/önceki/sonraki), son uygulamalar, favoriler, hızlı erişim, durum simgeleri (Wi‑Fi, Bluetooth, USB, pil, bildirim sayacı)
+- Wi‑Fi / Bluetooth / ses simgelerine basınca telefon tarzı Hızlı Ayarlar paneli açılır (ses kaydırıcısı ve sessize alma gerçek çalışır)
+- Yeni widget'lar: analog saat, takvim, dünya saati, kişisel not, zamanlayıcı
+- Akıllı sahneler: Sinema, Oyun, Gece, Minimal, Tasarruf, Varsayılan
 - Widget Studio: her widget'ı aç/kapat
 - Uygulama merkezi: Tümü, Kullanıcı, Sistem, Oyun, Medya, Favoriler, Son kullanılan, Son yüklenen, Gizli · arama · sıralama
 - Uygulama menüsü (uzun bas / Menü tuşu): favori, dock'a ekle/çıkar/taşı, yeniden adlandır, gizle, uygulama bilgisi, kaldır
