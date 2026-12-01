@@ -55,6 +55,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -106,6 +107,7 @@ fun FocusBox(
     content: @Composable BoxScope.(Boolean) -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
+    var longFired by remember { mutableStateOf(false) }
     val h = LocalHues.current
     val grow = LocalFocusGrow.current
     val scale by animateFloatAsState(if (focused) grow else 1f, tween(120), label = "focusScale")
@@ -120,8 +122,20 @@ fun FocusBox(
             .clip(shape)
             .background(fill)
             .border(if (focused) 2.dp else 1.dp, if (focused) h.a else if (selected) h.a.copy(alpha = 0.5f) else Ink.line, shape)
-            .onKeyEvent { e ->
-                if (onLongClick != null && e.type == KeyEventType.KeyDown && e.key == Key.Menu) { onLongClick(); true } else false
+            .onPreviewKeyEvent { e ->
+                if (onLongClick == null) return@onPreviewKeyEvent false
+                val k = e.key
+                val select = k == Key.Enter || k == Key.NumPadEnter || k == Key.DirectionCenter || k == Key.ButtonA
+                when {
+                    // MENU / INFO tuşu: doğrudan seçenekler menüsü
+                    e.type == KeyEventType.KeyDown && (k == Key.Menu || k == Key.Info) -> { onLongClick(); true }
+                    select && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 -> { longFired = false; false }
+                    // OK / ENTER / A uzun basma: ilk tekrar olayında menüyü aç, bırakınca tıklama üretme
+                    select && e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 1 && !longFired -> { longFired = true; onLongClick(); true }
+                    select && e.type == KeyEventType.KeyDown && longFired -> true
+                    select && e.type == KeyEventType.KeyUp && longFired -> { longFired = false; true }
+                    else -> false
+                }
             }
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)

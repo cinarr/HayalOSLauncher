@@ -91,7 +91,10 @@ class UiCtx(
     val go: (String) -> Unit, val goApps: (String) -> Unit,
     val system: (String) -> Unit,
     val quick: () -> Unit,
-    val editNote: () -> Unit
+    val editNote: () -> Unit,
+    val prof: Profiles,
+    val askPin: (PinReq) -> Unit,
+    val switchProfile: (String) -> Unit
 ) {
     val city: City get() = Cities[cfg.city.intValue.coerceIn(0, Cities.size - 1)]
     val favorites = apps.filter { it.pkg in store.favorites }
@@ -117,8 +120,8 @@ fun tileShape(kind: Int, r: Dp): androidx.compose.ui.graphics.Shape = when (kind
 }
 
 @Composable
-fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true) {
-    val kind = LocalTheme.current.tile
+fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true, kindOverride: Int? = null) {
+    val kind = kindOverride ?: LocalTheme.current.tile
     val outer = if (kind == 1) RoundedCornerShape(26.dp) else tileShape(kind, 14.dp)
     FocusBox(Modifier, outer, onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
         Column(Modifier.width(size + 12.dp).padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -372,17 +375,34 @@ fun TopInfoBar(ui: UiCtx, modifier: Modifier = Modifier, showTheme: Boolean = tr
 }
 
 // ───────────────────────── Dock ─────────────────────────
+fun dockScale(c: Cfg) = floatArrayOf(0.88f, 1f, 1.2f)[c.dockSize.intValue.coerceIn(0, 2)]
+
+/** Dock yüksekliği: simge boyutu, sıra sayısı ve etiket ayarına göre ölçeklenir. */
+fun Modifier.dockH(c: Cfg, base: Int): Modifier {
+    val rf = if (c.dockRows.intValue == 1) 1.9f else 1f
+    return this.height((base * dockScale(c) * rf + (if (c.dockLabels.value) 12 * (if (c.dockRows.intValue == 1) 2 else 1) else 0)).dp)
+}
+
+fun dockKind(c: Cfg): Int? = when (c.dockIcon.intValue) { 1 -> 1; 2 -> 0; 3 -> 3; else -> null }
+
 @Composable
 fun DockBar(ui: UiCtx, modifier: Modifier = Modifier, size: Dp = 38.dp) {
     val t = LocalTheme.current
     val g = LocalGlass.current
+    val c = ui.cfg
     val shape = when (t.dockStyle) {
         0, 2 -> RoundedCornerShape(40.dp)
         3 -> androidx.compose.foundation.shape.CutCornerShape(16.dp)
         else -> RoundedCornerShape(14.dp)
     }
-    val fill = t.panelFill.copy(alpha = (t.panelFill.alpha * g).coerceIn(0.05f, 0.97f))
+    val baseFill = t.panelFill.copy(alpha = (t.panelFill.alpha * g).coerceIn(0.05f, 0.97f))
+    val fill = when (c.dockBg.intValue) { 1 -> Color(0x18FFFFFF); 2 -> Color(0xF2080B12); else -> baseFill }
     val borderBrush = if (t.dockStyle == 2) Brush.horizontalGradient(listOf(t.hues.a, t.hues.b, t.hues.c)) else Brush.horizontalGradient(listOf(t.border1, t.border2))
+    val rowsN = if (c.dockRows.intValue == 1) 2 else 1
+    val sz = size * dockScale(c)
+    val per = maxOf(1, (ui.dock.size + rowsN - 1) / rowsN)
+    val chunks = ui.dock.chunked(per)
+    val kind = dockKind(c)
     Row(
         modifier.clip(shape).background(fill)
             .background(Brush.horizontalGradient(listOf(t.hues.a.copy(alpha = 0.06f), t.hues.b.copy(alpha = 0.10f))))
@@ -390,8 +410,12 @@ fun DockBar(ui: UiCtx, modifier: Modifier = Modifier, size: Dp = 38.dp) {
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-            items(ui.dock, key = { it.pkg }) { AppTile(it, ui, size, label = false) }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            chunks.forEach { row ->
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    items(row, key = { it.pkg }) { AppTile(it, ui, sz, label = c.dockLabels.value, kindOverride = kind) }
+                }
+            }
         }
         GlassButton("Tümü", Icons.Rounded.Apps) { ui.goApps("Tümü") }
     }

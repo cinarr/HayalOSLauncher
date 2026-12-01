@@ -80,7 +80,7 @@ private fun CosmicHome(ui: UiCtx) {
                 if (c.wQuick.value) QuickPanel(ui, Modifier.fillMaxWidth())
             }
         }
-        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().height(60.dp), 40.dp)
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 60), 40.dp)
         Row(Modifier.fillMaxWidth().height(94.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wSystem.value) SystemPanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wRecent.value) AppRowPanel(ui, "Son uygulamalar", ui.recents, noRecent, Modifier.weight(1.2f).fillMaxHeight(), 34.dp, "Tümünü gör") { ui.goApps("Son kullanılan") }
@@ -109,7 +109,7 @@ private fun ObsidianHome(ui: UiCtx) {
             if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 46.dp)
             if (c.wRecent.value) AppRowPanel(ui, "Son kullanılanlar", ui.recents, noRecent, Modifier.weight(1f).fillMaxHeight(), 46.dp)
         }
-        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().height(58.dp), 38.dp)
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 58), 38.dp)
     }
 }
 
@@ -186,7 +186,7 @@ private fun QuantumHome(ui: UiCtx) {
             AppRowPanel(ui, "Öne çıkanlar", ui.top, "Kullandıkça öne çıkanlar burada.", Modifier.weight(1.3f).fillMaxHeight(), 34.dp)
             if (c.wSystem.value) SystemPanel(ui, Modifier.weight(1f).fillMaxHeight())
         }
-        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().height(56.dp), 38.dp)
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 56), 38.dp)
     }
 }
 
@@ -214,7 +214,7 @@ private fun NebulaHome(ui: UiCtx) {
             if (c.wSystem.value) SystemPanel(ui, Modifier.weight(1.2f).fillMaxHeight())
             if (c.wQuick.value) QuickPanel(ui, Modifier.weight(1.1f).fillMaxHeight())
         }
-        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().height(54.dp), 36.dp)
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 54), 36.dp)
     }
 }
 
@@ -248,7 +248,7 @@ private fun AuroraHome(ui: UiCtx) {
                 }
             }
         }
-        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().height(58.dp), 38.dp)
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 58), 38.dp)
     }
 }
 
@@ -277,7 +277,7 @@ private fun SunsetHome(ui: UiCtx) {
             if (c.wNote.value) NotesPanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wMedia.value) MediaPanel(ui, Modifier.weight(1.2f).fillMaxHeight())
         }
-        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().height(58.dp), 40.dp)
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 58), 40.dp)
     }
 }
 
@@ -366,6 +366,6 @@ private fun SakuraHome(ui: UiCtx) {
             if (c.wCalendar.value) CalendarPanel(Modifier.weight(1f).fillMaxHeight())
             if (c.wAnalog.value) AnalogClockPanel(Modifier.size(100.dp))
         }
-        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().height(60.dp), 40.dp)
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 60), 40.dp)
     }
 }

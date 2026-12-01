@@ -70,6 +70,14 @@ class Cfg(private val p: SharedPreferences) {
     val wNote = mutableStateOf(p.getBoolean("wNote", true))
     val wTimer = mutableStateOf(p.getBoolean("wTimer", true))
     val note = mutableStateOf(p.getString("note", "") ?: "")
+    // Dock
+    val dockRows = mutableIntStateOf(p.getInt("dockRows", 0))      // 0 = tek sıra, 1 = çift sıra
+    val dockSize = mutableIntStateOf(p.getInt("dockSize", 1))      // 0 küçük, 1 orta, 2 büyük
+    val dockIcon = mutableIntStateOf(p.getInt("dockIcon", 0))      // 0 tema, 1 daire, 2 yuvarlak kare, 3 kare
+    val dockBg = mutableIntStateOf(p.getInt("dockBg", 0))          // 0 tema, 1 şeffaf, 2 koyu
+    val dockLabels = mutableStateOf(p.getBoolean("dockLabels", false))
+    // Performans: 0 normal, 1 tasarruf
+    val perf = mutableIntStateOf(p.getInt("perf", 0))
 
     fun saveNote(t: String) { note.value = t; p.edit().putString("note", t).apply() }
     fun setInt(key: String, s: MutableIntState, v: Int) { s.intValue = v; p.edit().putInt(key, v).apply() }
@@ -94,6 +102,13 @@ class Cfg(private val p: SharedPreferences) {
         }
     }
 
+    /** Performans profili: tasarrufta animasyon, boot ve cam efekti kapanır; yoklama aralığı uzar. */
+    fun setPerf(v: Int) {
+        setInt("perf", perf, v)
+        if (v == 1) applyPreset("saver")
+        else { setBool("anim", anim, true); setBool("boot", boot, true); setInt("glass", glass, 1); setInt("focusGrow", focusGrow, 1) }
+    }
+
     fun cycle(key: String, s: MutableIntState, n: Int) {
         s.intValue = (s.intValue + 1) % n
         p.edit().putInt(key, s.intValue).apply()
@@ -114,6 +129,7 @@ class Cfg(private val p: SharedPreferences) {
         wClock.value = true; wWeather.value = true; wPrayer.value = true; wSystem.value = true
         wMedia.value = true; wRecent.value = true; wFav.value = true; wQuick.value = true; wDock.value = true
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""
+        dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
     }
 }
 
@@ -128,6 +144,15 @@ class Store(private val p: SharedPreferences) {
     val names = mutableStateMapOf<String, String>()
     var dock by mutableStateOf(p.getString("dock", "")?.split(",")?.filter { it.isNotBlank() } ?: emptyList())
         private set
+
+    /** Çocuk profilinde izin verilen uygulamalar (yalnızca o profilin kayıt dosyasında anlamlıdır). */
+    var allowed by mutableStateOf(p.getStringSet("allowed", emptySet())?.toSet() ?: emptySet())
+        private set
+
+    fun toggleAllowed(pkg: String) {
+        allowed = if (pkg in allowed) allowed - pkg else allowed + pkg
+        p.edit().putStringSet("allowed", allowed).apply()
+    }
 
     fun toggleDock(pkg: String) {
         dock = if (pkg in dock) dock - pkg else dock + pkg

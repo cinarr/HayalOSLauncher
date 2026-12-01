@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -20,7 +22,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -42,6 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = android.graphics.Color.rgb(5, 6, 9)
         window.navigationBarColor = android.graphics.Color.rgb(5, 6, 9)
+        Remap.init(applicationContext)
         setContent { HayalApp(homeSignal.intValue) }
     }
 
@@ -49,20 +54,38 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         if (intent.hasCategory(Intent.CATEGORY_HOME)) homeSignal.intValue++
     }
+
+    /** Açılış animasyonunu herhangi bir tuşla atlama ve Kumanda eşleştirici. */
+    override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
+        if (ev.action == KeyEvent.ACTION_DOWN) { Perf.skipBoot?.let { it(); return true } }
+        if (Remap.dispatch(ev)) return true
+        return super.dispatchKeyEvent(ev)
+    }
 }
+
+private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap")
 
 @Composable
 fun HayalApp(homeSignal: Int) {
     val ctx = LocalContext.current
-    val prefs = remember { ctx.getSharedPreferences("hayalos_v2", Context.MODE_PRIVATE) }
-    val cfg = remember { Cfg(prefs) }
-    val store = remember { Store(prefs) }
+    val prof = remember { Profiles(ctx) }
+    val profId = prof.current.value
+    val isChild = profId == ProfileIds.CHILD
+    val prefs = remember(profId) { ctx.getSharedPreferences(ProfileIds.prefsName(profId), Context.MODE_PRIVATE) }
+    val cfg = remember(prefs) { Cfg(prefs) }
+    val store = remember(prefs) { Store(prefs) }
     val live = remember { Live() }
     val theme = Themes[cfg.theme.intValue.coerceIn(0, Themes.size - 1)]
 
-    // Uygulama listesi
+    LaunchedEffect(Unit) { withFrameNanos { }; Perf.recordFirstFrame(ctx) }
+
+    // Uygulama listesi: arayüz hemen açılır, liste arka planda yüklenir.
     var tick by remember { mutableIntStateOf(0) }
-    val rawApps by produceState(initialValue = emptyList<TvApp>(), tick) { value = withContext(Dispatchers.Default) { loadApps(ctx) } }
+    val rawApps by produceState(initialValue = emptyList<TvApp>(), tick) {
+        val t0 = SystemClock.elapsedRealtime()
+        value = withContext(Dispatchers.Default) { loadApps(ctx) }
+        Perf.appsMs = SystemClock.elapsedRealtime() - t0
+    }
     DisposableEffect(Unit) {
         val receiver = object : BroadcastReceiver() { override fun onReceive(c: Context?, i: Intent?) { tick++ } }
         val f = IntentFilter().apply {
@@ -73,22 +96,23 @@ fun HayalApp(homeSignal: Int) {
         onDispose { try { ctx.unregisterReceiver(receiver) } catch (_: Exception) {} }
     }
 
-    // Canlı veriler
-    LaunchedEffect(Unit) {
+    // Canlı veriler (tasarruf profilinde daha seyrek yoklanır)
+    val pollMs = if (cfg.perf.intValue == 1) 15_000L else 5_000L
+    LaunchedEffect(pollMs) {
         while (true) {
             live.stats = withContext(Dispatchers.Default) { readStats(ctx) }
             val b = readBattery(ctx); live.battery = b.first; live.charging = b.second
             live.usb = readUsb(ctx); live.bluetooth = readBluetooth(ctx)
             readVolume(ctx).let { live.volumePct = it.first; live.muted = it.second }
             live.notifCount = HayalNotificationListener.items.size
-            delay(5000)
+            delay(pollMs)
         }
     }
-    LaunchedEffect(cfg.wMedia.value) {
+    LaunchedEffect(cfg.wMedia.value, pollMs) {
         while (cfg.wMedia.value) {
             val r = withContext(Dispatchers.Default) { readMedia(ctx) }
             live.mediaPermission = r.first; live.media = r.second
-            delay(2000)
+            delay(if (pollMs > 5_000L) 4_000L else 2_000L)
         }
     }
     LaunchedEffect(cfg.city.intValue, cfg.wWeather.value) {
@@ -110,25 +134,72 @@ fun HayalApp(homeSignal: Int) {
     var renaming by remember { mutableStateOf<TvApp?>(null) }
     var quick by remember { mutableStateOf(false) }
     var noteEdit by remember { mutableStateOf(false) }
+    var pinReq by remember { mutableStateOf<PinReq?>(null) }
+    var unlocked by remember { mutableStateOf(false) }
 
-    LaunchedEffect(booting) { if (booting) { delay(2600); booting = false } }
+    LaunchedEffect(booting) { if (booting) { delay(2200); booting = false } }
+    DisposableEffect(booting) {
+        Perf.skipBoot = if (booting) ({ booting = false }) else null
+        onDispose { Perf.skipBoot = null }
+    }
     LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null; renaming = null } }
+    LaunchedEffect(page) { if (page == "home") unlocked = false }
     BackHandler(enabled = true) {
-        if (page == "keytest") page = "settings" else if (page != "home") page = "home"
+        if (page == "keytest" || page == "remap") page = "settings" else if (page != "home") page = "home"
     }
 
-    val apps = rawApps.map { a -> store.names[a.pkg]?.let { a.copy(label = it) } ?: a }
-    val visibleApps = orderApps(apps.filter { it.pkg !in store.hidden }, cfg, store)
+    val named = rawApps.map { a -> store.names[a.pkg]?.let { a.copy(label = it) } ?: a }
+    val profApps = if (isChild) named.filter { it.pkg in store.allowed } else named
+    val visibleApps = orderApps(profApps.filter { it.pkg !in store.hidden }, cfg, store)
 
     val open: (TvApp) -> Unit = { a ->
         if (launchPkg(ctx, a.pkg)) store.recordLaunch(a.pkg)
         else Toast.makeText(ctx, "Uygulama açılamadı", Toast.LENGTH_SHORT).show()
     }
+
+    // Çocuk profilinde ayar sayfaları PIN ister
+    val askPin: (PinReq) -> Unit = { pinReq = it }
+    val go: (String) -> Unit = { p ->
+        if (isChild && !unlocked && p in lockedPages)
+            pinReq = PinReq("Ebeveyn PIN'i") { pin -> prof.verify(pin) ?: run { unlocked = true; page = p; null } }
+        else page = p
+    }
+    val showQuick: () -> Unit = {
+        if (isChild && !unlocked) pinReq = PinReq("Ebeveyn PIN'i") { pin -> prof.verify(pin) ?: run { quick = true; null } }
+        else quick = true
+    }
+    val doSwitch: (String) -> Unit = { t ->
+        prof.switchTo(t); page = "home"; unlocked = false; sheet = null; renaming = null; quick = false
+    }
+    val switchProfile: (String) -> Unit = { t ->
+        when {
+            t == profId -> {}
+            t != ProfileIds.MAIN && !prof.hasPin -> Toast.makeText(ctx, "Önce Ayarlar > Profiller bölümünden PIN belirle", Toast.LENGTH_LONG).show()
+            profId != ProfileIds.MAIN -> pinReq = PinReq("Profil değiştirmek için PIN") { pin -> prof.verify(pin) ?: run { doSwitch(t); null } }
+            else -> doSwitch(t)
+        }
+    }
+
     val ui = UiCtx(
-        cfg, store, live, visibleApps, open, { sheet = it },
-        { p -> page = p }, { tab -> appsTab = tab; page = "apps" }, { action -> openSys(ctx, action) },
-        { quick = true }, { noteEdit = true }
+        cfg, store, live, visibleApps, open, { if (!isChild) sheet = it },
+        go, { tab -> appsTab = tab; page = "apps" }, { action -> openSys(ctx, action) },
+        showQuick, { noteEdit = true }, prof, askPin, switchProfile
     )
+
+    // Kumanda eşleştirici eylemleri
+    val remapAction = rememberUpdatedState<(String) -> Unit> { a ->
+        when {
+            a.startsWith("app:") -> { if (!launchPkg(ctx, a.substring(4))) Toast.makeText(ctx, "Uygulama açılamadı", Toast.LENGTH_SHORT).show() }
+            a == "quick" -> showQuick()
+            a == "go:fav" -> { appsTab = "Favoriler"; page = "apps" }
+            a == "go:apps" -> { appsTab = "Tümü"; page = "apps" }
+            a.startsWith("go:") -> go(a.substring(3))
+        }
+    }
+    DisposableEffect(Unit) {
+        Remap.handler = { a -> remapAction.value(a) }
+        onDispose { Remap.handler = null }
+    }
 
     val dens = LocalDensity.current
     val density = if (cfg.bigText.value) Density(dens.density, dens.fontScale * 1.2f) else dens
@@ -141,19 +212,20 @@ fun HayalApp(homeSignal: Int) {
     ) {
         Box(
             Modifier.fillMaxSize().onKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown && e.key == Key.Menu && page != "keytest") { page = "control"; true } else false
+                if (e.type == KeyEventType.KeyDown && e.key == Key.Menu && page != "keytest" && page != "remap") { go("control"); true } else false
             }
         ) {
             ThemeBackground(theme, cfg.anim.value)
             if (booting) BootScreen() else when (page) {
-                "apps" -> AppsPage(ui, apps, appsTab) { page = "home" }
+                "apps" -> AppsPage(ui, profApps, appsTab) { page = "home" }
                 "widgets" -> WidgetStudioPage(ui) { page = "home" }
                 "orbit" -> OrbitPage(ui, scene, { s -> scene = s; turn = 0; prefs.edit().putInt("scene", s.ordinal).apply() }, turn, { turn = it }) { page = "home" }
                 "control" -> ControlCenterPage(ui) { page = "home" }
-                "settings" -> SettingsPage(ui, apps) { page = "home" }
+                "settings" -> SettingsPage(ui, named) { page = "home" }
                 "search" -> SearchPage(ui, visibleApps) { page = "home" }
                 "notif" -> NotifPage(ui) { page = "home" }
                 "keytest" -> KeyTestPage { page = "settings" }
+                "remap" -> RemapPage(ui) { page = "settings" }
                 else -> HomeLayout(ui, theme)
             }
             sheet?.let { app ->
@@ -170,6 +242,7 @@ fun HayalApp(homeSignal: Int) {
             renaming?.let { app ->
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
             }
+            pinReq?.let { r -> PinDialog(r) { if (pinReq === r) pinReq = null } }
         }
     }
 }
