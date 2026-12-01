@@ -461,6 +461,11 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Favoriler", "Favori yaptığın uygulamalar", onOff(c.wFav.value)) { c.flip("wFav", c.wFav) },
         SRow("Hızlı erişim", "Wi‑Fi, Bluetooth, ekran, ses kısayolları", onOff(c.wQuick.value)) { c.flip("wQuick", c.wQuick) },
         SRow("Dock", "Alt uygulama çubuğu", onOff(c.wDock.value)) { c.flip("wDock", c.wDock) },
+        SRow("Analog saat", "Cihaz saati • Sunset, Ocean, Sakura temalarında", onOff(c.wAnalog.value)) { c.flip("wAnalog", c.wAnalog) },
+        SRow("Takvim", "Bu ayın takvimi • Quantum, Aurora, Sunset, Sakura", onOff(c.wCalendar.value)) { c.flip("wCalendar", c.wCalendar) },
+        SRow("Dünya saati", "İstanbul, Londra, New York, Tokyo, Dubai • Aurora, Ocean", onOff(c.wWorld.value)) { c.flip("wWorld", c.wWorld) },
+        SRow("Kişisel not", "Düzenle ile yaz, cihazda saklanır • Aurora, Sunset, Crimson", onOff(c.wNote.value)) { c.flip("wNote", c.wNote) },
+        SRow("Zamanlayıcı", "5/10/15/30 dk, bitince sesli uyarı • Aurora, Ocean, Crimson", onOff(c.wTimer.value)) { c.flip("wTimer", c.wTimer) },
         SRow("Şehir", "Hava ve namaz vakitleri için konum", ui.city.name) { c.cycle("city", c.city, Cities.size) }
     )
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
@@ -551,7 +556,7 @@ fun KeyTestPage(onBack: () -> Unit) {
 fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = ui.cfg; val store = ui.store
-    val tabs = listOf("Genel", "Görünüm", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Yedekleme", "Kumanda", "Sistem")
+    val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Yedekleme", "Kumanda", "Sistem")
     var tab by remember { mutableStateOf(0) }
     val glassN = listOf("Düşük", "Orta", "Yüksek"); val growN = listOf("Düşük", "Orta", "Yüksek")
     val countN = listOf("5 uygulama", "7 uygulama", "9 uygulama"); val curveN = listOf("Düz", "Orta", "Derin"); val sizeN = listOf("Küçük", "Orta", "Büyük")
@@ -559,23 +564,42 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
 
     val rows: List<SRow> = when (tab) {
         0 -> listOf(
-            SRow("Tema", Themes[c.theme.intValue.coerceIn(0, 4)].tagline, Themes[c.theme.intValue.coerceIn(0, 4)].title) { c.cycle("theme", c.theme, Themes.size) },
+            SRow("Uygulamalar", "Tüm uygulamalar ve kategoriler", "Aç") { ui.goApps("Tümü") },
+            SRow("Favoriler", store.favorites.size.toString() + " favori uygulama", "Aç") { ui.goApps("Favoriler") },
+            SRow("Son kullanılanlar", "HayalOS'tan açtıkların", "Aç") { ui.goApps("Son kullanılan") },
+            SRow("Ara", "Uygulama ara", "Aç") { ui.go("search") },
+            SRow("Widget Studio", "Widget'ları aç/kapat", "Aç") { ui.go("widgets") },
+            SRow("Orbit", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") },
+            SRow("Kontrol merkezi", "Sistem kısayolları ve bilgi", "Aç") { ui.go("control") },
+            SRow("Hızlı ayarlar", "Wi‑Fi, Bluetooth, ses", "Aç") { ui.quick() },
+            SRow("Bildirimler", ui.live.notifCount.toString() + " bildirim", "Aç") { ui.go("notif") }
+        )
+        1 -> listOf(
+            SRow("Sinema modu", "Kızıl tema, sade widget'lar", "Uygula") { c.applyPreset("cinema") },
+            SRow("Oyun modu", "Cyber tema, büyük odak", "Uygula") { c.applyPreset("game") },
+            SRow("Gece modu", "Obsidian, animasyonsuz", "Uygula") { c.applyPreset("night") },
+            SRow("Minimal mod", "Obsidian, yalnızca saat ve dock", "Uygula") { c.applyPreset("minimal") },
+            SRow("Tasarruf modu", "Animasyon ve cam efekti kapalı, hızlı başlatma", "Uygula") { c.applyPreset("saver") },
+            SRow("Varsayılan görünüm", "Cosmic Infinity ve tüm widget'lar açık", "Uygula") { c.applyPreset("default") }
+        )
+        2 -> listOf(
+            SRow("Tema", Themes[c.theme.intValue.coerceIn(0, Themes.size - 1)].tagline, Themes[c.theme.intValue.coerceIn(0, Themes.size - 1)].title) { c.cycle("theme", c.theme, Themes.size) },
             SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) },
             SRow("24 saat biçimi", "Kapalıyken 12 saat", onOff(c.clock24.value)) { c.flip("clock24", c.clock24) },
             SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
             SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) }
         )
-        1 -> listOf(
+        3 -> listOf(
             SRow("Cam şeffaflığı", "Panel yüzey yoğunluğu", glassN[c.glass.intValue.coerceIn(0, 2)]) { c.cycle("glass", c.glass, 3) },
             SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
             SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
             SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) }
         )
-        2 -> listOf(
+        4 -> listOf(
             SRow("Widget Studio", "Widget'ları aç/kapat, şehir seç", "Aç") { ui.go("widgets") },
             SRow("Orbit görünümü", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") }
         )
-        3 -> {
+        5 -> {
             val hiddenApps = all.filter { it.pkg in store.hidden }
             listOf(
                 SRow("Sıralama", "Uygulama listelerinin sırası", sortN[c.sort.intValue.coerceIn(0, 2)]) { c.cycle("sort", c.sort, 3) },
@@ -585,16 +609,16 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
                 SRow("Özel adları sıfırla", store.names.size.toString() + " özel ad", "Sıfırla") { store.names.keys.toList().forEach { store.rename(it, "") } }
             ) + hiddenApps.map { a -> SRow(a.label, "Gizli uygulama", "Göster") { store.toggleHidden(a.pkg) } }
         }
-        4 -> listOf(
+        6 -> listOf(
             SRow("Dock'u otomatik düzenle", "Dock listesini temizler; favoriler ve sık kullanılanlar gösterilir", "Sıfırla") { store.clearDock() },
             SRow("Dock'taki uygulama", store.dock.size.toString() + " uygulama • uygulamaya uzun basarak ekle/çıkar/taşı", if (store.dock.isEmpty()) "Otomatik" else "Özel") {}
         )
-        5 -> listOf(
+        7 -> listOf(
             SRow("Yörüngede görünen", "Aynı anda görünen uygulama", countN[c.orbitCount.intValue.coerceIn(0, 2)]) { c.cycle("orbitCount", c.orbitCount, 3) },
             SRow("Yay eğimi", "Yörüngenin kavis derinliği", curveN[c.curve.intValue.coerceIn(0, 2)]) { c.cycle("curve", c.curve, 3) },
             SRow("Simge boyutu", "Yörüngedeki kart boyutu", sizeN[c.iconSize.intValue.coerceIn(0, 2)]) { c.cycle("iconSize", c.iconSize, 3) }
         )
-        6 -> listOf(
+        8 -> listOf(
             SRow("Ayarları dışa aktar", "JSON dosyası olarak uygulama klasörüne yazar", "Dışa aktar") {
                 val p = exportBackup(ctx)
                 Toast.makeText(ctx, if (p != null) "Yedek yazıldı: $p" else "Yedek alınamadı", Toast.LENGTH_LONG).show()
@@ -604,7 +628,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
                 else Toast.makeText(ctx, "Yedek bulunamadı veya bozuk", Toast.LENGTH_LONG).show()
             }
         )
-        7 -> listOf(
+        9 -> listOf(
             SRow("Tuş test ekranı", "Kumanda tuş kodu ve scancode değerlerini gösterir", "Aç") { ui.go("keytest") },
             SRow("Menü tuşu", "Her yerden kontrol merkezini açar; uygulamada seçenekleri açar", "Sabit") {}
         )

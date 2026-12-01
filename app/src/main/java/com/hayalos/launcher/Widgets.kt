@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -41,6 +42,10 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Usb
 import androidx.compose.material.icons.rounded.ViewInAr
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Icon
@@ -83,7 +88,9 @@ class UiCtx(
     val apps: List<TvApp>,
     val open: (TvApp) -> Unit, val sheet: (TvApp) -> Unit,
     val go: (String) -> Unit, val goApps: (String) -> Unit,
-    val system: (String) -> Unit
+    val system: (String) -> Unit,
+    val quick: () -> Unit,
+    val editNote: () -> Unit
 ) {
     val city: City get() = Cities[cfg.city.intValue.coerceIn(0, Cities.size - 1)]
     val favorites = apps.filter { it.pkg in store.favorites }
@@ -101,11 +108,20 @@ fun rememberNow(periodMs: Long): Long {
 }
 
 // ───────────────────────── Uygulama simgeleri ─────────────────────────
+fun tileShape(kind: Int, r: Dp): androidx.compose.ui.graphics.Shape = when (kind) {
+    1 -> RoundedCornerShape(50)
+    2 -> androidx.compose.foundation.shape.CutCornerShape(r * 0.6f)
+    3 -> RoundedCornerShape(4.dp)
+    else -> RoundedCornerShape(r)
+}
+
 @Composable
 fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true) {
-    FocusBox(Modifier, RoundedCornerShape(14.dp), onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
+    val kind = LocalTheme.current.tile
+    val outer = if (kind == 1) RoundedCornerShape(26.dp) else tileShape(kind, 14.dp)
+    FocusBox(Modifier, outer, onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
         Column(Modifier.width(size + 12.dp).padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(app.icon, app.label, Modifier.size(size))
+            Image(app.icon, app.label, Modifier.size(size).clip(if (kind == 1) CircleShape else tileShape(kind, 10.dp)))
             if (label) Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
@@ -298,17 +314,26 @@ fun QuickPanel(ui: UiCtx, modifier: Modifier = Modifier) {
 
 // ───────────────────────── Durum simgeleri ─────────────────────────
 @Composable
+private fun StatusBtn(icon: androidx.compose.ui.graphics.vector.ImageVector, tint: Color, onClick: () -> Unit) {
+    val h = LocalTheme.current.hues
+    FocusBox(Modifier.size(30.dp), CircleShape, onClick = onClick) { f ->
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(icon, null, tint = if (f) h.a else tint, modifier = Modifier.size(17.dp)) }
+    }
+}
+
+@Composable
 fun StatusIcons(ui: UiCtx) {
     val h = LocalTheme.current.hues
     val s = ui.live.stats
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Icon(if (s.netOn) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, null, tint = if (s.netOn) h.a else Ink.muted, modifier = Modifier.size(18.dp))
-        ui.live.bluetooth?.let { on -> Icon(if (on) Icons.Rounded.Bluetooth else Icons.Rounded.BluetoothDisabled, null, tint = if (on) h.a else Ink.muted, modifier = Modifier.size(18.dp)) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        StatusBtn(if (s.netOn) Icons.Rounded.Wifi else Icons.Rounded.WifiOff, if (s.netOn) h.a else Ink.muted) { ui.quick() }
+        ui.live.bluetooth?.let { on -> StatusBtn(if (on) Icons.Rounded.Bluetooth else Icons.Rounded.BluetoothDisabled, if (on) h.a else Ink.muted) { ui.quick() } }
+        StatusBtn(if (ui.live.muted || ui.live.volumePct == 0) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, Ink.text) { ui.quick() }
         if (ui.live.usb > 0) Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.Usb, null, tint = h.a, modifier = Modifier.size(18.dp)); Text(ui.live.usb.toString(), color = Ink.text, fontSize = 10.sp)
+            Icon(Icons.Rounded.Usb, null, tint = h.a, modifier = Modifier.size(16.dp)); Text(ui.live.usb.toString(), color = Ink.text, fontSize = 10.sp)
         }
         ui.live.battery?.let { b -> Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.BatteryStd, null, tint = if (ui.live.charging) h.c else h.a, modifier = Modifier.size(18.dp)); Text("%$b", color = Ink.text, fontSize = 10.sp)
+            Icon(Icons.Rounded.BatteryStd, null, tint = if (ui.live.charging) h.c else h.a, modifier = Modifier.size(16.dp)); Text("%$b", color = Ink.text, fontSize = 10.sp)
         } }
         FocusBox(Modifier.size(30.dp), CircleShape, onClick = { ui.go("notif") }) { f ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -318,9 +343,7 @@ fun StatusIcons(ui: UiCtx) {
                 }
             }
         }
-        FocusBox(Modifier.size(30.dp), CircleShape, onClick = { ui.go("settings") }) { f ->
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Settings, null, tint = if (f) h.a else Ink.text, modifier = Modifier.size(17.dp)) }
-        }
+        StatusBtn(Icons.Rounded.Settings, Ink.text) { ui.go("settings") }
     }
 }
 
@@ -351,11 +374,18 @@ fun TopInfoBar(ui: UiCtx, modifier: Modifier = Modifier, showTheme: Boolean = tr
 @Composable
 fun DockBar(ui: UiCtx, modifier: Modifier = Modifier, size: Dp = 38.dp) {
     val t = LocalTheme.current
-    val shape = if (t.dockPill) RoundedCornerShape(40.dp) else t.shape()
     val g = LocalGlass.current
+    val shape = when (t.dockStyle) {
+        0, 2 -> RoundedCornerShape(40.dp)
+        3 -> androidx.compose.foundation.shape.CutCornerShape(16.dp)
+        else -> RoundedCornerShape(14.dp)
+    }
+    val fill = t.panelFill.copy(alpha = (t.panelFill.alpha * g).coerceIn(0.05f, 0.97f))
+    val borderBrush = if (t.dockStyle == 2) Brush.horizontalGradient(listOf(t.hues.a, t.hues.b, t.hues.c)) else Brush.horizontalGradient(listOf(t.border1, t.border2))
     Row(
-        modifier.clip(shape).background(t.panelFill.copy(alpha = (t.panelFill.alpha * g).coerceIn(0.05f, 0.97f)))
-            .then(Modifier.background(Brush.horizontalGradient(listOf(t.hues.a.copy(alpha = 0.06f), t.hues.b.copy(alpha = 0.10f)))))
+        modifier.clip(shape).background(fill)
+            .background(Brush.horizontalGradient(listOf(t.hues.a.copy(alpha = 0.06f), t.hues.b.copy(alpha = 0.10f))))
+            .border(if (t.dockStyle == 2) 1.5.dp else 1.dp, borderBrush, shape)
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
@@ -366,43 +396,149 @@ fun DockBar(ui: UiCtx, modifier: Modifier = Modifier, size: Dp = 38.dp) {
     }
 }
 
-// ───────────────────────── Kenar menüsü ─────────────────────────
+/** Dikey dock (Midnight Ocean). */
 @Composable
-fun Sidebar(ui: UiCtx, current: String, modifier: Modifier = Modifier) {
+fun DockRail(ui: UiCtx, modifier: Modifier = Modifier, size: Dp = 38.dp) {
     val t = LocalTheme.current
-    val items = listOf(
-        Triple("Ana ekran", Icons.Rounded.Home, "home"),
-        Triple("Uygulamalar", Icons.Rounded.Apps, "apps"),
-        Triple("Widget'lar", Icons.Rounded.Dashboard, "widgets"),
-        Triple("Orbit", Icons.Rounded.Public, "orbit"),
-        Triple("Favoriler", Icons.Rounded.Star, "fav"),
-        Triple("Son kullanılanlar", Icons.Rounded.History, "recent"),
-        Triple("Kontrol merkezi", Icons.Rounded.Tune, "control"),
-        Triple("Ayarlar", Icons.Rounded.Settings, "settings")
-    )
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            HLogo(46.dp)
-            Spacer(Modifier.width(6.dp))
-            Column {
-                Text("HAYALOS", color = Ink.text, fontSize = 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                Text("COSMIC INFINITY", color = t.hues.a, fontSize = 6.sp, letterSpacing = 1.5.sp)
-            }
+    val g = LocalGlass.current
+    val shape = RoundedCornerShape(30.dp)
+    Column(
+        modifier.clip(shape).background(t.panelFill.copy(alpha = (t.panelFill.alpha * g).coerceIn(0.05f, 0.97f)))
+            .border(1.dp, Brush.verticalGradient(listOf(t.border1, t.border2)), shape).padding(vertical = 8.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        HLogo(34.dp)
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            items(ui.dock, key = { it.pkg }) { AppTile(it, ui, size, label = false) }
         }
-        Spacer(Modifier.height(6.dp))
-        items.forEach { (title, icon, id) ->
-            GlassButton(title, icon, Modifier.fillMaxWidth(), selected = current == id) {
-                when (id) {
-                    "fav" -> ui.goApps("Favoriler")
-                    "recent" -> ui.goApps("Son kullanılan")
-                    else -> ui.go(id)
-                }
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Panel(Modifier.fillMaxWidth(), pad = 8.dp) {
-            Text(deviceName(), color = Ink.text, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("Android " + Build.VERSION.RELEASE + " • API " + Build.VERSION.SDK_INT, color = Ink.muted, fontSize = 8.sp)
+        FocusBox(Modifier.size(40.dp), CircleShape, onClick = { ui.goApps("Tümü") }) { f ->
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.Rounded.Apps, null, tint = if (f) t.hues.a else Ink.text, modifier = Modifier.size(20.dp)) }
         }
     }
 }
+
+@Composable
+fun BrandMark(logo: Dp = 34.dp) {
+    val t = LocalTheme.current
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        HLogo(logo)
+        Spacer(Modifier.width(6.dp))
+        Column {
+            Text("HAYALOS", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 3.sp)
+            Text(t.title, color = t.hues.a, fontSize = 6.sp, letterSpacing = 1.5.sp)
+        }
+    }
+}
+
+// ───────────────────────── Ekstra widget'lar ─────────────────────────
+@Composable
+fun AnalogClockPanel(modifier: Modifier = Modifier) {
+    val h = LocalTheme.current.hues
+    val now = rememberNow(1000)
+    Panel(modifier) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxHeight().aspectRatio(1f)) {
+                val r = size.minDimension / 2f
+                val c = Offset(size.width / 2f, size.height / 2f)
+                drawCircle(Ink.line, r, c, style = Stroke(2.dp.toPx()))
+                for (i in 0 until 12) {
+                    val a = Math.toRadians(i * 30.0 - 90.0)
+                    val inner = if (i % 3 == 0) 0.80f else 0.88f
+                    drawLine(if (i % 3 == 0) h.a else Ink.muted, Offset(c.x + (r * inner * Math.cos(a)).toFloat(), c.y + (r * inner * Math.sin(a)).toFloat()), Offset(c.x + (r * 0.95f * Math.cos(a)).toFloat(), c.y + (r * 0.95f * Math.sin(a)).toFloat()), 2f)
+                }
+                val cal = Calendar.getInstance().apply { timeInMillis = now }
+                val hr = (cal.get(Calendar.HOUR) + cal.get(Calendar.MINUTE) / 60f) * 30f - 90f
+                val mn = cal.get(Calendar.MINUTE) * 6f - 90f
+                val sc = cal.get(Calendar.SECOND) * 6f - 90f
+                fun hand(deg: Float, len: Float, w: Float, col: Color) {
+                    val a = Math.toRadians(deg.toDouble())
+                    drawLine(col, c, Offset(c.x + (r * len * Math.cos(a)).toFloat(), c.y + (r * len * Math.sin(a)).toFloat()), w, StrokeCap.Round)
+                }
+                hand(hr, 0.5f, 5.dp.toPx(), Ink.text); hand(mn, 0.75f, 3.dp.toPx(), Ink.text); hand(sc, 0.82f, 1.5.dp.toPx(), h.a)
+                drawCircle(h.a, 3.dp.toPx(), c)
+            }
+        }
+    }
+}
+
+@Composable
+fun CalendarPanel(modifier: Modifier = Modifier) {
+    val h = LocalTheme.current.hues
+    val cal = Calendar.getInstance()
+    val today = cal.get(Calendar.DAY_OF_MONTH)
+    val first = (cal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
+    val offset = (first.get(Calendar.DAY_OF_WEEK) + 5) % 7   // Pazartesi başlangıç
+    val days = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
+    Panel(modifier, SimpleDateFormat("MMMM yyyy", trLocale).format(Date()).replaceFirstChar { it.uppercase() }, pad = 8.dp) {
+        Row(Modifier.fillMaxWidth()) { listOf("Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pa").forEach { Text(it, color = Ink.muted, fontSize = 7.sp, textAlign = TextAlign.Center, modifier = Modifier.weight(1f)) } }
+        var d = 1 - offset
+        while (d <= days) {
+            Row(Modifier.fillMaxWidth()) {
+                for (i in 0 until 7) {
+                    val n = d + i
+                    val isToday = n == today
+                    Box(Modifier.weight(1f).padding(1.dp).clip(CircleShape).background(if (isToday) h.a else Color.Transparent), contentAlignment = Alignment.Center) {
+                        Text(if (n in 1..days) n.toString() else "", color = if (isToday) Color(0xFF050609) else Ink.text, fontSize = 8.sp, fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal)
+                    }
+                }
+            }
+            d += 7
+        }
+    }
+}
+
+@Composable
+fun WorldClockPanel(modifier: Modifier = Modifier) {
+    val h = LocalTheme.current.hues
+    val now = rememberNow(10_000)
+    val zones = listOf("İstanbul" to "Europe/Istanbul", "Londra" to "Europe/London", "New York" to "America/New_York", "Tokyo" to "Asia/Tokyo", "Dubai" to "Asia/Dubai")
+    Panel(modifier, "Dünya saati", pad = 9.dp) {
+        zones.forEach { (n, id) ->
+            val f = SimpleDateFormat("HH:mm", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone(id) }
+            Row(Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
+                Text(n, color = Ink.muted, fontSize = 9.sp, modifier = Modifier.weight(1f))
+                Text(f.format(Date(now)), color = if (id == "Europe/Istanbul") h.a else Ink.text, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+fun NotesPanel(ui: UiCtx, modifier: Modifier = Modifier) {
+    val h = LocalTheme.current.hues
+    Panel(modifier, "Kişisel not", "Düzenle", { ui.editNote() }) {
+        val n = ui.cfg.note.value
+        if (n.isBlank()) Text("Not yok. Düzenle'ye basarak yaz.", color = Ink.muted, fontSize = 10.sp)
+        else Text(n, color = Ink.text, fontSize = 11.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+fun TimerPanel(ui: UiCtx, modifier: Modifier = Modifier) {
+    val h = LocalTheme.current.hues
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val now = rememberNow(500)
+    val end = ui.live.timerEnd
+    LaunchedEffect(end) {
+        if (end > 0L) {
+            while (System.currentTimeMillis() < end) delay(300)
+            if (ui.live.timerEnd == end) {
+                ui.live.timerEnd = 0L
+                try { android.media.ToneGenerator(android.media.AudioManager.STREAM_ALARM, 100).startTone(android.media.ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1500) } catch (_: Exception) {}
+                android.widget.Toast.makeText(ctx, "Zamanlayıcı doldu", android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    Panel(modifier, "Zamanlayıcı") {
+        if (end > 0L) {
+            val s = ((end - now) / 1000).coerceAtLeast(0)
+            Text("%02d:%02d".format(s / 60, s % 60), color = h.a, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            GlassButton("Durdur", Icons.Rounded.Stop) { ui.live.timerEnd = 0L }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                listOf(5, 10, 15, 30).forEach { m -> GlassButton("$m dk", Icons.Rounded.Timer, Modifier.weight(1f)) { ui.live.timerEnd = System.currentTimeMillis() + m * 60_000L } }
+            }
+        }
+    }
+}
+

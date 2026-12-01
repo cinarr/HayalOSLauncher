@@ -20,6 +20,7 @@ import androidx.compose.material.icons.rounded.WbCloudy
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
@@ -230,6 +231,9 @@ class Live {
     var bluetooth by mutableStateOf<Boolean?>(null)
     var notifCount by mutableIntStateOf(0)
     var stats by mutableStateOf(Stats())
+    var timerEnd by mutableLongStateOf(0L)
+    var volumePct by mutableIntStateOf(0)
+    var muted by mutableStateOf(false)
 }
 
 fun readBattery(ctx: Context): Pair<Int?, Boolean> {
@@ -249,3 +253,9 @@ fun readUsb(ctx: Context): Int = try { (ctx.getSystemService(Context.USB_SERVICE
 fun readBluetooth(ctx: Context): Boolean? = try {
     (ctx.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter?.isEnabled
 } catch (_: Exception) { null }
+
+fun readVolume(ctx: Context): Pair<Int, Boolean> = try {
+    val a = ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+    val max = a.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1)
+    (a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) * 100 / max) to (a.isStreamMute(android.media.AudioManager.STREAM_MUSIC))
+} catch (_: Exception) { 0 to false }

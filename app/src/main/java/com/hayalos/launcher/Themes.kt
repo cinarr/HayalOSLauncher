@@ -61,7 +61,9 @@ data class AppTheme(
     val cut: Boolean,
     val clockWeight: FontWeight,
     val dockPill: Boolean,
-    val light: Boolean = false
+    val light: Boolean = false,
+    val tile: Int = 0,
+    val dockStyle: Int = 0
 ) {
     fun shape(extra: Dp = 0.dp): Shape = if (cut) CutCornerShape(corner + extra) else RoundedCornerShape(corner + extra)
 }
@@ -69,19 +71,34 @@ data class AppTheme(
 val Themes = listOf(
     AppTheme("cosmic", "COSMIC INFINITY", "Derin uzay, holografik kartlar",
         Hues("Cosmic", Color(0xFF31DDF3), Color(0xFF8654FF), Color(0xFF377BFF)),
-        Color(0xAA0B1530), Color(0x8831DDF3), Color(0x888654FF), 22.dp, false, FontWeight.Bold, true),
+        Color(0xAA0B1530), Color(0x8831DDF3), Color(0x888654FF), 22.dp, false, FontWeight.Bold, true, false, 0, 0),
     AppTheme("obsidian", "OBSIDIAN LUXURY", "OLED siyah, platin ve şampanya",
         Hues("Obsidian", Color(0xFFE6C98F), Color(0xFFDCE5F2), Color(0xFF8C7A55)),
-        Color(0xEE0A0A0C), Color(0x66E6C98F), Color(0x22DCE5F2), 10.dp, false, FontWeight.ExtraLight, false),
+        Color(0xEE0A0A0C), Color(0x66E6C98F), Color(0x22DCE5F2), 10.dp, false, FontWeight.ExtraLight, false, false, 3, 1),
     AppTheme("cyber", "CYBER DIMENSION", "Neon, ızgara, keskin geometri",
         Hues("Cyber", Color(0xFF2CF6FF), Color(0xFFB45CFF), Color(0xFF39FF88)),
-        Color(0xCC061226), Color(0xAA2CF6FF), Color(0x66B45CFF), 12.dp, true, FontWeight.Medium, false),
+        Color(0xCC061226), Color(0xAA2CF6FF), Color(0x66B45CFF), 12.dp, true, FontWeight.Medium, false, false, 2, 3),
     AppTheme("quantum", "QUANTUM GLASS", "Çok katmanlı buzlu cam",
         Hues("Quantum", Color(0xFF8CC8FF), Color(0xFFFFB27A), Color(0xFFB8A6FF)),
-        Color(0x66101C38), Color(0x99FFFFFF), Color(0x33FFFFFF), 26.dp, false, FontWeight.SemiBold, true, true),
+        Color(0x66101C38), Color(0x99FFFFFF), Color(0x33FFFFFF), 26.dp, false, FontWeight.SemiBold, true, true, 0, 2),
     AppTheme("nebula", "NEBULA", "Mor bulutsular ve gezegenler",
         Hues("Nebula", Color(0xFFFF6FD8), Color(0xFF8E6BFF), Color(0xFF4DA3FF)),
-        Color(0xAA1A1040), Color(0x88FF6FD8), Color(0x668E6BFF), 24.dp, false, FontWeight.Bold, true)
+        Color(0xAA1A1040), Color(0x88FF6FD8), Color(0x668E6BFF), 24.dp, false, FontWeight.Bold, true, false, 1, 0),
+    AppTheme("aurora", "AURORA", "Kuzey ışıkları, zümrüt ve turkuaz",
+        Hues("Aurora", Color(0xFF4DFFB0), Color(0xFF3AD1FF), Color(0xFFA97BFF)),
+        Color(0x99082028), Color(0x884DFFB0), Color(0x443AD1FF), 30.dp, false, FontWeight.Light, true, false, 0, 2),
+    AppTheme("sunset", "SUNSET DRIFT", "Gün batımı, sıcak turuncu ve pembe",
+        Hues("Sunset", Color(0xFFFFA24D), Color(0xFFFF5E8A), Color(0xFFB05CFF)),
+        Color(0xAA2A1030), Color(0x88FFA24D), Color(0x44FF5E8A), 16.dp, false, FontWeight.Black, false, false, 3, 1),
+    AppTheme("ocean", "MIDNIGHT OCEAN", "Derin okyanus, dalgalar ve dikey dock",
+        Hues("Ocean", Color(0xFF3DDCFF), Color(0xFF2F7BFF), Color(0xFF35F2C2)),
+        Color(0x99082246), Color(0x883DDCFF), Color(0x442F7BFF), 20.dp, false, FontWeight.Medium, true, false, 1, 4),
+    AppTheme("crimson", "CRIMSON FORGE", "Siyah ve kızıl, konsol tarzı üst dock",
+        Hues("Crimson", Color(0xFFFF3B4E), Color(0xFFFF9A3D), Color(0xFFB3122B)),
+        Color(0xCC12060A), Color(0xAAFF3B4E), Color(0x55FF9A3D), 8.dp, true, FontWeight.ExtraBold, false, false, 2, 5),
+    AppTheme("sakura", "SAKURA", "Pembe taç yaprakları, yuvarlak kartlar",
+        Hues("Sakura", Color(0xFFFF9EC8), Color(0xFFC59BFF), Color(0xFFFFD1A6)),
+        Color(0x99281236), Color(0x88FF9EC8), Color(0x44C59BFF), 28.dp, false, FontWeight.ExtraLight, true, false, 1, 2)
 )
 
 val LocalTheme = compositionLocalOf { Themes[0] }
@@ -212,6 +229,82 @@ fun ThemeBackground(theme: AppTheme, animate: Boolean) {
                 drawPath(back, Brush.verticalGradient(listOf(Color(0xFF8C9CC8), Color(0xFF3D4A7A)), hh * 0.34f, hh * 0.72f))
                 drawRect(Brush.verticalGradient(listOf(Color(0xFFE8A27A), Color(0xFF3A4A7C)), hh * 0.72f, hh), Offset(0f, hh * 0.72f), Size(w, hh * 0.28f))
                 drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xAA050A1A)), hh * 0.4f, hh), Offset(0f, hh * 0.4f), Size(w, hh * 0.6f))
+            }
+            "aurora" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF020A10), Color(0xFF06222A), Color(0xFF04141C))))
+                stars(t, 0.6f)
+                val cols = listOf(h.a, h.b, h.c)
+                for (i in 0..2) {
+                    val base = hh * (0.22f + 0.13f * i)
+                    val p = Path()
+                    p.moveTo(0f, 0f)
+                    var x = 0f
+                    while (x <= w + 20f) {
+                        p.lineTo(x, base + hh * 0.07f * sin(x / w * 5f + t * (1f + i) + i * 2f) + hh * 0.03f * sin(x / w * 11f - t * 2f))
+                        x += 16f
+                    }
+                    p.lineTo(w, 0f); p.close()
+                    drawPath(p, Brush.verticalGradient(listOf(Color.Transparent, cols[i].copy(alpha = 0.30f), Color.Transparent), base - hh * 0.25f, base + hh * 0.12f))
+                }
+                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC02080C)), hh * 0.5f, hh), Offset(0f, hh * 0.5f), Size(w, hh * 0.5f))
+            }
+            "sunset" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF1B0B3A), Color(0xFF6A1B6E), Color(0xFFE8456B), Color(0xFFFFA24D)), 0f, hh * 0.78f))
+                blob(Color(0xFFFFE0A0), w * 0.5f, hh * 0.72f, w * 0.45f, 0.55f)
+                drawCircle(Brush.verticalGradient(listOf(Color(0xFFFFF1C2), Color(0xFFFFA24D)), hh * 0.5f, hh * 0.78f), hh * 0.2f, Offset(w * 0.5f, hh * 0.72f))
+                for (i in 0..2) {
+                    val y = hh * (0.74f + 0.07f * i)
+                    val p = Path(); p.moveTo(0f, hh); var x = 0f
+                    while (x <= w + 20f) { p.lineTo(x, y + hh * 0.012f * sin(x / w * (5f + i * 2) + t * (1f + i * 0.5f) + i)); x += 16f }
+                    p.lineTo(w, hh); p.close()
+                    drawPath(p, Color(0xFF1E0A32).copy(alpha = 0.55f + 0.15f * i))
+                }
+                drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0xAA12051F)), hh * 0.45f, hh), Offset(0f, hh * 0.45f), Size(w, hh * 0.55f))
+            }
+            "ocean" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF031530), Color(0xFF05295A), Color(0xFF02101F))))
+                for (i in 0..3) {
+                    val x0 = w * (0.15f + 0.22f * i) + w * 0.03f * sin(t + i)
+                    val ray = Path(); ray.moveTo(x0, 0f); ray.lineTo(x0 + w * 0.10f, 0f); ray.lineTo(x0 + w * 0.28f, hh); ray.lineTo(x0 - w * 0.04f, hh); ray.close()
+                    drawPath(ray, Brush.verticalGradient(listOf(h.a.copy(alpha = 0.10f), Color.Transparent), 0f, hh * 0.8f))
+                }
+                for (i in 0..2) {
+                    val y = hh * (0.80f + 0.07f * i)
+                    val p = Path(); p.moveTo(0f, hh); var x = 0f
+                    while (x <= w + 20f) { p.lineTo(x, y + hh * 0.015f * sin(x / w * (6f + i * 2) + t * (1.5f + i) + i)); x += 14f }
+                    p.lineTo(w, hh); p.close()
+                    drawPath(p, h.b.copy(alpha = 0.14f + 0.06f * i))
+                }
+                stars(t, 0.25f, h.a)
+            }
+            "crimson" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF080204), Color(0xFF14050A), Color(0xFF060102))))
+                blob(h.a, w * 0.1f, hh * 0.9f, w * 0.5f, 0.22f)
+                blob(h.b, w * 0.95f, hh * 0.1f, w * 0.4f, 0.14f)
+                val sc = h.a.copy(alpha = 0.06f)
+                for (i in -3..14) {
+                    val x = w * i / 12f + w * 0.02f * sin(t)
+                    drawLine(sc, Offset(x, hh), Offset(x + hh * 0.5f, 0f), 2f)
+                }
+                for (i in 0..39) {
+                    val k = starField[i]
+                    val y = hh - ((k[1] + t * 0.08f * (0.5f + k[2] * 0.3f)) % 1f) * hh
+                    drawCircle(h.b.copy(alpha = 0.5f * (1f - y / hh)), k[2] * 0.9f, Offset(k[0] * w + 12f * sin(t * 2f + k[3]), y))
+                }
+            }
+            "sakura" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF1A0B2E), Color(0xFF3D1A4F), Color(0xFF6B2C5E), Color(0xFF2A1238))))
+                blob(h.a, w * 0.8f, hh * 0.2f, w * 0.45f, 0.30f)
+                blob(h.b, w * 0.15f, hh * 0.7f, w * 0.5f, 0.25f)
+                drawCircle(Color(0xFFFFE9F2).copy(alpha = 0.9f), hh * 0.07f, Offset(w * 0.82f, hh * 0.2f))
+                for (i in 0..44) {
+                    val k = starField[i]
+                    val y = ((k[1] + t * 0.05f * (0.6f + k[2] * 0.3f)) % 1f) * hh
+                    val x = k[0] * w + w * 0.03f * sin(t * 2f + k[3])
+                    rotate(deg = (t * 60f + k[3] * 40f) % 360f, pivot = Offset(x, y)) {
+                        drawOval(h.a.copy(alpha = 0.65f), Offset(x - k[2] * 3.5f, y - k[2] * 1.8f), Size(k[2] * 7f, k[2] * 3.6f))
+                    }
+                }
             }
             "nebula" -> {
                 drawRect(Brush.verticalGradient(listOf(Color(0xFF0B0720), Color(0xFF1B0F44), Color(0xFF0A0A22))))

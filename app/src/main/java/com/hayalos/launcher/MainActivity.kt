@@ -79,6 +79,7 @@ fun HayalApp(homeSignal: Int) {
             live.stats = withContext(Dispatchers.Default) { readStats(ctx) }
             val b = readBattery(ctx); live.battery = b.first; live.charging = b.second
             live.usb = readUsb(ctx); live.bluetooth = readBluetooth(ctx)
+            readVolume(ctx).let { live.volumePct = it.first; live.muted = it.second }
             live.notifCount = HayalNotificationListener.items.size
             delay(5000)
         }
@@ -107,6 +108,8 @@ fun HayalApp(homeSignal: Int) {
     var booting by remember { mutableStateOf(cfg.boot.value) }
     var sheet by remember { mutableStateOf<TvApp?>(null) }
     var renaming by remember { mutableStateOf<TvApp?>(null) }
+    var quick by remember { mutableStateOf(false) }
+    var noteEdit by remember { mutableStateOf(false) }
 
     LaunchedEffect(booting) { if (booting) { delay(2600); booting = false } }
     LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null; renaming = null } }
@@ -123,7 +126,8 @@ fun HayalApp(homeSignal: Int) {
     }
     val ui = UiCtx(
         cfg, store, live, visibleApps, open, { sheet = it },
-        { p -> page = p }, { tab -> appsTab = tab; page = "apps" }, { action -> openSys(ctx, action) }
+        { p -> page = p }, { tab -> appsTab = tab; page = "apps" }, { action -> openSys(ctx, action) },
+        { quick = true }, { noteEdit = true }
     )
 
     val dens = LocalDensity.current
@@ -161,6 +165,8 @@ fun HayalApp(homeSignal: Int) {
                     { uninstall(ctx, app.pkg); sheet = null }
                 )
             }
+            if (quick) QuickSettingsDialog(ui) { quick = false }
+            if (noteEdit) NoteDialog(cfg.note.value, { cfg.saveNote(it) }) { noteEdit = false }
             renaming?.let { app ->
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
             }
