@@ -301,7 +301,7 @@ fun ThemeBackground(theme: AppTheme, animate: Boolean) {
                     val k = starField[i]
                     val y = ((k[1] + t * 0.05f * (0.6f + k[2] * 0.3f)) % 1f) * hh
                     val x = k[0] * w + w * 0.03f * sin(t * 2f + k[3])
-                    rotate(deg = (t * 60f + k[3] * 40f) % 360f, pivot = Offset(x, y)) {
+                    rotate(degrees = (t * 60f + k[3] * 40f) % 360f, pivot = Offset(x, y)) {
                         drawOval(h.a.copy(alpha = 0.65f), Offset(x - k[2] * 3.5f, y - k[2] * 1.8f), Size(k[2] * 7f, k[2] * 3.6f))
                     }
                 }
