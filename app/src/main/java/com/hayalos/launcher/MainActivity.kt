@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.asImageBitmap
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.Density
 import com.hayalos.launcher.service.HayalNotificationListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -103,10 +105,40 @@ fun HayalApp(homeSignal: Int) {
         onDispose { try { ctx.unregisterReceiver(receiver) } catch (_: Exception) {} }
     }
 
+    // Uygulama arka plandayken ağ ve sensör yoklaması durdurulur (hız ve pil tasarrufu)
+    val fg = remember { mutableStateOf(true) }
+    DisposableEffect(Unit) {
+        val lc = (ctx as? ComponentActivity)?.lifecycle
+        val ob = androidx.lifecycle.LifecycleEventObserver { _, e ->
+            if (e == androidx.lifecycle.Lifecycle.Event.ON_START) fg.value = true
+            else if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) fg.value = false
+        }
+        lc?.addObserver(ob)
+        onDispose { lc?.removeObserver(ob) }
+    }
+    suspend fun awaitFg() { if (!fg.value) snapshotFlow { fg.value }.first { it } }
+
+    // Güncelleme denetimi: açılışta ve 6 saatte bir (kapatılabilir)
+    LaunchedEffect(cfg.autoUpdate.value) {
+        delay(8_000)
+        while (cfg.autoUpdate.value) {
+            awaitFg()
+            Updates.check()
+            val r = Updates.latest
+            if (Updates.hasNew() && r != null && cfg.updSeen != r.tag) {
+                cfg.updSeen = r.tag
+                Toast.makeText(ctx, "HayalOS " + r.tag + " yayınlandı • durum çubuğundaki güncelleme simgesine bas", Toast.LENGTH_LONG).show()
+                Updates.notify(ctx, r)
+            }
+            delay(6 * 3_600_000L)
+        }
+    }
+
     // Canlı veriler (tasarruf profilinde daha seyrek yoklanır)
     val pollMs = if (cfg.perf.intValue == 1) 15_000L else 5_000L
     LaunchedEffect(pollMs) {
         while (true) {
+            awaitFg()
             live.stats = withContext(Dispatchers.Default) { readStats(ctx) }
             val b = readBattery(ctx); live.battery = b.first; live.charging = b.second
             live.usb = readUsb(ctx); live.bluetooth = readBluetooth(ctx)
@@ -117,6 +149,7 @@ fun HayalApp(homeSignal: Int) {
     }
     LaunchedEffect(cfg.wMedia.value, pollMs) {
         while (cfg.wMedia.value) {
+            awaitFg()
             val r = withContext(Dispatchers.Default) { readMedia(ctx) }
             live.mediaPermission = r.first; live.media = r.second
             delay(if (pollMs > 5_000L) 4_000L else 2_000L)
@@ -125,6 +158,7 @@ fun HayalApp(homeSignal: Int) {
     LaunchedEffect(cfg.city.intValue, cfg.wWeather.value) {
         live.weather = null; live.weatherFailed = false
         while (cfg.wWeather.value) {
+            awaitFg()
             val w = withContext(Dispatchers.IO) { fetchWeather(Cities[cfg.city.intValue.coerceIn(0, Cities.size - 1)]) }
             if (w != null) { live.weather = w; live.weatherFailed = false } else live.weatherFailed = true
             delay(if (w == null) 60_000L else 1_800_000L)
@@ -135,6 +169,7 @@ fun HayalApp(homeSignal: Int) {
         // Haber ve döviz yalnızca ilgili kart açıkken ve yalnızca HTTPS kaynaklardan alınır.
         live.news = emptyList(); live.newsFailed = false
         while (cfg.wNews.value || cfg.wFx.value) {
+            awaitFg()
             if (cfg.wNews.value) {
                 val srcs = newsSources(cfg); val src = srcs[cfg.newsSrc.intValue.coerceIn(0, srcs.size - 1)]
                 val n = withContext(Dispatchers.IO) { fetchRss(src.first, src.second) }
@@ -191,6 +226,7 @@ fun HayalApp(homeSignal: Int) {
     LaunchedEffect(cfg.wSports.value, cfg.sportsLeague.intValue, profId) {
         live.matches = emptyList(); live.matchesFailed = false
         while (cfg.wSports.value) {
+            awaitFg()
             val r = withContext(Dispatchers.IO) { fetchMatches(SportsLeagues[cfg.sportsLeague.intValue.coerceIn(0, SportsLeagues.size - 1)].second) }
             if (r != null) { live.matches = r; live.matchesFailed = false } else live.matchesFailed = true
             delay(if (live.matchesFailed) 120_000L else 1_800_000L)

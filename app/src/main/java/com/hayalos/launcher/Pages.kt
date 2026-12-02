@@ -357,29 +357,45 @@ fun SearchPage(ui: UiCtx, apps: List<TvApp>, onBack: () -> Unit) {
 fun NotifPage(ui: UiCtx, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val h = LocalTheme.current.hues
-    var list by remember { mutableStateOf(HayalNotificationListener.items.toList()) }
-    LaunchedEffect(Unit) { while (true) { list = HayalNotificationListener.items.toList(); delay(1500) } }
+    val rev = HayalNotificationListener.rev
+    val list = remember(rev) { HayalNotificationListener.items.toList() }
     val fmt = remember { SimpleDateFormat("HH:mm", Locale.US) }
+    val upd = Updates.latest
+    val hasUpd = Updates.hasNew() && upd != null
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Bildirim merkezi", list.size.toString() + " bildirim • yalnızca bu cihazda tutulur", onBack) {
-            GlassButton("Temizle", Icons.Rounded.Delete) { HayalNotificationListener.clearAll(); list = emptyList() }
+        PageHeader("Bildirim merkezi", list.size.toString() + " bildirim" + (if (hasUpd) " • 1 güncelleme" else "") + " • yalnızca bu cihazda tutulur", onBack) {
+            GlassButton("Temizle", Icons.Rounded.Delete) { HayalNotificationListener.clearAll() }
             Spacer(Modifier.width(8.dp))
             GlassButton("Erişim izni", Icons.Rounded.Notifications) { ui.system("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") }
         }
-        if (list.isEmpty()) Text("Henüz bildirim yok. Bildirimleri görmek için HayalOS'a bildirim erişimi ver.", color = Ink.muted, fontSize = 12.sp)
+        if (list.isEmpty() && !hasUpd) Text("Henüz bildirim yok. Bildirimleri görmek için HayalOS'a bildirim erişimi ver.", color = Ink.muted, fontSize = 12.sp)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (hasUpd) item(key = "upd") {
+                Panel(Modifier.fillMaxWidth(), onClick = { ui.go("update") }) {
+                    Text("HayalOS " + upd!!.tag + " yayınlandı", color = Ink.text, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Update Center'ı açmak için OK", color = Ink.muted, fontSize = 11.sp)
+                    Text("HayalOS • güncelleme", color = h.c, fontSize = 9.sp)
+                }
+            }
             items(list, key = { it.key }) { n ->
                 val app = ui.apps.firstOrNull { it.pkg == n.packageName }
-                Panel(Modifier.fillMaxWidth()) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (app != null) { Image(app.icon, null, Modifier.size(30.dp)); Spacer(Modifier.width(10.dp)) }
-                        Column(Modifier.weight(1f)) {
-                            Text(n.title, color = Ink.text, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(n.body, color = Ink.muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text((app?.label ?: n.packageName), color = h.a, fontSize = 9.sp)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Panel(Modifier.weight(1f), onClick = {
+                        val pi = n.intent
+                        val ok = try { if (pi != null) { pi.send(); true } else false } catch (_: Exception) { false }
+                        if (!ok && app != null) ui.open(app)
+                    }) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (app != null) { Image(app.icon, null, Modifier.size(30.dp)); Spacer(Modifier.width(10.dp)) }
+                            Column(Modifier.weight(1f)) {
+                                Text(n.title, color = Ink.text, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(n.body, color = Ink.muted, fontSize = 11.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                Text((app?.label ?: n.packageName), color = h.a, fontSize = 9.sp)
+                            }
+                            Text(fmt.format(Date(n.time)), color = Ink.muted, fontSize = 10.sp)
                         }
-                        Text(fmt.format(Date(n.time)), color = Ink.muted, fontSize = 10.sp)
                     }
+                    IconBtn(Icons.Rounded.Delete) { HayalNotificationListener.dismiss(n.key) }
                 }
             }
         }
@@ -560,7 +576,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Fotoğraf çerçevesi", "Kendi fotoğraflarınla çerçeve", "Aç") { ui.go("frame") },
             SRow("Duvar kâğıdı merkezi", "Özel görsel, karartma, bulanıklık", "Aç") { ui.go("wallpaper") },
             SRow("Performance Lab", "RAM grafiği ve açılış ölçümleri", "Aç") { ui.go("perf") },
-            SRow("Update Center", "Yeni sürüm denetimi", "Aç") { ui.go("update") }
+            SRow("Update Center", if (Updates.hasNew()) "Yeni sürüm: " + (Updates.latest?.tag ?: "") else "Yeni sürüm denetimi", if (Updates.hasNew()) "Güncelle" else "Aç") { ui.go("update") }
         )
         "Akıllı sahneler" -> listOf(
             SRow("Sinema modu", "Kızıl tema, sade widget'lar", "Uygula") { c.applyPreset("cinema") },

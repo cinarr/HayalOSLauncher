@@ -48,6 +48,7 @@ import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -344,6 +345,7 @@ fun StatusIcons(ui: UiCtx) {
         ui.live.battery?.let { b -> Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.BatteryStd, null, tint = if (ui.live.charging) h.c else h.a, modifier = Modifier.size(16.dp)); Text("%$b", color = Ink.text, fontSize = 10.sp)
         } }
+        if (Updates.hasNew()) StatusBtn(Icons.Rounded.SystemUpdate, h.c) { ui.go("update") }
         FocusBox(Modifier.size(30.dp), CircleShape, onClick = { ui.go("notif") }) { f ->
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Notifications, null, tint = if (f) h.a else Ink.text, modifier = Modifier.size(17.dp))

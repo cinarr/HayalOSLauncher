@@ -263,9 +263,9 @@ fun TvInputPage(ui: UiCtx, onBack: () -> Unit) {
 }
 
 // ───────────────────────── Update Center ─────────────────────────
-private data class Release(val tag: String, val name: String, val body: String, val url: String, val date: String)
+data class Release(val tag: String, val name: String, val body: String, val url: String, val date: String)
 
-private fun fetchLatestRelease(): Pair<Release?, String> {
+fun fetchLatestRelease(): Pair<Release?, String> {
     var conn: HttpURLConnection? = null
     return try {
         conn = (URL("https://api.github.com/repos/cinarr/HayalOSLauncher/releases/latest").openConnection() as HttpURLConnection).apply {
@@ -294,20 +294,21 @@ internal fun isNewer(remote: String, local: String): Boolean {
 fun UpdateCenterPage(ui: UiCtx, onBack: () -> Unit) {
     val ctx = LocalContext.current
     var nonce by remember { mutableIntStateOf(0) }
-    val res by produceState<Pair<Release?, String>?>(null, nonce) { value = null; value = withContext(Dispatchers.IO) { fetchLatestRelease() } }
-    val cur = BuildConfig.VERSION_NAME.substringBefore("-")
-    val r = res?.first
+    LaunchedEffect(nonce) { Updates.check() }
+    val r = Updates.latest
     val rows = buildList {
         add(SRow("Yüklü sürüm", "HayalOS Launcher", BuildConfig.VERSION_NAME) {})
         when {
-            res == null -> add(SRow("Denetleniyor…", "GitHub sürümleri kontrol ediliyor", "…") {})
-            r == null -> add(SRow("Yeni sürüm bilgisi yok", res!!.second, "Yeniden dene") { nonce++ })
+            Updates.checking && r == null -> add(SRow("Denetleniyor…", "GitHub sürümleri kontrol ediliyor", "…") {})
+            r == null -> add(SRow("Yeni sürüm bilgisi yok", Updates.error.ifBlank { "Sürüm bilgisi alınamadı" }, "Yeniden dene") { nonce++ })
             else -> {
-                val newer = isNewer(r.tag, cur)
+                val newer = Updates.hasNew()
                 add(SRow(if (newer) "Yeni sürüm var: " + r.tag else "Güncelsin", (r.name.ifBlank { r.tag }) + " • " + r.date, if (newer) "İndir" else "Yeniden dene") { if (newer) openLink(ctx, r.url) else nonce++ })
                 if (r.body.isNotBlank()) add(SRow("Değişiklik geçmişi", r.body.lines().filter { it.isNotBlank() }.take(6).joinToString(" • ").take(260), "") {})
             }
         }
+        add(SRow("Otomatik denetim", "Açılışta ve 6 saatte bir sürüm sayfasına bakar; kişisel veri göndermez", if (ui.cfg.autoUpdate.value) "Açık" else "Kapalı") { ui.cfg.flip("autoUpdate", ui.cfg.autoUpdate) })
+        if (Updates.lastCheck > 0) add(SRow("Son denetim", "Bu oturumda", agoText(Updates.lastCheck)) {})
         add(SRow("Güvenlik", "İndirme tarayıcıda açılır; kurulum onayını Android sistemi sorar. HayalOS APK'yı kendi başına kurmaz.", "") {})
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
