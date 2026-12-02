@@ -562,7 +562,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
     val c = ui.cfg; val store = ui.store
     val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Profiller", "Çocuk uygulamaları", "Performans", "Yedekleme", "Kumanda", "Güvenlik (ADB)", "Sistem")
     val childStore = remember { Store(ctx.getSharedPreferences(ProfileIds.prefsName(ProfileIds.CHILD), android.content.Context.MODE_PRIVATE)) }
-    val dockRowsN = listOf("Tek sıra", "Çift sıra", "Üç sıra"); val dockStyleN = listOf("Tema", "Cam hap", "Yüzen", "Minimal", "Klasik", "Keskin"); val safeN = listOf("Kapalı", "Küçük", "TV (%5)", "Geniş") val dockIconN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare"); val dockBgN = listOf("Tema", "Şeffaf", "Koyu")
+    val dockRowsN = listOf("Tek sıra", "Çift sıra", "Üç sıra"); val dockStyleN = listOf("Tema", "Cam hap", "Yüzen", "Minimal", "Klasik", "Keskin"); val safeN = listOf("Kapalı", "Küçük", "TV (%5)", "Geniş"); val dockIconN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare"); val dockBgN = listOf("Tema", "Şeffaf", "Koyu")
     val prof = ui.prof
     var tab by remember { mutableStateOf(0) }
     val glassN = listOf("Düşük", "Orta", "Yüksek"); val growN = listOf("Düşük", "Orta", "Yüksek")
