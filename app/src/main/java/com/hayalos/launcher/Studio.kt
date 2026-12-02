@@ -68,7 +68,7 @@ object Wp {
 fun WallpaperPage(ui: UiCtx, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = ui.cfg
-    val prof = ui.prof.current.value
+    val prof = wpKey(c, ui.prof.current.value, Themes[c.theme.intValue.coerceIn(0, Themes.size - 1)].id)
     val ver = Wp.version
     val has = remember2(ver, prof) { Wp.has(ctx, prof) }
     val dimN = listOf("Hafif", "Orta", "Koyu", "Çok koyu")
@@ -85,10 +85,11 @@ fun WallpaperPage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Karartma", "Yazıların okunması için görselin üstüne koyu katman", dimN[c.wpDim.intValue.coerceIn(0, 3)]) { c.cycle("wpDim", c.wpDim, 4) },
         SRow("Bulanıklaştırma", if (Build.VERSION.SDK_INT >= 31) "Görseli bulanıklaştırır" else "Android 12 ve üstü gerekir; bu cihazda uygulanmaz", onOff(c.wpBlur.value)) { c.flip("wpBlur", c.wpBlur) },
         SRow("Ölçekleme", "Ekranı doldur (kırp) veya tamamını göster", if (c.wpFit.value) "Sığdır" else "Doldur") { c.flip("wpFit", c.wpFit) },
+        SRow("Tema bazlı duvar kâğıdı", "Her tema için ayrı görsel saklanır", onOff(c.wpPerTheme.value)) { c.flip("wpPerTheme", c.wpPerTheme) },
         SRow("Varsayılan arka plana dön", "Kayıtlı görseli siler", "Sıfırla") { Wp.clear(ctx, prof); Toast.makeText(ctx, "Tema arka planına dönüldü", Toast.LENGTH_SHORT).show() }
     )
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Duvar kâğıdı merkezi", "Profil: " + ProfileIds.title(prof) + " • görsel yalnızca cihazda kalır", onBack)
+        PageHeader("Duvar kâğıdı merkezi", "Profil: " + ProfileIds.title(ui.prof.current.value) + " • görsel yalnızca cihazda kalır", onBack)
         SettingsList(rows, Modifier.weight(1f))
     }
 }
@@ -97,6 +98,7 @@ fun WallpaperPage(ui: UiCtx, onBack: () -> Unit) {
 private fun <T> remember2(k1: Any?, k2: Any?, f: () -> T): T = androidx.compose.runtime.remember(k1, k2) { f() }
 
 // ───────────────────────── Icon Studio ─────────────────────────
+fun wpKey(c: Cfg, prof: String, themeId: String) = if (c.wpPerTheme.value) prof + "_" + themeId else prof
 fun iconKind(c: Cfg): Int? = when (c.iconStyle.intValue) { 1 -> 1; 2 -> 0; 3 -> 3; 4 -> 2; else -> null }
 fun iconScale(c: Cfg) = floatArrayOf(0.88f, 1f, 1.18f)[c.iconScale.intValue.coerceIn(0, 2)]
 

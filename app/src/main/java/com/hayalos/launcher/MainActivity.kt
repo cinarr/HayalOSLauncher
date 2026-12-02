@@ -151,13 +151,14 @@ fun HayalApp(homeSignal: Int) {
     var rssEdit by remember { mutableStateOf(false) }
     // Duvar kâğıdı (profil başına) ve dosya seçici
     val wpVer = Wp.version
-    val wpBmp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, profId, wpVer) {
+    val wpK = wpKey(cfg, profId, theme.id)
+    val wpBmp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, wpK, wpVer) {
         value = withContext(Dispatchers.IO) {
-            try { Wp.file(ctx, profId).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() } } catch (_: Throwable) { null }
+            try { Wp.file(ctx, wpK).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() } } catch (_: Throwable) { null }
         }
     }
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) Toast.makeText(ctx, if (Wp.importUri(ctx, profId, uri)) "Duvar kâğıdı uygulandı" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
+        if (uri != null) Toast.makeText(ctx, if (Wp.importUri(ctx, wpK, uri)) "Duvar kâğıdı uygulandı" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
     }
     val scopeVid = androidx.compose.runtime.rememberCoroutineScope()
     val framePicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
@@ -186,6 +187,15 @@ fun HayalApp(homeSignal: Int) {
         IconOv.map.clear(); IconOv.map.putAll(m)
     }
     SideEffect { Wp.launch = { picker.launch(arrayOf("image/*")) } }
+
+    LaunchedEffect(cfg.wSports.value, cfg.sportsLeague.intValue, profId) {
+        live.matches = emptyList(); live.matchesFailed = false
+        while (cfg.wSports.value) {
+            val r = withContext(Dispatchers.IO) { fetchMatches(SportsLeagues[cfg.sportsLeague.intValue.coerceIn(0, SportsLeagues.size - 1)].second) }
+            if (r != null) { live.matches = r; live.matchesFailed = false } else live.matchesFailed = true
+            delay(if (live.matchesFailed) 120_000L else 1_800_000L)
+        }
+    }
 
     // Gezinme durumu
     var page by remember { mutableStateOf("home") }

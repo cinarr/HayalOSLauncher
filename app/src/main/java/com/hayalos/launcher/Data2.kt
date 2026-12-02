@@ -238,6 +238,8 @@ class Live {
     var newsFailed by mutableStateOf(false)
     var fx by mutableStateOf<List<FxRate>>(emptyList())
     var fxFailed by mutableStateOf(false)
+    var matches by mutableStateOf<List<MatchItem>>(emptyList())
+    var matchesFailed by mutableStateOf(false)
 }
 
 fun readBattery(ctx: Context): Pair<Int?, Boolean> {

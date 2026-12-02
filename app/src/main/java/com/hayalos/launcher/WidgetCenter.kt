@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Hangi temanın hangi widget'ı gösterdiğini belirtir (Layouts.kt'deki düzenlerden çıkarılmıştır). */
-val ThemeWidgets: Map<String, Set<String>> = mapOf("cosmic" to setOf("wClock", "wDock", "wFav", "wMedia", "wPrayer", "wQuick", "wRecent", "wSystem", "wWeather"),"obsidian" to setOf("wClock", "wDock", "wFav", "wPrayer", "wRecent", "wWeather"),"cyber" to setOf("wClock", "wDock", "wFav", "wPrayer", "wQuick", "wRecent", "wSystem", "wWeather"),"aurora" to setOf("wCalendar", "wClock", "wDock", "wFav", "wMedia", "wNews", "wNote", "wPrayer", "wRecent", "wSystem", "wTimer", "wWeather", "wWorld"),"ocean" to setOf("wAnalog", "wClock", "wContinue", "wDock", "wFav", "wFrame", "wMedia", "wPrayer", "wRecent", "wSystem", "wTimer", "wWeather", "wWorld"),"crimson" to setOf("wClock", "wDock", "wMedia", "wNote", "wQuick", "wRecent", "wSystem", "wTimer", "wWeather"),"gtv" to setOf("wClock", "wContinue", "wFav", "wFx", "wMedia", "wNews", "wWeather"),"tizen" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews"),"webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"),"tvos" to setOf("wClock", "wContinue", "wFav", "wFx"),"firetv" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews"))
+val ThemeWidgets: Map<String, Set<String>> = mapOf("cosmic" to setOf("wClock", "wDock", "wFav", "wMedia", "wPrayer", "wQuick", "wRecent", "wSystem", "wWeather"), "aurora" to setOf("wCalendar", "wClock", "wDock", "wFav", "wMedia", "wNews", "wNote", "wPrayer", "wRecent", "wSystem", "wTimer", "wWeather", "wWorld"), "ocean" to setOf("wAnalog", "wClock", "wContinue", "wDock", "wFav", "wFrame", "wMedia", "wPrayer", "wRecent", "wSystem", "wTimer", "wWeather", "wWorld"), "gtv" to setOf("wClock", "wContinue", "wFav", "wFx", "wMedia", "wNews", "wSports", "wWeather"), "tizen" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews"), "webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"), "tvos" to setOf("wClock", "wContinue", "wFav", "wFx", "wSports"), "firetv" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews", "wSports"))
 
 private class WDef(val key: String, val title: String, val desc: String, val cat: String, val st: MutableState<Boolean>)
 
@@ -100,6 +100,7 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
         WDef("wContinue", "Devam et", "Son açtığın video ve müzik", "Medya", c.wContinue),
         WDef("wNews", "Haber akışı", "RSS başlıkları", "Haber ve finans", c.wNews),
         WDef("wFx", "Döviz kurları", "USD, EUR, GBP", "Haber ve finans", c.wFx),
+        WDef("wSports", "Maç sonuçları", "Son oynanan maçlar (canlı değil)", "Haber ve finans", c.wSports),
         WDef("wNote", "Kişisel not", "Ana ekranda kısa not", "Kişisel", c.wNote),
         WDef("wFav", "Favoriler", "Favori uygulama rafı", "Kişisel", c.wFav),
         WDef("wRecent", "Son kullanılanlar", "Sık ve yeni açılanlar", "Kişisel", c.wRecent)
@@ -119,6 +120,7 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
             val srcs = newsSources(c)
             add(SRow("Haber kaynağı", "OK ile sıradaki kaynak", srcs[c.newsSrc.intValue.coerceIn(0, srcs.size - 1)].first) { c.cycle("newsSrc", c.newsSrc, srcs.size) })
             add(SRow("Özel RSS adresi", "Yalnızca https", if (c.customRss.value.isBlank()) "Yok" else "Var") { Dlg.rss?.invoke() })
+            add(SRow("Spor ligi", "OK ile sıradaki lig", SportsLeagues[c.sportsLeague.intValue.coerceIn(0, SportsLeagues.size - 1)].first) { c.cycle("sportsLeague", c.sportsLeague, SportsLeagues.size) })
             add(SRow("Kart merkezi", "Ayrıntılı hava, namaz, döviz, haber", "Aç") { ui.go("cards") })
         }
         if (cat == 0 || cat == 6) add(SRow("Notu düzenle", "Ana ekran notu", "Düzenle") { ui.editNote() })

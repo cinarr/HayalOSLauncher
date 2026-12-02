@@ -61,6 +61,17 @@ class Cfg(private val p: SharedPreferences) {
         }
     }
 
+    init {
+        // v5.7: Obsidian, Cyber ve Crimson kaldırıldı; eski dizin kimliğe çevrilip yenisine taşınır.
+        if (!p.contains("themeMig2")) {
+            val old = listOf("gtv", "tizen", "webos", "tvos", "firetv", "cosmic", "obsidian", "cyber", "aurora", "ocean", "crimson")
+            val repl = mapOf("obsidian" to "tvos", "cyber" to "webos", "crimson" to "firetv")
+            val id = old.getOrNull(p.getInt("theme", 0)) ?: "cosmic"
+            val ni = Themes.indexOfFirst { it.id == (repl[id] ?: id) }.coerceAtLeast(0)
+            p.edit().putInt("theme", ni).putBoolean("themeMig2", true).apply()
+        }
+    }
+
     val theme = mutableIntStateOf(p.getInt("theme", 0))
     val city = mutableIntStateOf(p.getInt("city", 0))
     val glass = mutableIntStateOf(p.getInt("glass", 1))
@@ -101,6 +112,9 @@ class Cfg(private val p: SharedPreferences) {
     val frameSec = mutableIntStateOf(p.getInt("frameSec", 1))
     val customRss = mutableStateOf(p.getString("customRss", "") ?: "")
     val wVideo = mutableStateOf(p.getBoolean("wVideo", false))
+    val wSports = mutableStateOf(p.getBoolean("wSports", true))
+    val sportsLeague = mutableIntStateOf(p.getInt("sportsLeague", 0))
+    val wpPerTheme = mutableStateOf(p.getBoolean("wpPerTheme", false))
     val note = mutableStateOf(p.getString("note", "") ?: "")
     // Dock
     val dockRows = mutableIntStateOf(p.getInt("dockRows", 0))      // 0 = tek sıra, 1 = çift sıra
@@ -123,14 +137,14 @@ class Cfg(private val p: SharedPreferences) {
         val all = listOf("wClock" to wClock, "wWeather" to wWeather, "wPrayer" to wPrayer, "wSystem" to wSystem, "wMedia" to wMedia,
             "wRecent" to wRecent, "wFav" to wFav, "wQuick" to wQuick, "wDock" to wDock, "wAnalog" to wAnalog,
             "wCalendar" to wCalendar, "wWorld" to wWorld, "wNote" to wNote, "wTimer" to wTimer,
-            "wNews" to wNews, "wFx" to wFx, "wContinue" to wContinue)
+            "wNews" to wNews, "wFx" to wFx, "wContinue" to wContinue, "wSports" to wSports)
         all.forEach { (k, s) -> setBool(k, s, true) }
         fun hide(vararg keys: String) { all.filter { it.first in keys }.forEach { (k, s) -> setBool(k, s, false) } }
         when (id) {
-            "cinema" -> { setInt("theme", theme, themeIdx("crimson")); setInt("glass", glass, 0); setBool("anim", anim, true); hide("wSystem", "wQuick", "wPrayer", "wNote", "wTimer", "wWorld") }
-            "game" -> { setInt("theme", theme, themeIdx("cyber")); setInt("focusGrow", focusGrow, 2); setBool("anim", anim, true); hide("wPrayer", "wNote", "wCalendar", "wWorld") }
-            "night" -> { setInt("theme", theme, themeIdx("obsidian")); setBool("anim", anim, false); setInt("glass", glass, 1) }
-            "minimal" -> { setInt("theme", theme, themeIdx("obsidian")); hide("wSystem", "wQuick", "wMedia", "wRecent", "wNote", "wTimer", "wCalendar", "wWorld", "wAnalog") }
+            "cinema" -> { setInt("theme", theme, themeIdx("firetv")); setInt("glass", glass, 0); setBool("anim", anim, true); hide("wSystem", "wQuick", "wPrayer", "wNote", "wTimer", "wWorld") }
+            "game" -> { setInt("theme", theme, themeIdx("webos")); setInt("focusGrow", focusGrow, 2); setBool("anim", anim, true); hide("wPrayer", "wNote", "wCalendar", "wWorld") }
+            "night" -> { setInt("theme", theme, themeIdx("tvos")); setBool("anim", anim, false); setInt("glass", glass, 1) }
+            "minimal" -> { setInt("theme", theme, themeIdx("tvos")); hide("wNews", "wFx", "wContinue", "wSystem", "wQuick", "wMedia", "wRecent", "wNote", "wTimer", "wCalendar", "wWorld", "wAnalog") }
             "saver" -> { setBool("anim", anim, false); setBool("boot", boot, false); setInt("glass", glass, 0); setInt("focusGrow", focusGrow, 0) }
             else -> { setInt("theme", theme, 0); setBool("anim", anim, true); setBool("boot", boot, true); setInt("glass", glass, 1); setInt("focusGrow", focusGrow, 1) }
         }
@@ -165,7 +179,7 @@ class Cfg(private val p: SharedPreferences) {
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""
         dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
         wNews.value = true; wFx.value = true; wContinue.value = true; newsSrc.intValue = 0; safe.intValue = 0; dockStyleO.intValue = 0; dockGlow.value = false
-        customRss.value = ""; wVideo.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
+        customRss.value = ""; wVideo.value = false; wSports.value = true; sportsLeague.intValue = 0; wpPerTheme.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
         iconStyle.intValue = 0; iconBg.intValue = 0; iconScale.intValue = 1; wpOn.value = true; wpDim.intValue = 1; wpBlur.value = false; wpFit.value = false
     }
 }

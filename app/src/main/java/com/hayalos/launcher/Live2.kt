@@ -111,3 +111,24 @@ fun fetchFx(): List<FxRate>? {
     val l = listOf("USD", "EUR", "GBP").mapNotNull { fxOne(it) }
     return if (l.isEmpty()) null else l
 }
+
+// ───────────────────────── Maç sonuçları (TheSportsDB, canlı değil) ─────────────────────────
+data class MatchItem(val home: String, val away: String, val hs: String, val aws: String, val date: String)
+
+val SportsLeagues: List<Pair<String, Int>> = listOf("Süper Lig" to 4339, "Premier Lig" to 4328, "La Liga" to 4335, "Şampiyonlar Ligi" to 4480)
+
+/** TheSportsDB'nin herkese açık ücretsiz anahtarıyla son oynanan maçlar. Canlı skor değildir; ücretsiz planda gecikmeli olabilir. */
+fun fetchMatches(leagueId: Int): List<MatchItem>? {
+    val body = httpsGet("https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=$leagueId") ?: return null
+    return try {
+        val arr = JSONObject(body).optJSONArray("events") ?: return null
+        val out = ArrayList<MatchItem>()
+        for (i in 0 until arr.length()) {
+            val e = arr.getJSONObject(i)
+            val hs = e.optString("intHomeScore", ""); val aws = e.optString("intAwayScore", "")
+            if (hs.isBlank() || hs == "null" || aws.isBlank() || aws == "null") continue
+            out += MatchItem(e.optString("strHomeTeam"), e.optString("strAwayTeam"), hs, aws, e.optString("dateEvent"))
+        }
+        if (out.isEmpty()) null else out.takeLast(8).reversed()
+    } catch (_: Exception) { null }
+}

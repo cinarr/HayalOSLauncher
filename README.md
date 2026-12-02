@@ -1,11 +1,11 @@
-# HAYALOS — COSMIC INFINITY (v5.6.0)
+# HAYALOS — COSMIC INFINITY (v5.7.0)
 **BEYOND THE SCREEN** · Android TV / Google TV / TV Box ana ekran (HOME) uygulaması
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
 
-## 11 tema
-Gerçek TV arayüzlerinden esinlenen 5 tema: **GOOGLE TV** (sekmeler, geniş kapak, uygulama rafı), **SMART HUB** (Samsung tarzı büyük önizleme + alt ana çubuk), **WEBOS** (LG tarzı hızlı kartlar + başlatıcı çubuğu), **TVOS** (üstte uygulama sırası, geniş raf), **FIRE TV** (üst sekmeler, kapak ve içerik rafları). Ayrıca: COSMIC INFINITY · OBSIDIAN LUXURY · CYBER DIMENSION · AURORA · MIDNIGHT OCEAN (dikey dock) · CRIMSON FORGE.
-Kaldırılan temalar: Quantum, Nebula, Sunset, Sakura, TV PRO, TV Graphite (kayıtlı tema otomatik en yakın yenisine taşınır).
+## 8 tema
+Gerçek TV arayüzlerinden esinlenen 5 tema: **GOOGLE TV**, **SMART HUB** (Samsung), **WEBOS** (LG), **TVOS** (Apple), **FIRE TV** (Amazon). Ayrıca: COSMIC INFINITY · AURORA · MIDNIGHT OCEAN (dikey dock).
+Kaldırılanlar: Quantum, Nebula, Sunset, Sakura, TV PRO, TV Graphite, Obsidian, Cyber, Crimson (yeni widget'ları gösteremeyen ve en az özellikli temalar; kayıtlı tema otomatik en yakın yenisine taşınır).
 Yan menü yoktur; tüm gezinme Ayarlar → Menü bölümündedir.
 Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 
@@ -29,10 +29,11 @@ Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 - **Icon Studio** (simge biçimi, arka plan, boyut) ve **Duvar kâğıdı merkezi** (dosya seçici veya klasörden görsel, profil başına, karartma, bulanıklık [Android 12+], doldur/sığdır)
 - **Ses kontrol merkezi** (Standart/Sinema/Gece/Müzik/Kullanıcı medya ses profilleri, açılış sesi; diyalog güçlendirme Android'de olmadığı için sunulmaz), **Fotoğraf çerçevesi** widget'ı, haber kaynağı olarak BBC Spor (skor değil, başlık), birim testleri (CI'da çalışır)
 - **Özel simge** (uygulamaya uzun bas → Özel simge seç, profil başına), **video çerçevesi** (sessiz, döngü), **özel RSS adresi** (yalnızca https)
+- **Maç sonuçları** kartı (TheSportsDB herkese açık anahtar, son oynanan maçlar; canlı skor değildir) ve **tema bazlı duvar kâğıdı**
 - **TV güvenli alanı** ayarı, **Performance Lab** (RAM grafiği, açılış süreleri, yığın belleği), **TV Input Manager** (cihazın bildirdiği girişler), **Update Center** (GitHub sürüm denetimi; kurulumu Android onaylar), **Güvenlik (ADB)** sekmesi (salt okunur durum + sistem ekranlarına kısayol)
 
 ## Yapılmayanlar (bilinçli)
-Canlı spor skorları (anahtarsız güvenilir kaynak yok), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), simge paketleri, tema bazlı duvar kâğıtları.
+Gerçek canlı skorlar (ücretli API gerekir), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), simge paketleri.
 
 ## Derleme
 GitHub Actions her `main` push'unda debug APK üretir: Actions → HayalOS Android APK → Artifacts.

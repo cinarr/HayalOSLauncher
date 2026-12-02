@@ -327,3 +327,17 @@ fun adbRows(ctx: Context, ui: UiCtx): List<SRow> {
         SRow("Güvenlik ve kısıtlamalar", "Bilinmeyen kaynaklar ve uygulama izinleri için sistem ayarları", "Aç") { ui.system(Settings.ACTION_SECURITY_SETTINGS) }
     )
 }
+
+// ───────────────────────── Maç sonuçları kartı ─────────────────────────
+@Composable
+fun SportsPanel(ui: UiCtx, modifier: Modifier = Modifier) {
+    val c = ui.cfg
+    val lg = SportsLeagues[c.sportsLeague.intValue.coerceIn(0, SportsLeagues.size - 1)].first
+    Panel(modifier, "Son maçlar • $lg", onClick = { c.cycle("sportsLeague", c.sportsLeague, SportsLeagues.size) }) {
+        val m = ui.live.matches
+        if (m.isEmpty()) Text(if (ui.live.matchesFailed) "Sonuç alınamadı (internet gerekir)" else "Yükleniyor…", color = Ink.muted, fontSize = 10.sp)
+        else m.take(3).forEach {
+            Text(it.home + "  " + it.hs + " - " + it.aws + "  " + it.away, color = Ink.text, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
