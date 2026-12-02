@@ -1,4 +1,4 @@
-# HAYALOS — COSMIC INFINITY (v5.9.0)
+# HAYALOS — COSMIC INFINITY (v6.0.0)
 **BEYOND THE SCREEN** · Android TV / Google TV / TV Box ana ekran (HOME) uygulaması
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
@@ -34,10 +34,11 @@ Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 - **Bildirim merkezi:** olay tabanlı yenileme (yoklama yok), bildirime OK ile aç, tek tek silme, tümünü temizleme
 - **Hız:** uygulama arka plandayken hava, haber, döviz, spor, medya ve sistem yoklaması durur
 - **LeTa Launcher esinli özellikler:** odak ışığı (odaktaki uygulamanın baskın rengi arka planı aydınlatır), canlı hava sahnesi (gerçek havaya göre yağmur/kar/sis/güneş/yıldızlı gece), tema belleği (her tema kendi simge/odak/dock ayarını hatırlar), kanal tuşlarıyla (CH+/CH-) tema değiştirme, simge plakaları (fildişi, koyu), 4 seviye duvar kâğıdı bulanıklığı, fotoğraf çerçevesinde tablo çerçevesi ve paspartu
+- **Oyun odası** (XOX: hiç kaybetmeyen minimax; Dört Taş), **çocuk süre sınırı** (Android kullanım istatistiği, PIN ile süre ekleme; açık uygulamayı durdurmaz), **telefonla düzenleme** (yerel ağ, 6 haneli kod, yalnızca sayfa açıkken)
 - **TV güvenli alanı** ayarı, **Performance Lab** (RAM grafiği, açılış süreleri, yığın belleği), **TV Input Manager** (cihazın bildirdiği girişler), **Update Center** (GitHub sürüm denetimi; kurulumu Android onaylar), **Güvenlik (ADB)** sekmesi (salt okunur durum + sistem ekranlarına kısayol)
 
 ## Yapılmayanlar (bilinçli)
-Gerçek canlı skorlar (ücretli API gerekir), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), simge paketleri.
+Plex/Jellyfin/Kodi/Home Assistant bağlantıları (sunucu olmadan doğrulanamadığı için), 74 ayrı ana ekran stili, gerçek canlı skorlar (ücretli API gerekir), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), simge paketleri.
 
 ## Derleme
 GitHub Actions her `main` push'unda debug APK üretir: Actions → HayalOS Android APK → Artifacts.

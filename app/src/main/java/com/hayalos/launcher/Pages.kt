@@ -572,6 +572,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Kart merkezi", "Hava, namaz, döviz, haber", "Aç") { ui.go("cards") },
             SRow("TV Input Manager", "HDMI ve harici girişler", "Aç") { ui.go("tvinput") },
             SRow("Icon Studio", "Simge biçimi, arka planı, boyutu", "Aç") { ui.go("icons") },
+            SRow("Oyun odası", "XOX ve Dört Taş, bilgisayara karşı", "Aç") { ui.go("games") },
+            SRow("Telefonla düzenle", "Telefondan tema, widget ve not ayarla (yerel ağ, kodlu)", "Aç") { ui.go("phone") },
             SRow("Ses kontrol merkezi", "Ses profilleri ve açılış sesi", "Aç") { ui.go("audio") },
             SRow("Fotoğraf çerçevesi", "Kendi fotoğraflarınla çerçeve", "Aç") { ui.go("frame") },
             SRow("Duvar kâğıdı merkezi", "Özel görsel, karartma, bulanıklık", "Aç") { ui.go("wallpaper") },
@@ -649,6 +651,12 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
                 }
                 if (prof.hasPin) ui.askPin(PinReq("Mevcut PIN") { old -> prof.verify(old) ?: run { askNew(); null } }) else askNew()
             },
+            SRow("Çocuk süre sınırı", "Günlük toplam uygulama süresi; dolunca çocuk profilinde yeni uygulama açılmaz (açık uygulamayı durdurmaz)", if (Kids.limit == 0) "Kapalı" else Kids.limit.toString() + " dk") {
+                val i = Kids.limits.indexOf(Kids.limit).let { if (it < 0) 0 else it }
+                Kids.setLimit(ctx, Kids.limits[(i + 1) % Kids.limits.size])
+            },
+            SRow("Kullanım erişimi", "Süreyi ölçmek için Android'in 'Kullanım erişimi' izni gerekir", if (Kids.hasAccess(ctx)) "Verildi" else "İzin ver") { ui.system(Settings.ACTION_USAGE_ACCESS_SETTINGS) },
+            SRow("Bugün kullanılan", "HayalOS dışındaki uygulamalar" + (if (Kids.extra > 0) " • +" + Kids.extra + " dk eklendi" else ""), Kids.used.toString() + " dk") {},
             SRow("PIN'i kaldır", "Önce mevcut PIN sorulur", if (prof.hasPin) "Kaldır" else "PIN yok") {
                 if (prof.hasPin) ui.askPin(PinReq("Mevcut PIN") { old -> prof.verify(old) ?: run { prof.clearPin(); null } })
             }

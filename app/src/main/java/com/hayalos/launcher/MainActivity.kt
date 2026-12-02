@@ -23,6 +23,10 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -72,7 +76,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame")
+private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame", "phone")
 
 @Composable
 fun HayalApp(homeSignal: Int) {
@@ -262,15 +266,19 @@ fun HayalApp(homeSignal: Int) {
     LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null; renaming = null } }
     LaunchedEffect(page) { if (page == "home") unlocked = false }
     BackHandler(enabled = true) {
-        if (page == "keytest" || page == "remap" || page == "perf" || page == "tvinput" || page == "update" || page == "wallpaper" || page == "icons" || page == "audio" || page == "frame") page = "settings" else if (page != "home") page = "home"
+        if (page == "keytest" || page == "remap" || page == "perf" || page == "tvinput" || page == "update" || page == "wallpaper" || page == "icons" || page == "audio" || page == "frame" || page == "games" || page == "phone") page = "settings" else if (page != "home") page = "home"
     }
 
     val named = rawApps.map { a -> store.names[a.pkg]?.let { a.copy(label = it) } ?: a }
     val profApps = if (isChild) named.filter { it.pkg in store.allowed } else named
     val visibleApps = orderApps(profApps.filter { it.pkg !in store.hidden }, cfg, store)
 
+    var kidsLock by remember { mutableStateOf(false) }
+    remember { Kids.load(ctx); 0 }
+    LaunchedEffect(isChild) { while (isChild) { awaitFg(); Kids.used = withContext(Dispatchers.IO) { Kids.usedMinutes(ctx) }; delay(30_000) } }
     val open: (TvApp) -> Unit = { a ->
-        if (launchPkg(ctx, a.pkg)) store.recordLaunch(a.pkg)
+        if (isChild && Kids.exceeded(ctx)) kidsLock = true
+        else if (launchPkg(ctx, a.pkg)) store.recordLaunch(a.pkg)
         else Toast.makeText(ctx, "Uygulama açılamadı", Toast.LENGTH_SHORT).show()
     }
 
@@ -370,6 +378,8 @@ fun HayalApp(homeSignal: Int) {
                 "icons" -> IconStudioPage(ui) { page = "settings" }
                 "audio" -> AudioPage(ui) { page = "settings" }
                 "frame" -> FramePage(ui) { page = "settings" }
+                "games" -> GamesPage(ui) { page = "settings" }
+                "phone" -> PhoneEditPage(ui) { page = "settings" }
                 else -> HomeLayout(ui, theme)
             }
             }
@@ -389,6 +399,19 @@ fun HayalApp(homeSignal: Int) {
                 if (v.isEmpty() || v.startsWith("https://")) { cfg.saveRss(v); if (v.isNotEmpty()) cfg.setInt("newsSrc", cfg.newsSrc, NewsSources.size) else cfg.setInt("newsSrc", cfg.newsSrc, 0) }
                 else Toast.makeText(ctx, "Adres https:// ile başlamalı", Toast.LENGTH_LONG).show()
             }) { rssEdit = false }
+            if (kidsLock) androidx.compose.ui.window.Dialog(onDismissRequest = { kidsLock = false }) {
+                androidx.compose.foundation.layout.Column(
+                    Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(androidx.compose.ui.graphics.Color(0xF2101828)).padding(24.dp),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+                ) {
+                    androidx.compose.material3.Text("Bugünkü süre doldu", color = Ink.text, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    androidx.compose.material3.Text("Bugün " + Kids.used + " dk kullanıldı (sınır " + (Kids.limit + Kids.extra) + " dk). Yeni uygulama açmak için ebeveyn PIN'i gerekir.", color = Ink.muted, fontSize = 12.sp)
+                    GlassButton("PIN ile 30 dk ekle", Icons.Rounded.Check) {
+                        pinReq = PinReq("Ebeveyn PIN'i") { pin -> prof.verify(pin) ?: run { Kids.addExtra(ctx, 30); kidsLock = false; null } }
+                    }
+                    GlassButton("Kapat", Icons.Rounded.Close) { kidsLock = false }
+                }
+            }
             if (noteEdit) NoteDialog(cfg.note.value, { cfg.saveNote(it) }) { noteEdit = false }
             renaming?.let { app ->
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
