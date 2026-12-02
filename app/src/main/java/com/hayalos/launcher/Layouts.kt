@@ -37,6 +37,7 @@ fun HomeLayout(ui: UiCtx, theme: AppTheme) {
         "ocean" -> OceanHome(ui)
         "crimson" -> CrimsonHome(ui)
         "sakura" -> SakuraHome(ui)
+        "tvos", "graphite" -> TvosHome(ui)
         else -> CosmicHome(ui)
     }
 }
@@ -370,5 +371,44 @@ private fun SakuraHome(ui: UiCtx) {
             if (c.wAnalog.value) AnalogClockPanel(Modifier.size(100.dp))
         }
         if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 60), 40.dp)
+    }
+}
+
+// ───────────── TV PRO / TV GRAPHITE (tvOS esinli: üst raf + geniş uygulama rafı) ─────────────
+@Composable
+private fun TvosHome(ui: UiCtx) {
+    val c = ui.cfg
+    val h = LocalTheme.current.hues
+    Column(Modifier.fillMaxSize().padding(horizontal = 34.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (c.wClock.value) ClockBlock(ui, 30.sp, Modifier, 10.sp)
+            Spacer(Modifier.weight(1f)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
+        }
+        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Panel(Modifier.weight(1.6f).fillMaxHeight(), pad = 20.dp, onClick = { ui.goApps("Tümü") }) {
+                Text(greeting(), color = Ink.text, fontSize = 30.sp, fontWeight = FontWeight.SemiBold)
+                Text("Tüm uygulamaları keşfet", color = h.a, fontSize = 12.sp)
+                Spacer(Modifier.weight(1f))
+                Text(ui.apps.size.toString() + " uygulama  •  " + ui.favorites.size + " favori", color = Ink.muted, fontSize = 10.sp)
+            }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (c.wWeather.value) WeatherPanel(ui, Modifier.fillMaxWidth().weight(1f))
+                if (c.wMedia.value) MediaPanel(ui, Modifier.fillMaxWidth().weight(1f))
+                else if (c.wNews.value) NewsPanel(ui, Modifier.fillMaxWidth().weight(1f))
+            }
+        }
+        Text("Uygulamalar", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        val list = (ui.favorites + ui.top + ui.recents + ui.apps).distinctBy { it.pkg }.take(18)
+        if (list.isEmpty()) Text("Uygulama bulunamadı.", color = Ink.muted, fontSize = 10.sp)
+        else LazyRow(Modifier.fillMaxWidth().height(116.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            items(list, key = { it.pkg }) { AppTile(it, ui, 78.dp) }
+        }
+        Row(Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 34.dp)
+            if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1f).fillMaxHeight())
+            else if (c.wRecent.value) AppRowPanel(ui, "Son kullanılan", ui.recents, noRecent, Modifier.weight(1f).fillMaxHeight(), 34.dp)
+            if (c.wFx.value) FxPanel(ui, Modifier.weight(0.8f).fillMaxHeight())
+        }
+        if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 52), 34.dp)
     }
 }

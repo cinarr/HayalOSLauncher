@@ -105,7 +105,13 @@ val Themes = listOf(
         Color(0xCC12060A), Color(0xAAFF3B4E), Color(0x55FF9A3D), 8.dp, true, FontWeight.ExtraBold, false, false, 2, 5),
     AppTheme("sakura", "SAKURA", "Pembe taç yaprakları, yuvarlak kartlar",
         Hues("Sakura", Color(0xFFFF9EC8), Color(0xFFC59BFF), Color(0xFFFFD1A6)),
-        Color(0x99281236), Color(0x88FF9EC8), Color(0x44C59BFF), 28.dp, false, FontWeight.ExtraLight, true, false, 1, 2)
+        Color(0x99281236), Color(0x88FF9EC8), Color(0x44C59BFF), 28.dp, false, FontWeight.ExtraLight, true, false, 1, 2),
+    AppTheme("tvos", "TV PRO", "Buzlu malzeme, geniş raflar, sade ve zarif",
+        Hues("TvPro", Color(0xFF0A84FF), Color(0xFF7D7AFF), Color(0xFFFF6482)),
+        Color(0x40FFFFFF), Color(0x66FFFFFF), Color(0x18FFFFFF), 28.dp, false, FontWeight.Medium, true, false, 0, 0),
+    AppTheme("graphite", "TV GRAPHITE", "Grafit ve gümüş, monokrom kurumsal görünüm",
+        Hues("Graphite", Color(0xFFE5E5EA), Color(0xFF98989D), Color(0xFFFF9F0A)),
+        Color(0x33FFFFFF), Color(0x55FFFFFF), Color(0x14FFFFFF), 24.dp, false, FontWeight.Normal, true, false, 0, 0)
 )
 
 val LocalTheme = compositionLocalOf { Themes[0] }
@@ -309,6 +315,17 @@ fun ThemeBackground(theme: AppTheme, animate: Boolean) {
                     val y = hh - ((k[1] + t * 0.08f * (0.5f + k[2] * 0.3f)) % 1f) * hh
                     drawCircle(h.b.copy(alpha = 0.5f * (1f - y / hh)), k[2] * 0.9f, Offset(k[0] * w + 12f * sin(t * 2f + k[3]), y))
                 }
+            }
+            "tvos" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF0B1B3F), Color(0xFF2A1C63), Color(0xFF0A1230))))
+                blob(h.a, w * (0.2f + 0.04f * sin(t)), hh * 0.15f, w * 0.55f, 0.35f)
+                blob(h.b, w * (0.85f - 0.04f * cos(t)), hh * 0.6f, w * 0.5f, 0.30f)
+                blob(h.c, w * 0.5f, hh * 1.1f, w * 0.5f, 0.22f)
+            }
+            "graphite" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF141517), Color(0xFF26282D), Color(0xFF0E0F11))))
+                blob(h.a, w * (0.25f + 0.03f * sin(t)), hh * 0.1f, w * 0.5f, 0.14f)
+                blob(h.c, w * 0.9f, hh * 1.05f, w * 0.4f, 0.10f)
             }
             "sakura" -> {
                 drawRect(Brush.verticalGradient(listOf(Color(0xFF1A0B2E), Color(0xFF3D1A4F), Color(0xFF6B2C5E), Color(0xFF2A1238))))
