@@ -50,6 +50,17 @@ class Cfg(private val p: SharedPreferences) {
     val showDate = mutableStateOf(p.getBoolean("showDate", true))
     val showStats = mutableStateOf(p.getBoolean("showStats", true))
     val favFirst = mutableStateOf(p.getBoolean("favFirst", true))
+    init {
+        // v5.6: tema listesi değişti. Eski dizin, eski kimliğe, oradan yeni dizine çevrilir.
+        if (!p.contains("themeMig")) {
+            val old = listOf("cosmic", "obsidian", "cyber", "quantum", "nebula", "aurora", "sunset", "ocean", "crimson", "sakura", "tvos", "graphite")
+            val repl = mapOf("quantum" to "tvos", "nebula" to "gtv", "sunset" to "firetv", "sakura" to "webos", "graphite" to "tizen")
+            val id = old.getOrNull(p.getInt("theme", 0)) ?: "cosmic"
+            val ni = Themes.indexOfFirst { it.id == (repl[id] ?: id) }.coerceAtLeast(0)
+            p.edit().putInt("theme", ni).putBoolean("themeMig", true).apply()
+        }
+    }
+
     val theme = mutableIntStateOf(p.getInt("theme", 0))
     val city = mutableIntStateOf(p.getInt("city", 0))
     val glass = mutableIntStateOf(p.getInt("glass", 1))

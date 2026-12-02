@@ -1,10 +1,11 @@
-# HAYALOS — COSMIC INFINITY (v5.5.0)
+# HAYALOS — COSMIC INFINITY (v5.6.0)
 **BEYOND THE SCREEN** · Android TV / Google TV / TV Box ana ekran (HOME) uygulaması
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
 
-## 12 tema (her biri kendi renk, yerleşim, kart, dock ve arka planıyla)
-COSMIC INFINITY · OBSIDIAN LUXURY · CYBER DIMENSION · QUANTUM GLASS · NEBULA · AURORA · SUNSET DRIFT · MIDNIGHT OCEAN (dikey dock) · CRIMSON FORGE (üst dock, konsol) · SAKURA (yuvarlak kartlar) · **TV PRO** ve **TV GRAPHITE** (tvOS esinli: buzlu malzeme, geniş uygulama rafı)
+## 11 tema
+Gerçek TV arayüzlerinden esinlenen 5 tema: **GOOGLE TV** (sekmeler, geniş kapak, uygulama rafı), **SMART HUB** (Samsung tarzı büyük önizleme + alt ana çubuk), **WEBOS** (LG tarzı hızlı kartlar + başlatıcı çubuğu), **TVOS** (üstte uygulama sırası, geniş raf), **FIRE TV** (üst sekmeler, kapak ve içerik rafları). Ayrıca: COSMIC INFINITY · OBSIDIAN LUXURY · CYBER DIMENSION · AURORA · MIDNIGHT OCEAN (dikey dock) · CRIMSON FORGE.
+Kaldırılan temalar: Quantum, Nebula, Sunset, Sakura, TV PRO, TV Graphite (kayıtlı tema otomatik en yakın yenisine taşınır).
 Yan menü yoktur; tüm gezinme Ayarlar → Menü bölümündedir.
 Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 
