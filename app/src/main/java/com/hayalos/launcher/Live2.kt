@@ -17,7 +17,8 @@ val NewsSources: List<Pair<String, String>> = listOf(
     "BBC Türkçe" to "https://feeds.bbci.co.uk/turkce/rss.xml",
     "DW Türkçe" to "https://rss.dw.com/xml/rss-tur-all",
     "TRT Haber" to "https://www.trthaber.com/manset.rss",
-    "NTV" to "https://www.ntv.com.tr/son-dakika.rss"
+    "NTV" to "https://www.ntv.com.tr/son-dakika.rss",
+    "BBC Spor (futbol)" to "https://feeds.bbci.co.uk/sport/football/rss.xml"
 )
 
 private fun httpsGet(url: String, ua: String = "HayalOS/5 (Android TV)"): String? {

@@ -280,7 +280,7 @@ private fun fetchLatestRelease(): Pair<Release?, String> {
 }
 
 private fun verParts(v: String) = v.trim().trimStart('v', 'V').split('.', '-').mapNotNull { it.toIntOrNull() }
-private fun isNewer(remote: String, local: String): Boolean {
+internal fun isNewer(remote: String, local: String): Boolean {
     val a = verParts(remote); val b = verParts(local)
     for (i in 0 until maxOf(a.size, b.size)) { val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }; if (x != y) return x > y }
     return false

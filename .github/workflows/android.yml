@@ -29,7 +29,7 @@ jobs:
       - name: Build debug and release APK
         run: |
           set -o pipefail
-          gradle --no-daemon clean assembleDebug assembleRelease 2>&1 | tee build.log
+          gradle --no-daemon clean testDebugUnitTest assembleDebug assembleRelease 2>&1 | tee build.log
       - name: Report compiler errors
         if: failure()
         run: |

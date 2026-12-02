@@ -299,6 +299,7 @@ private fun OceanHome(ui: UiCtx) {
                 if (c.wAnalog.value) AnalogClockPanel(Modifier.size(120.dp))
                 if (c.wWeather.value) WeatherPanel(ui, Modifier.weight(1.3f).fillMaxHeight(), forecast = true)
                 if (c.wPrayer.value) PrayerPanel(ui, Modifier.weight(1f).fillMaxHeight())
+                if (c.wFrame.value) PhotoFramePanel(ui, Modifier.weight(1f).fillMaxHeight())
             }
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(2f).fillMaxHeight(), 52.dp, "Tümünü gör") { ui.goApps("Favoriler") }
@@ -395,6 +396,7 @@ private fun TvosHome(ui: UiCtx) {
                 if (c.wWeather.value) WeatherPanel(ui, Modifier.fillMaxWidth().weight(1f))
                 if (c.wMedia.value) MediaPanel(ui, Modifier.fillMaxWidth().weight(1f))
                 else if (c.wNews.value) NewsPanel(ui, Modifier.fillMaxWidth().weight(1f))
+                if (c.wFrame.value) PhotoFramePanel(ui, Modifier.fillMaxWidth().weight(1f))
             }
         }
         Text("Uygulamalar", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)

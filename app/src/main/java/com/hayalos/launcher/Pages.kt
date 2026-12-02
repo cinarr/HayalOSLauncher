@@ -469,6 +469,7 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Haber akışı", "RSS (HTTPS) • Aurora; dokununca bağlantı açılır", onOff(c.wNews.value)) { c.flip("wNews", c.wNews) },
         SRow("Döviz kurları", "USD/EUR/GBP → TRY, ECB referans kuru • Sunset", onOff(c.wFx.value)) { c.flip("wFx", c.wFx) },
         SRow("Devam et", "HayalOS'tan açtığın video/müzik uygulamaları • Ocean", onOff(c.wContinue.value)) { c.flip("wContinue", c.wContinue) },
+        SRow("Fotoğraf çerçevesi", "Kendi fotoğrafların • Ocean, TV PRO", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
         SRow("Kart merkezi", "Hava, namaz, döviz ve haberlerin ayrıntılı hali", "Aç") { ui.go("cards") },
         SRow("Şehir", "Hava ve namaz vakitleri için konum", ui.city.name) { c.cycle("city", c.city, Cities.size) }
     )
@@ -583,6 +584,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Kart merkezi", "Hava, namaz, döviz, haber", "Aç") { ui.go("cards") },
             SRow("TV Input Manager", "HDMI ve harici girişler", "Aç") { ui.go("tvinput") },
             SRow("Icon Studio", "Simge biçimi, arka planı, boyutu", "Aç") { ui.go("icons") },
+            SRow("Ses kontrol merkezi", "Ses profilleri ve açılış sesi", "Aç") { ui.go("audio") },
+            SRow("Fotoğraf çerçevesi", "Kendi fotoğraflarınla çerçeve", "Aç") { ui.go("frame") },
             SRow("Duvar kâğıdı merkezi", "Özel görsel, karartma, bulanıklık", "Aç") { ui.go("wallpaper") },
             SRow("Performance Lab", "RAM grafiği ve açılış ölçümleri", "Aç") { ui.go("perf") },
             SRow("Update Center", "Yeni sürüm denetimi", "Aç") { ui.go("update") }

@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons")
+private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame")
 
 @Composable
 fun HayalApp(homeSignal: Int) {
@@ -157,6 +157,11 @@ fun HayalApp(homeSignal: Int) {
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) Toast.makeText(ctx, if (Wp.importUri(ctx, profId, uri)) "Duvar kâğıdı uygulandı" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
     }
+    val framePicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) Toast.makeText(ctx, if (Frame.add(ctx, uri)) "Fotoğraf eklendi" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
+    }
+    SideEffect { Frame.launch = { framePicker.launch(arrayOf("image/*")) } }
+    LaunchedEffect(Unit) { if (cfg.bootSound.value && cfg.boot.value) playBootSound(ctx) }
     SideEffect { Wp.launch = { picker.launch(arrayOf("image/*")) } }
 
     // Gezinme durumu
@@ -180,7 +185,7 @@ fun HayalApp(homeSignal: Int) {
     LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null; renaming = null } }
     LaunchedEffect(page) { if (page == "home") unlocked = false }
     BackHandler(enabled = true) {
-        if (page == "keytest" || page == "remap" || page == "perf" || page == "tvinput" || page == "update" || page == "wallpaper" || page == "icons") page = "settings" else if (page != "home") page = "home"
+        if (page == "keytest" || page == "remap" || page == "perf" || page == "tvinput" || page == "update" || page == "wallpaper" || page == "icons" || page == "audio" || page == "frame") page = "settings" else if (page != "home") page = "home"
     }
 
     val named = rawApps.map { a -> store.names[a.pkg]?.let { a.copy(label = it) } ?: a }
@@ -276,6 +281,8 @@ fun HayalApp(homeSignal: Int) {
                 "update" -> UpdateCenterPage(ui) { page = "settings" }
                 "wallpaper" -> WallpaperPage(ui) { page = "settings" }
                 "icons" -> IconStudioPage(ui) { page = "settings" }
+                "audio" -> AudioPage(ui) { page = "settings" }
+                "frame" -> FramePage(ui) { page = "settings" }
                 else -> HomeLayout(ui, theme)
             }
             }
