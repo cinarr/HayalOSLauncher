@@ -378,6 +378,7 @@ private fun TizenHome(ui: UiCtx) {
             if (c.wFx.value) FxPanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wMedia.value) MediaPanel(ui, Modifier.weight(1.2f).fillMaxHeight())
+            if (c.wFrame.value) PhotoFramePanel(ui, Modifier.weight(0.9f).fillMaxHeight())
         }
         Row(Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xCC000000)).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -459,6 +460,7 @@ private fun FireHome(ui: UiCtx) {
             if (c.wFx.value) FxPanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1.1f).fillMaxHeight())
             if (c.wMedia.value) MediaPanel(ui, Modifier.weight(1.2f).fillMaxHeight())
+            if (c.wFrame.value) PhotoFramePanel(ui, Modifier.weight(0.9f).fillMaxHeight())
         }
         Text("Uygulamalar", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         LazyRow(Modifier.fillMaxWidth().height(78.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {

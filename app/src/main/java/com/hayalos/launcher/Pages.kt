@@ -471,7 +471,7 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Haber akışı", "RSS (HTTPS) • dokununca bağlantı açılır", onOff(c.wNews.value)) { c.flip("wNews", c.wNews) },
         SRow("Döviz kurları", "USD/EUR/GBP → TRY, ECB referans kuru", onOff(c.wFx.value)) { c.flip("wFx", c.wFx) },
         SRow("Devam et", "HayalOS'tan açtığın video/müzik uygulamaları", onOff(c.wContinue.value)) { c.flip("wContinue", c.wContinue) },
-        SRow("Fotoğraf çerçevesi", "Kendi fotoğrafların, TV PRO", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
+        SRow("Fotoğraf çerçevesi", "Kendi fotoğrafların • Ocean, Smart Hub, Fire TV", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
         SRow("Kart merkezi", "Hava, namaz, döviz ve haberlerin ayrıntılı hali", "Aç") { ui.go("cards") },
         SRow("Şehir", "Hava ve namaz vakitleri için konum", ui.city.name) { c.cycle("city", c.city, Cities.size) }
     )

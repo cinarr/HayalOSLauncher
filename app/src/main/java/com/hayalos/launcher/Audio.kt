@@ -168,7 +168,7 @@ fun FramePage(ui: UiCtx, onBack: () -> Unit) {
         },
         SRow("Kayıtlı fotoğraf", "Yalnızca cihazda saklanır", "$n adet") {},
         SRow("Geçiş süresi", "Fotoğraflar arası bekleme", secN[c.frameSec.intValue.coerceIn(0, 2)]) { c.cycle("frameSec", c.frameSec, 3) },
-        SRow("Çerçeve widget'ı", "Ocean ve TV PRO temalarında görünür", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
+        SRow("Çerçeve widget'ı", "Ocean, Smart Hub ve Fire TV temalarında görünür", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
         SRow("Tüm fotoğrafları sil", "Kopyalanan görselleri siler; orijinaller etkilenmez", "Sil") { Frame.clear(ctx) },
         SRow("Video seç", "Bir video dosyasını kopyalar (en çok 300 MB), sessiz ve döngüde oynar", "Seç") {
             val l = Frame.videoLaunch
