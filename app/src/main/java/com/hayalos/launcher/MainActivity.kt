@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.Density
 import com.hayalos.launcher.service.HayalNotificationListener
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
@@ -147,6 +148,7 @@ fun HayalApp(homeSignal: Int) {
         }
     }
 
+    var rssEdit by remember { mutableStateOf(false) }
     // Duvar kâğıdı (profil başına) ve dosya seçici
     val wpVer = Wp.version
     val wpBmp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, profId, wpVer) {
@@ -195,7 +197,6 @@ fun HayalApp(homeSignal: Int) {
     var renaming by remember { mutableStateOf<TvApp?>(null) }
     var quick by remember { mutableStateOf(false) }
     var noteEdit by remember { mutableStateOf(false) }
-    var rssEdit by remember { mutableStateOf(false) }
     var pinReq by remember { mutableStateOf<PinReq?>(null) }
     var unlocked by remember { mutableStateOf(false) }
 

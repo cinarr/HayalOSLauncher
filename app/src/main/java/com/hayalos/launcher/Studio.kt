@@ -7,6 +7,9 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
@@ -177,8 +180,8 @@ fun TextEditDialog(title: String, hint: String, initial: String, onSave: (String
                 colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = Ink.text, unfocusedTextColor = Ink.text, focusedBorderColor = h.a, unfocusedBorderColor = Ink.line, cursorColor = h.a)
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlassButton("Kaydet", androidx.compose.material.icons.Icons.Rounded.Edit) { onSave(text.trim()); onDismiss() }
-                GlassButton("Temizle", androidx.compose.material.icons.Icons.Rounded.Close) { onSave(""); onDismiss() }
+                GlassButton("Kaydet", Icons.Rounded.Edit) { onSave(text.trim()); onDismiss() }
+                GlassButton("Temizle", Icons.Rounded.Close) { onSave(""); onDismiss() }
             }
         }
     }
