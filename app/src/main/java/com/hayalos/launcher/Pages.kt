@@ -449,37 +449,7 @@ fun ControlCenterPage(ui: UiCtx, onBack: () -> Unit) {
     }
 }
 
-// ───────────────────────── Widget Studio ─────────────────────────
-@Composable
-fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
-    val c = ui.cfg
-    val rows = listOf(
-        SRow("Saat ve tarih", "Veri kaynağı: cihaz saati", onOff(c.wClock.value)) { c.flip("wClock", c.wClock) },
-        SRow("Hava durumu", "Open-Meteo • internet gerekir • şehir: " + ui.city.name, onOff(c.wWeather.value)) { c.flip("wWeather", c.wWeather) },
-        SRow("Namaz vakitleri", "Çevrimdışı astronomik hesap • şehir: " + ui.city.name, onOff(c.wPrayer.value)) { c.flip("wPrayer", c.wPrayer) },
-        SRow("Sistem durumu", "RAM, depolama, pil (varsa), ağ", onOff(c.wSystem.value)) { c.flip("wSystem", c.wSystem) },
-        SRow("Şu an çalıyor", "MediaSession • bildirim erişimi gerekir", onOff(c.wMedia.value)) { c.flip("wMedia", c.wMedia) },
-        SRow("Son uygulamalar", "HayalOS'tan açtıklarını gösterir", onOff(c.wRecent.value)) { c.flip("wRecent", c.wRecent) },
-        SRow("Favoriler", "Favori yaptığın uygulamalar", onOff(c.wFav.value)) { c.flip("wFav", c.wFav) },
-        SRow("Hızlı erişim", "Wi‑Fi, Bluetooth, ekran, ses kısayolları", onOff(c.wQuick.value)) { c.flip("wQuick", c.wQuick) },
-        SRow("Dock", "Alt uygulama çubuğu", onOff(c.wDock.value)) { c.flip("wDock", c.wDock) },
-        SRow("Analog saat", "Cihaz saati", onOff(c.wAnalog.value)) { c.flip("wAnalog", c.wAnalog) },
-        SRow("Takvim", "Bu ayın takvimi", onOff(c.wCalendar.value)) { c.flip("wCalendar", c.wCalendar) },
-        SRow("Dünya saati", "İstanbul, Londra, New York, Tokyo, Dubai", onOff(c.wWorld.value)) { c.flip("wWorld", c.wWorld) },
-        SRow("Kişisel not", "Düzenle ile yaz, cihazda saklanır", onOff(c.wNote.value)) { c.flip("wNote", c.wNote) },
-        SRow("Zamanlayıcı", "5/10/15/30 dk, bitince sesli uyarı, Crimson", onOff(c.wTimer.value)) { c.flip("wTimer", c.wTimer) },
-        SRow("Haber akışı", "RSS (HTTPS) • dokununca bağlantı açılır", onOff(c.wNews.value)) { c.flip("wNews", c.wNews) },
-        SRow("Döviz kurları", "USD/EUR/GBP → TRY, ECB referans kuru", onOff(c.wFx.value)) { c.flip("wFx", c.wFx) },
-        SRow("Devam et", "HayalOS'tan açtığın video/müzik uygulamaları", onOff(c.wContinue.value)) { c.flip("wContinue", c.wContinue) },
-        SRow("Fotoğraf çerçevesi", "Kendi fotoğrafların • Ocean, Smart Hub, Fire TV", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
-        SRow("Kart merkezi", "Hava, namaz, döviz ve haberlerin ayrıntılı hali", "Aç") { ui.go("cards") },
-        SRow("Şehir", "Hava ve namaz vakitleri için konum", ui.city.name) { c.cycle("city", c.city, Cities.size) }
-    )
-    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Widget Studio", "Widget'ları aç/kapat • veri bulunamazsa sahte bilgi gösterilmez", onBack)
-        SettingsList(rows, Modifier.weight(1f))
-    }
-}
+
 
 // ───────────────────────── Yedekleme ─────────────────────────
 private fun backupFile(ctx: Context): File = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "hayalos-backup.json")
