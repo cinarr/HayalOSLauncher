@@ -18,6 +18,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.foundation.background
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -65,7 +69,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update")
+private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons")
 
 @Composable
 fun HayalApp(homeSignal: Int) {
@@ -143,6 +147,18 @@ fun HayalApp(homeSignal: Int) {
         }
     }
 
+    // Duvar kâğıdı (profil başına) ve dosya seçici
+    val wpVer = Wp.version
+    val wpBmp by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, profId, wpVer) {
+        value = withContext(Dispatchers.IO) {
+            try { Wp.file(ctx, profId).takeIf { it.exists() }?.let { android.graphics.BitmapFactory.decodeFile(it.absolutePath)?.asImageBitmap() } } catch (_: Throwable) { null }
+        }
+    }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) Toast.makeText(ctx, if (Wp.importUri(ctx, profId, uri)) "Duvar kâğıdı uygulandı" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
+    }
+    SideEffect { Wp.launch = { picker.launch(arrayOf("image/*")) } }
+
     // Gezinme durumu
     var page by remember { mutableStateOf("home") }
     var appsTab by remember { mutableStateOf("Tümü") }
@@ -164,7 +180,7 @@ fun HayalApp(homeSignal: Int) {
     LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null; renaming = null } }
     LaunchedEffect(page) { if (page == "home") unlocked = false }
     BackHandler(enabled = true) {
-        if (page == "keytest" || page == "remap" || page == "perf" || page == "tvinput" || page == "update") page = "settings" else if (page != "home") page = "home"
+        if (page == "keytest" || page == "remap" || page == "perf" || page == "tvinput" || page == "update" || page == "wallpaper" || page == "icons") page = "settings" else if (page != "home") page = "home"
     }
 
     val named = rawApps.map { a -> store.names[a.pkg]?.let { a.copy(label = it) } ?: a }
@@ -235,6 +251,14 @@ fun HayalApp(homeSignal: Int) {
             }
         ) {
             ThemeBackground(theme, cfg.anim.value)
+            if (cfg.wpOn.value && wpBmp != null) {
+                androidx.compose.foundation.Image(
+                    wpBmp!!, null,
+                    Modifier.fillMaxSize().then(if (cfg.wpBlur.value) Modifier.blur(18.dp) else Modifier),
+                    contentScale = if (cfg.wpFit.value) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop
+                )
+                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = floatArrayOf(0.2f, 0.4f, 0.6f, 0.78f)[cfg.wpDim.intValue.coerceIn(0, 3)])))
+            }
             Box(Modifier.fillMaxSize().padding(floatArrayOf(0f, 12f, 27f, 42f)[cfg.safe.intValue.coerceIn(0, 3)].dp)) {
             if (booting) BootScreen() else when (page) {
                 "apps" -> AppsPage(ui, profApps, appsTab) { page = "home" }
@@ -250,6 +274,8 @@ fun HayalApp(homeSignal: Int) {
                 "perf" -> PerfLabPage(ui) { page = "settings" }
                 "tvinput" -> TvInputPage(ui) { page = "settings" }
                 "update" -> UpdateCenterPage(ui) { page = "settings" }
+                "wallpaper" -> WallpaperPage(ui) { page = "settings" }
+                "icons" -> IconStudioPage(ui) { page = "settings" }
                 else -> HomeLayout(ui, theme)
             }
             }

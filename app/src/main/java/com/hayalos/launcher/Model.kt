@@ -76,6 +76,13 @@ class Cfg(private val p: SharedPreferences) {
     val safe = mutableIntStateOf(p.getInt("safe", 0))              // TV güvenli alanı: 0 kapalı, 1 küçük, 2 TV, 3 geniş
     val dockStyleO = mutableIntStateOf(p.getInt("dockStyleO", 0))  // 0 tema, 1 cam hap, 2 yüzen, 3 minimal, 4 klasik, 5 keskin
     val dockGlow = mutableStateOf(p.getBoolean("dockGlow", false))
+    val iconStyle = mutableIntStateOf(p.getInt("iconStyle", 0))
+    val iconBg = mutableIntStateOf(p.getInt("iconBg", 0))
+    val iconScale = mutableIntStateOf(p.getInt("iconScale", 1))
+    val wpOn = mutableStateOf(p.getBoolean("wpOn", true))
+    val wpDim = mutableIntStateOf(p.getInt("wpDim", 1))
+    val wpBlur = mutableStateOf(p.getBoolean("wpBlur", false))
+    val wpFit = mutableStateOf(p.getBoolean("wpFit", false))
     val note = mutableStateOf(p.getString("note", "") ?: "")
     // Dock
     val dockRows = mutableIntStateOf(p.getInt("dockRows", 0))      // 0 = tek sıra, 1 = çift sıra
@@ -139,6 +146,7 @@ class Cfg(private val p: SharedPreferences) {
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""
         dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
         wNews.value = true; wFx.value = true; wContinue.value = true; newsSrc.intValue = 0; safe.intValue = 0; dockStyleO.intValue = 0; dockGlow.value = false
+        iconStyle.intValue = 0; iconBg.intValue = 0; iconScale.intValue = 1; wpOn.value = true; wpDim.intValue = 1; wpBlur.value = false; wpFit.value = false
     }
 }
 

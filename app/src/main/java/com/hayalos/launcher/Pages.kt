@@ -582,6 +582,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Bildirimler", ui.live.notifCount.toString() + " bildirim", "Aç") { ui.go("notif") },
             SRow("Kart merkezi", "Hava, namaz, döviz, haber", "Aç") { ui.go("cards") },
             SRow("TV Input Manager", "HDMI ve harici girişler", "Aç") { ui.go("tvinput") },
+            SRow("Icon Studio", "Simge biçimi, arka planı, boyutu", "Aç") { ui.go("icons") },
+            SRow("Duvar kâğıdı merkezi", "Özel görsel, karartma, bulanıklık", "Aç") { ui.go("wallpaper") },
             SRow("Performance Lab", "RAM grafiği ve açılış ölçümleri", "Aç") { ui.go("perf") },
             SRow("Update Center", "Yeni sürüm denetimi", "Aç") { ui.go("update") }
         )

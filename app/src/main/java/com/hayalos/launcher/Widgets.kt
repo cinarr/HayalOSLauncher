@@ -121,11 +121,16 @@ fun tileShape(kind: Int, r: Dp): androidx.compose.ui.graphics.Shape = when (kind
 
 @Composable
 fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true, kindOverride: Int? = null) {
-    val kind = kindOverride ?: LocalTheme.current.tile
+    val kind = kindOverride ?: iconKind(ui.cfg) ?: LocalTheme.current.tile
     val outer = if (kind == 1) RoundedCornerShape(26.dp) else tileShape(kind, 14.dp)
+    val sz = size * iconScale(ui.cfg)
+    val iconShape = if (kind == 1) CircleShape else tileShape(kind, 10.dp)
+    val bgc = when (ui.cfg.iconBg.intValue) { 1 -> Color(0x33FFFFFF); 2 -> LocalTheme.current.hues.a.copy(alpha = 0.28f); else -> Color.Transparent }
     FocusBox(Modifier, outer, onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
-        Column(Modifier.width(size + 12.dp).padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Image(app.icon, app.label, Modifier.size(size).clip(if (kind == 1) CircleShape else tileShape(kind, 10.dp)))
+        Column(Modifier.width(sz + 12.dp).padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(sz).clip(iconShape).background(bgc)) {
+                Image(app.icon, app.label, Modifier.fillMaxSize().padding(if (ui.cfg.iconBg.intValue == 0) 0.dp else 3.dp))
+            }
             if (label) Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
