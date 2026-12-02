@@ -83,7 +83,7 @@ fun WallpaperPage(ui: UiCtx, onBack: () -> Unit) {
         },
         SRow("Duvar kâğıdı", if (has) "Bu profile özel görsel kayıtlı" else "Kayıtlı görsel yok • tema arka planı kullanılır", onOff(c.wpOn.value)) { c.flip("wpOn", c.wpOn) },
         SRow("Karartma", "Yazıların okunması için görselin üstüne koyu katman", dimN[c.wpDim.intValue.coerceIn(0, 3)]) { c.cycle("wpDim", c.wpDim, 4) },
-        SRow("Bulanıklaştırma", if (Build.VERSION.SDK_INT >= 31) "Görseli bulanıklaştırır" else "Android 12 ve üstü gerekir; bu cihazda uygulanmaz", onOff(c.wpBlur.value)) { c.flip("wpBlur", c.wpBlur) },
+        SRow("Bulanıklaştırma", if (Build.VERSION.SDK_INT >= 31) "4 seviye" else "Android 12 ve üstü gerekir; bu cihazda uygulanmaz", listOf("Kapalı", "Hafif", "Orta", "Güçlü")[c.wpBlurLvl.intValue.coerceIn(0, 3)]) { c.cycle("wpBlurLvl", c.wpBlurLvl, 4) },
         SRow("Ölçekleme", "Ekranı doldur (kırp) veya tamamını göster", if (c.wpFit.value) "Sığdır" else "Doldur") { c.flip("wpFit", c.wpFit) },
         SRow("Tema bazlı duvar kâğıdı", "Her tema için ayrı görsel saklanır", onOff(c.wpPerTheme.value)) { c.flip("wpPerTheme", c.wpPerTheme) },
         SRow("Varsayılan arka plana dön", "Kayıtlı görseli siler", "Sıfırla") { Wp.clear(ctx, prof); Toast.makeText(ctx, "Tema arka planına dönüldü", Toast.LENGTH_SHORT).show() }
@@ -107,10 +107,10 @@ fun IconStudioPage(ui: UiCtx, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = ui.cfg
     val styleN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare", "Keskin")
-    val bgN = listOf("Yok", "Cam", "Vurgu rengi"); val sizeN = listOf("Küçük", "Orta", "Büyük")
+    val bgN = listOf("Yok", "Cam", "Vurgu rengi", "Fildişi", "Koyu"); val sizeN = listOf("Küçük", "Orta", "Büyük")
     val rows = listOf(
         SRow("Simge biçimi", "Tüm uygulama simgeleri (dock ayrıca Dock ayarlarında)", styleN[c.iconStyle.intValue.coerceIn(0, 4)]) { c.cycle("iconStyle", c.iconStyle, 5) },
-        SRow("Simge arka planı", "Simgenin arkasında çerçeve zemini", bgN[c.iconBg.intValue.coerceIn(0, 2)]) { c.cycle("iconBg", c.iconBg, 3) },
+        SRow("Simge arka planı", "Simgenin arkasında çerçeve zemini", bgN[c.iconBg.intValue.coerceIn(0, 4)]) { c.cycle("iconBg", c.iconBg, 5) },
         SRow("Simge boyutu", "Tüm kartlardaki simgeler", sizeN[c.iconScale.intValue.coerceIn(0, 2)]) { c.cycle("iconScale", c.iconScale, 3) },
         SRow("Dock simge biçimi", "Dock için ayrı biçim (Dock sekmesiyle aynı ayar)", listOf("Tema", "Daire", "Yuvarlak kare", "Kare")[c.dockIcon.intValue.coerceIn(0, 3)]) { c.cycle("dockIcon", c.dockIcon, 4) },
         SRow("Özel simgeler", "Uygulamaya uzun bas → Özel simge seç • ${IconOv.map.size} uygulamada özel simge var", "Tümünü kaldır") { IconOv.clearAll(ctx, ui.prof.current.value) },

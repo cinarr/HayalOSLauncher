@@ -598,6 +598,10 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
             SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
             SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) },
+            SRow("Odak ışığı", "Odaktaki uygulamanın rengi arka planı aydınlatır", onOff(c.focusGlow.value)) { c.flip("focusGlow", c.focusGlow) },
+            SRow("Canlı hava sahnesi", "Yağmur, kar, sis, güneş ve yıldızlı gece; seçili şehrin gerçek havasına göre", onOff(c.wxScene.value)) { c.flip("wxScene", c.wxScene) },
+            SRow("Tema belleği", "Her tema kendi simge, odak ve dock ayarını hatırlar", onOff(c.themeMem.value)) { c.flip("themeMem", c.themeMem) },
+            SRow("Kanal tuşları", "CH+ / CH- (veya Sayfa yukarı/aşağı) ana ekranda temayı değiştirir", "Açık") {},
             SRow("TV güvenli alanı", "Eski TV'lerde kenarlardan kırpılmayı önler", safeN[c.safe.intValue.coerceIn(0, 3)]) { c.cycle("safe", c.safe, 4) }
         )
         "Ana ekran" -> listOf(

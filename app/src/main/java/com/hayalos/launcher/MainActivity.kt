@@ -246,6 +246,14 @@ fun HayalApp(homeSignal: Int) {
     var pinReq by remember { mutableStateOf<PinReq?>(null) }
     var unlocked by remember { mutableStateOf(false) }
 
+    var prevTheme by remember { mutableIntStateOf(cfg.theme.intValue) }
+    LaunchedEffect(cfg.theme.intValue) {
+        val cur = cfg.theme.intValue
+        if (cur != prevTheme) {
+            if (cfg.themeMem.value) { cfg.saveThemeMem(Themes[prevTheme.coerceIn(0, Themes.size - 1)].id); cfg.loadThemeMem(Themes[cur.coerceIn(0, Themes.size - 1)].id) }
+            prevTheme = cur
+        }
+    }
     LaunchedEffect(booting) { if (booting) { delay(2200); booting = false } }
     DisposableEffect(booting) {
         Perf.skipBoot = if (booting) ({ booting = false }) else null
@@ -321,18 +329,28 @@ fun HayalApp(homeSignal: Int) {
     ) {
         Box(
             Modifier.fillMaxSize().onKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown && e.key == Key.Menu && page != "keytest" && page != "remap") { go("control"); true } else false
+                val kc = e.nativeKeyEvent.keyCode
+                if (e.type == KeyEventType.KeyDown && e.key == Key.Menu && page != "keytest" && page != "remap") { go("control"); true }
+                else if (e.type == KeyEventType.KeyDown && page == "home" && sheet == null && !quick &&
+                    (kc == android.view.KeyEvent.KEYCODE_CHANNEL_UP || kc == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN || kc == android.view.KeyEvent.KEYCODE_PAGE_UP || kc == android.view.KeyEvent.KEYCODE_PAGE_DOWN)) {
+                    val up = kc == android.view.KeyEvent.KEYCODE_CHANNEL_UP || kc == android.view.KeyEvent.KEYCODE_PAGE_UP
+                    val ni = (cfg.theme.intValue + (if (up) 1 else Themes.size - 1)) % Themes.size
+                    cfg.setInt("theme", cfg.theme, ni)
+                    Toast.makeText(ctx, Themes[ni].title, Toast.LENGTH_SHORT).show(); true
+                } else false
             }
         ) {
             ThemeBackground(theme, cfg.anim.value)
             if (cfg.wpOn.value && wpBmp != null) {
                 androidx.compose.foundation.Image(
                     wpBmp!!, null,
-                    Modifier.fillMaxSize().then(if (cfg.wpBlur.value) Modifier.blur(18.dp) else Modifier),
+                    Modifier.fillMaxSize().then(if (cfg.wpBlurLvl.intValue > 0) Modifier.blur(intArrayOf(0, 6, 14, 26)[cfg.wpBlurLvl.intValue.coerceIn(0, 3)].dp) else Modifier),
                     contentScale = if (cfg.wpFit.value) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop
                 )
                 Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black.copy(alpha = floatArrayOf(0.2f, 0.4f, 0.6f, 0.78f)[cfg.wpDim.intValue.coerceIn(0, 3)])))
             }
+            if (cfg.wxScene.value && cfg.perf.intValue == 0 && page == "home") live.weather?.let { WeatherScene(it.code) }
+            if (cfg.focusGlow.value && cfg.perf.intValue == 0 && page == "home") FocusGlowLayer()
             Box(Modifier.fillMaxSize().padding(floatArrayOf(0f, 12f, 27f, 42f)[cfg.safe.intValue.coerceIn(0, 3)].dp)) {
             if (booting) BootScreen() else when (page) {
                 "apps" -> AppsPage(ui, profApps, appsTab) { page = "home" }

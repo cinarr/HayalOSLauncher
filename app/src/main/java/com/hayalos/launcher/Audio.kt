@@ -11,6 +11,9 @@ import android.widget.Toast
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -149,7 +152,12 @@ fun PhotoFramePanel(ui: UiCtx, modifier: Modifier = Modifier) {
         )
         else if (photos.isEmpty()) Text("Fotoğraf eklemek için OK", color = Ink.muted, fontSize = 10.sp, modifier = Modifier.padding(12.dp))
         else Crossfade(photos[idx % photos.size], animationSpec = tween(900), label = "frame") { b ->
-            Image(b, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            val fs = ui.cfg.frameStyle.intValue
+            val fm = ui.cfg.frameMat.intValue
+            val frameMod = if (fs > 0) Modifier.padding(5.dp)
+                .border(4.dp, listOf(Color.Black, Color(0xFF111111), Color(0xFFC9A227), Color(0xFF6B4423))[fs.coerceIn(0, 3)])
+                .background(Color(0xFFF5F1E8)).padding(intArrayOf(0, 4, 10)[fm.coerceIn(0, 2)].dp) else Modifier
+            Image(b, null, Modifier.fillMaxSize().then(frameMod), contentScale = ContentScale.Crop)
         }
     }
 }
@@ -168,6 +176,8 @@ fun FramePage(ui: UiCtx, onBack: () -> Unit) {
         },
         SRow("Kayıtlı fotoğraf", "Yalnızca cihazda saklanır", "$n adet") {},
         SRow("Geçiş süresi", "Fotoğraflar arası bekleme", secN[c.frameSec.intValue.coerceIn(0, 2)]) { c.cycle("frameSec", c.frameSec, 3) },
+        SRow("Çerçeve stili", "Fotoğrafı tablo gibi çerçeveler", listOf("Yok", "Siyah", "Altın", "Ahşap")[c.frameStyle.intValue.coerceIn(0, 3)]) { c.cycle("frameStyle", c.frameStyle, 4) },
+        SRow("Paspartu", "Fotoğrafın etrafında krem kenar", listOf("Yok", "İnce", "Geniş")[c.frameMat.intValue.coerceIn(0, 2)]) { c.cycle("frameMat", c.frameMat, 3) },
         SRow("Çerçeve widget'ı", "Ocean, Smart Hub ve Fire TV temalarında görünür", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
         SRow("Tüm fotoğrafları sil", "Kopyalanan görselleri siler; orijinaller etkilenmez", "Sil") { Frame.clear(ctx) },
         SRow("Video seç", "Bir video dosyasını kopyalar (en çok 300 MB), sessiz ve döngüde oynar", "Seç") {

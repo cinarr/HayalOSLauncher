@@ -119,6 +119,12 @@ class Cfg(private val p: SharedPreferences) {
     var updSeen: String
         get() = p.getString("updSeen", "") ?: ""
         set(v) { p.edit().putString("updSeen", v).apply() }
+    val focusGlow = mutableStateOf(p.getBoolean("focusGlow", true))
+    val wxScene = mutableStateOf(p.getBoolean("wxScene", false))
+    val themeMem = mutableStateOf(p.getBoolean("themeMem", true))
+    val wpBlurLvl = mutableIntStateOf(p.getInt("wpBlurLvl", if (p.getBoolean("wpBlur", false)) 2 else 0))
+    val frameStyle = mutableIntStateOf(p.getInt("frameStyle", 0))
+    val frameMat = mutableIntStateOf(p.getInt("frameMat", 0))
     val note = mutableStateOf(p.getString("note", "") ?: "")
     // Dock
     val dockRows = mutableIntStateOf(p.getInt("dockRows", 0))      // 0 = tek sıra, 1 = çift sıra
@@ -130,6 +136,17 @@ class Cfg(private val p: SharedPreferences) {
     val perf = mutableIntStateOf(p.getInt("perf", 0))
 
     fun saveRss(t: String) { customRss.value = t; p.edit().putString("customRss", t).apply() }
+    /** LeTa "senaryo" mantığı: her tema kendi simge biçimini, arka planını, boyutunu, odak hareketini ve dock stilini hatırlar. */
+    fun saveThemeMem(id: String) {
+        p.edit().putInt("tm_${id}_iconStyle", iconStyle.intValue).putInt("tm_${id}_iconBg", iconBg.intValue).putInt("tm_${id}_iconScale", iconScale.intValue)
+            .putInt("tm_${id}_focusGrow", focusGrow.intValue).putInt("tm_${id}_glass", glass.intValue).putInt("tm_${id}_dockStyleO", dockStyleO.intValue).apply()
+    }
+    fun loadThemeMem(id: String) {
+        if (!p.contains("tm_${id}_iconStyle")) return
+        iconStyle.intValue = p.getInt("tm_${id}_iconStyle", iconStyle.intValue); iconBg.intValue = p.getInt("tm_${id}_iconBg", iconBg.intValue)
+        iconScale.intValue = p.getInt("tm_${id}_iconScale", iconScale.intValue); focusGrow.intValue = p.getInt("tm_${id}_focusGrow", focusGrow.intValue)
+        glass.intValue = p.getInt("tm_${id}_glass", glass.intValue); dockStyleO.intValue = p.getInt("tm_${id}_dockStyleO", dockStyleO.intValue)
+    }
     fun saveNote(t: String) { note.value = t; p.edit().putString("note", t).apply() }
     fun setInt(key: String, s: MutableIntState, v: Int) { s.intValue = v; p.edit().putInt(key, v).apply() }
     fun setBool(key: String, s: MutableState<Boolean>, v: Boolean) { s.value = v; p.edit().putBoolean(key, v).apply() }
@@ -183,7 +200,7 @@ class Cfg(private val p: SharedPreferences) {
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""
         dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
         wNews.value = true; wFx.value = true; wContinue.value = true; newsSrc.intValue = 0; safe.intValue = 0; dockStyleO.intValue = 0; dockGlow.value = false
-        customRss.value = ""; wVideo.value = false; wSports.value = true; autoUpdate.value = true; sportsLeague.intValue = 0; wpPerTheme.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
+        customRss.value = ""; wVideo.value = false; wSports.value = true; focusGlow.value = true; wxScene.value = false; themeMem.value = true; wpBlurLvl.intValue = 0; frameStyle.intValue = 0; frameMat.intValue = 0; autoUpdate.value = true; sportsLeague.intValue = 0; wpPerTheme.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
         iconStyle.intValue = 0; iconBg.intValue = 0; iconScale.intValue = 1; wpOn.value = true; wpDim.intValue = 1; wpBlur.value = false; wpFit.value = false
     }
 }

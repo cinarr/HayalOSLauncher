@@ -126,8 +126,9 @@ fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true, kind
     val outer = if (kind == 1) RoundedCornerShape(26.dp) else tileShape(kind, 14.dp)
     val sz = size * iconScale(ui.cfg)
     val iconShape = if (kind == 1) CircleShape else tileShape(kind, 10.dp)
-    val bgc = when (ui.cfg.iconBg.intValue) { 1 -> Color(0x33FFFFFF); 2 -> LocalTheme.current.hues.a.copy(alpha = 0.28f); else -> Color.Transparent }
+    val bgc = when (ui.cfg.iconBg.intValue) { 1 -> Color(0x33FFFFFF); 2 -> LocalTheme.current.hues.a.copy(alpha = 0.28f); 3 -> Color(0xFFF3EBDD); 4 -> Color(0xFF1B1D22); else -> Color.Transparent }
     FocusBox(Modifier, outer, onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
+        androidx.compose.runtime.LaunchedEffect(f) { if (f && ui.cfg.focusGlow.value) FocusGlow.color = FocusGlow.of(app) }
         Column(Modifier.width(sz + 12.dp).padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(sz).clip(iconShape).background(bgc)) {
                 Image(IconOv.map[app.pkg] ?: app.icon, app.label, Modifier.fillMaxSize().padding(if (ui.cfg.iconBg.intValue == 0) 0.dp else 3.dp))

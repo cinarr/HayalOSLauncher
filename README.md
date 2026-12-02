@@ -1,4 +1,4 @@
-# HAYALOS — COSMIC INFINITY (v5.8.0)
+# HAYALOS — COSMIC INFINITY (v5.9.0)
 **BEYOND THE SCREEN** · Android TV / Google TV / TV Box ana ekran (HOME) uygulaması
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
@@ -33,6 +33,7 @@ Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 - **Güncelleme sistemi:** açılışta ve 6 saatte bir GitHub sürümlerine bakar (kapatılabilir); yeni sürümde durum çubuğunda simge, bildirim merkezinde satır, Android bildirimi (izin varsa) ve toast. APK kurulumunu Android onaylar.
 - **Bildirim merkezi:** olay tabanlı yenileme (yoklama yok), bildirime OK ile aç, tek tek silme, tümünü temizleme
 - **Hız:** uygulama arka plandayken hava, haber, döviz, spor, medya ve sistem yoklaması durur
+- **LeTa Launcher esinli özellikler:** odak ışığı (odaktaki uygulamanın baskın rengi arka planı aydınlatır), canlı hava sahnesi (gerçek havaya göre yağmur/kar/sis/güneş/yıldızlı gece), tema belleği (her tema kendi simge/odak/dock ayarını hatırlar), kanal tuşlarıyla (CH+/CH-) tema değiştirme, simge plakaları (fildişi, koyu), 4 seviye duvar kâğıdı bulanıklığı, fotoğraf çerçevesinde tablo çerçevesi ve paspartu
 - **TV güvenli alanı** ayarı, **Performance Lab** (RAM grafiği, açılış süreleri, yığın belleği), **TV Input Manager** (cihazın bildirdiği girişler), **Update Center** (GitHub sürüm denetimi; kurulumu Android onaylar), **Güvenlik (ADB)** sekmesi (salt okunur durum + sistem ekranlarına kısayol)
 
 ## Yapılmayanlar (bilinçli)
