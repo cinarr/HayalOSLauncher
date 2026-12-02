@@ -159,7 +159,7 @@ fun ClockBlock(ui: UiCtx, size: TextUnit, modifier: Modifier = Modifier, dateSiz
 fun WeatherPanel(ui: UiCtx, modifier: Modifier = Modifier, forecast: Boolean = false) {
     val h = LocalTheme.current.hues
     val w = ui.live.weather
-    Panel(modifier) {
+    Panel(modifier, onClick = { ui.go("cards") }) {
         if (w == null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Public, null, tint = Ink.muted, modifier = Modifier.size(28.dp))
@@ -204,7 +204,7 @@ fun PrayerPanel(ui: UiCtx, modifier: Modifier = Modifier, list: Boolean = false)
     val day = Calendar.getInstance().get(Calendar.DAY_OF_YEAR)
     val today = remember(city, day) { Prayer.times(city, Calendar.getInstance()) }
     val next = Prayer.next(city, now)
-    Panel(modifier, "Namaz vakitleri") {
+    Panel(modifier, "Namaz vakitleri", onClick = { ui.go("cards") }) {
         if (list) {
             today.forEach { p ->
                 val isNext = next != null && p.millis == next.millis
@@ -379,8 +379,9 @@ fun dockScale(c: Cfg) = floatArrayOf(0.88f, 1f, 1.2f)[c.dockSize.intValue.coerce
 
 /** Dock yüksekliği: simge boyutu, sıra sayısı ve etiket ayarına göre ölçeklenir. */
 fun Modifier.dockH(c: Cfg, base: Int): Modifier {
-    val rf = if (c.dockRows.intValue == 1) 1.9f else 1f
-    return this.height((base * dockScale(c) * rf + (if (c.dockLabels.value) 12 * (if (c.dockRows.intValue == 1) 2 else 1) else 0)).dp)
+    val n = c.dockRows.intValue.coerceIn(0, 2) + 1
+    val rf = 1f + 0.9f * (n - 1)
+    return this.height((base * dockScale(c) * rf + (if (c.dockLabels.value) 12 * n else 0)).dp)
 }
 
 fun dockKind(c: Cfg): Int? = when (c.dockIcon.intValue) { 1 -> 1; 2 -> 0; 3 -> 3; else -> null }
@@ -390,15 +391,18 @@ fun DockBar(ui: UiCtx, modifier: Modifier = Modifier, size: Dp = 38.dp) {
     val t = LocalTheme.current
     val g = LocalGlass.current
     val c = ui.cfg
-    val shape = when (t.dockStyle) {
+    // 0 tema, 1 cam hap, 2 yüzen, 3 minimal, 4 klasik, 5 keskin
+    val ds = when (c.dockStyleO.intValue) { 1 -> 0; 2 -> 2; 3 -> 4; 4 -> 1; 5 -> 3; else -> t.dockStyle }
+    val minimal = c.dockStyleO.intValue == 3
+    val shape = when (ds) {
         0, 2 -> RoundedCornerShape(40.dp)
         3 -> androidx.compose.foundation.shape.CutCornerShape(16.dp)
         else -> RoundedCornerShape(14.dp)
     }
     val baseFill = t.panelFill.copy(alpha = (t.panelFill.alpha * g).coerceIn(0.05f, 0.97f))
-    val fill = when (c.dockBg.intValue) { 1 -> Color(0x18FFFFFF); 2 -> Color(0xF2080B12); else -> baseFill }
-    val borderBrush = if (t.dockStyle == 2) Brush.horizontalGradient(listOf(t.hues.a, t.hues.b, t.hues.c)) else Brush.horizontalGradient(listOf(t.border1, t.border2))
-    val rowsN = if (c.dockRows.intValue == 1) 2 else 1
+    val fill = if (minimal) Color.Transparent else when (c.dockBg.intValue) { 1 -> Color(0x18FFFFFF); 2 -> Color(0xF2080B12); else -> baseFill }
+    val borderBrush = if (minimal) Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent)) else if (ds == 2 || c.dockGlow.value) Brush.horizontalGradient(listOf(t.hues.a, t.hues.b, t.hues.c)) else Brush.horizontalGradient(listOf(t.border1, t.border2))
+    val rowsN = c.dockRows.intValue.coerceIn(0, 2) + 1
     val sz = size * dockScale(c)
     val per = maxOf(1, (ui.dock.size + rowsN - 1) / rowsN)
     val chunks = ui.dock.chunked(per)
@@ -406,7 +410,7 @@ fun DockBar(ui: UiCtx, modifier: Modifier = Modifier, size: Dp = 38.dp) {
     Row(
         modifier.clip(shape).background(fill)
             .background(Brush.horizontalGradient(listOf(t.hues.a.copy(alpha = 0.06f), t.hues.b.copy(alpha = 0.10f))))
-            .border(if (t.dockStyle == 2) 1.5.dp else 1.dp, borderBrush, shape)
+            .border(if (ds == 2 || c.dockGlow.value) 1.5.dp else 1.dp, borderBrush, shape)
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {

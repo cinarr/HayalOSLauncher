@@ -69,6 +69,13 @@ class Cfg(private val p: SharedPreferences) {
     val wWorld = mutableStateOf(p.getBoolean("wWorld", true))
     val wNote = mutableStateOf(p.getBoolean("wNote", true))
     val wTimer = mutableStateOf(p.getBoolean("wTimer", true))
+    val wNews = mutableStateOf(p.getBoolean("wNews", true))
+    val wFx = mutableStateOf(p.getBoolean("wFx", true))
+    val wContinue = mutableStateOf(p.getBoolean("wContinue", true))
+    val newsSrc = mutableIntStateOf(p.getInt("newsSrc", 0))        // NewsSources indeksi
+    val safe = mutableIntStateOf(p.getInt("safe", 0))              // TV güvenli alanı: 0 kapalı, 1 küçük, 2 TV, 3 geniş
+    val dockStyleO = mutableIntStateOf(p.getInt("dockStyleO", 0))  // 0 tema, 1 cam hap, 2 yüzen, 3 minimal, 4 klasik, 5 keskin
+    val dockGlow = mutableStateOf(p.getBoolean("dockGlow", false))
     val note = mutableStateOf(p.getString("note", "") ?: "")
     // Dock
     val dockRows = mutableIntStateOf(p.getInt("dockRows", 0))      // 0 = tek sıra, 1 = çift sıra
@@ -89,7 +96,8 @@ class Cfg(private val p: SharedPreferences) {
     fun applyPreset(id: String) {
         val all = listOf("wClock" to wClock, "wWeather" to wWeather, "wPrayer" to wPrayer, "wSystem" to wSystem, "wMedia" to wMedia,
             "wRecent" to wRecent, "wFav" to wFav, "wQuick" to wQuick, "wDock" to wDock, "wAnalog" to wAnalog,
-            "wCalendar" to wCalendar, "wWorld" to wWorld, "wNote" to wNote, "wTimer" to wTimer)
+            "wCalendar" to wCalendar, "wWorld" to wWorld, "wNote" to wNote, "wTimer" to wTimer,
+            "wNews" to wNews, "wFx" to wFx, "wContinue" to wContinue)
         all.forEach { (k, s) -> setBool(k, s, true) }
         fun hide(vararg keys: String) { all.filter { it.first in keys }.forEach { (k, s) -> setBool(k, s, false) } }
         when (id) {
@@ -130,6 +138,7 @@ class Cfg(private val p: SharedPreferences) {
         wMedia.value = true; wRecent.value = true; wFav.value = true; wQuick.value = true; wDock.value = true
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""
         dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
+        wNews.value = true; wFx.value = true; wContinue.value = true; newsSrc.intValue = 0; safe.intValue = 0; dockStyleO.intValue = 0; dockGlow.value = false
     }
 }
 

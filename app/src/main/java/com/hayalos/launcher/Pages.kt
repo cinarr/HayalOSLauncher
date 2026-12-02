@@ -440,7 +440,7 @@ fun ControlCenterPage(ui: UiCtx, onBack: () -> Unit) {
                     Text("Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")", color = Ink.muted, fontSize = 10.sp)
                     Text("Bellek: " + s.ramText, color = Ink.muted, fontSize = 10.sp)
                     Text("USB aygıt: " + ui.live.usb, color = Ink.muted, fontSize = 10.sp)
-                    Text("HayalOS 3.0.0 Cosmic Infinity", color = Ink.muted, fontSize = 10.sp)
+                    Text("HayalOS " + BuildConfig.VERSION_NAME + " Cosmic Infinity", color = Ink.muted, fontSize = 10.sp)
                 }
             }
         }
@@ -466,6 +466,10 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Dünya saati", "İstanbul, Londra, New York, Tokyo, Dubai • Aurora, Ocean", onOff(c.wWorld.value)) { c.flip("wWorld", c.wWorld) },
         SRow("Kişisel not", "Düzenle ile yaz, cihazda saklanır • Aurora, Sunset, Crimson", onOff(c.wNote.value)) { c.flip("wNote", c.wNote) },
         SRow("Zamanlayıcı", "5/10/15/30 dk, bitince sesli uyarı • Aurora, Ocean, Crimson", onOff(c.wTimer.value)) { c.flip("wTimer", c.wTimer) },
+        SRow("Haber akışı", "RSS (HTTPS) • Aurora; dokununca bağlantı açılır", onOff(c.wNews.value)) { c.flip("wNews", c.wNews) },
+        SRow("Döviz kurları", "USD/EUR/GBP → TRY, ECB referans kuru • Sunset", onOff(c.wFx.value)) { c.flip("wFx", c.wFx) },
+        SRow("Devam et", "HayalOS'tan açtığın video/müzik uygulamaları • Ocean", onOff(c.wContinue.value)) { c.flip("wContinue", c.wContinue) },
+        SRow("Kart merkezi", "Hava, namaz, döviz ve haberlerin ayrıntılı hali", "Aç") { ui.go("cards") },
         SRow("Şehir", "Hava ve namaz vakitleri için konum", ui.city.name) { c.cycle("city", c.city, Cities.size) }
     )
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
@@ -556,9 +560,9 @@ fun KeyTestPage(onBack: () -> Unit) {
 fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = ui.cfg; val store = ui.store
-    val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Profiller", "Çocuk uygulamaları", "Performans", "Yedekleme", "Kumanda", "Sistem")
+    val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Profiller", "Çocuk uygulamaları", "Performans", "Yedekleme", "Kumanda", "Güvenlik (ADB)", "Sistem")
     val childStore = remember { Store(ctx.getSharedPreferences(ProfileIds.prefsName(ProfileIds.CHILD), android.content.Context.MODE_PRIVATE)) }
-    val dockRowsN = listOf("Tek sıra", "Çift sıra"); val dockIconN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare"); val dockBgN = listOf("Tema", "Şeffaf", "Koyu")
+    val dockRowsN = listOf("Tek sıra", "Çift sıra", "Üç sıra"); val dockStyleN = listOf("Tema", "Cam hap", "Yüzen", "Minimal", "Klasik", "Keskin"); val safeN = listOf("Kapalı", "Küçük", "TV (%5)", "Geniş") val dockIconN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare"); val dockBgN = listOf("Tema", "Şeffaf", "Koyu")
     val prof = ui.prof
     var tab by remember { mutableStateOf(0) }
     val glassN = listOf("Düşük", "Orta", "Yüksek"); val growN = listOf("Düşük", "Orta", "Yüksek")
@@ -575,7 +579,11 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Orbit", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") },
             SRow("Kontrol merkezi", "Sistem kısayolları ve bilgi", "Aç") { ui.go("control") },
             SRow("Hızlı ayarlar", "Wi‑Fi, Bluetooth, ses", "Aç") { ui.quick() },
-            SRow("Bildirimler", ui.live.notifCount.toString() + " bildirim", "Aç") { ui.go("notif") }
+            SRow("Bildirimler", ui.live.notifCount.toString() + " bildirim", "Aç") { ui.go("notif") },
+            SRow("Kart merkezi", "Hava, namaz, döviz, haber", "Aç") { ui.go("cards") },
+            SRow("TV Input Manager", "HDMI ve harici girişler", "Aç") { ui.go("tvinput") },
+            SRow("Performance Lab", "RAM grafiği ve açılış ölçümleri", "Aç") { ui.go("perf") },
+            SRow("Update Center", "Yeni sürüm denetimi", "Aç") { ui.go("update") }
         )
         "Akıllı sahneler" -> listOf(
             SRow("Sinema modu", "Kızıl tema, sade widget'lar", "Uygula") { c.applyPreset("cinema") },
@@ -596,7 +604,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Cam şeffaflığı", "Panel yüzey yoğunluğu", glassN[c.glass.intValue.coerceIn(0, 2)]) { c.cycle("glass", c.glass, 3) },
             SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
             SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
-            SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) }
+            SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) },
+            SRow("TV güvenli alanı", "Eski TV'lerde kenarlardan kırpılmayı önler", safeN[c.safe.intValue.coerceIn(0, 3)]) { c.cycle("safe", c.safe, 4) }
         )
         "Ana ekran" -> listOf(
             SRow("Widget Studio", "Widget'ları aç/kapat, şehir seç", "Aç") { ui.go("widgets") },
@@ -615,7 +624,9 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
         "Dock" -> listOf(
             SRow("Dock'u otomatik düzenle", "Dock listesini temizler; favoriler ve sık kullanılanlar gösterilir", "Sıfırla") { store.clearDock() },
             SRow("Dock'taki uygulama", store.dock.size.toString() + " uygulama • uygulamaya uzun basarak (OK basılı tut / Menü) ekle/çıkar/taşı", if (store.dock.isEmpty()) "Otomatik" else "Özel") {},
-            SRow("Sıra sayısı", "Dock'u iki sıraya böler", dockRowsN[c.dockRows.intValue.coerceIn(0, 1)]) { c.cycle("dockRows", c.dockRows, 2) },
+            SRow("Sıra sayısı", "Dock'u iki sıraya böler", dockRowsN[c.dockRows.intValue.coerceIn(0, 2)]) { c.cycle("dockRows", c.dockRows, 3) },
+            SRow("Dock stili", "Temanın dock biçimini değiştirir", dockStyleN[c.dockStyleO.intValue.coerceIn(0, 5)]) { c.cycle("dockStyleO", c.dockStyleO, 6) },
+            SRow("Dock parlaması", "Renkli degrade çerçeve", onOff(c.dockGlow.value)) { c.flip("dockGlow", c.dockGlow) },
             SRow("Simge boyutu", "Dock simgeleri ve yüksekliği", sizeN[c.dockSize.intValue.coerceIn(0, 2)]) { c.cycle("dockSize", c.dockSize, 3) },
             SRow("Simge biçimi", "Dock simgelerinin çerçeve şekli", dockIconN[c.dockIcon.intValue.coerceIn(0, 3)]) { c.cycle("dockIcon", c.dockIcon, 4) },
             SRow("Dock arka planı", "Tema, şeffaf veya koyu zemin", dockBgN[c.dockBg.intValue.coerceIn(0, 2)]) { c.cycle("dockBg", c.dockBg, 3) },
@@ -676,12 +687,13 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Uzun basma", "Uygulamada OK/ENTER/A tuşunu basılı tut veya Menü/Info tuşuna bas: seçenekler menüsü", "Sabit") {},
             SRow("Menü tuşu", "Her yerden kontrol merkezini açar; uygulamada seçenekleri açar", "Sabit") {}
         )
+        "Güvenlik (ADB)" -> adbRows(ctx, ui)
         else -> listOf(
             SRow("Varsayılan ana ekran", "HayalOS'u ana ekran olarak seç", "Aç") { ui.system(Settings.ACTION_HOME_SETTINGS) },
             SRow("Bildirim erişimi", "Bildirim merkezi ve medya için izin", "Aç") { ui.system("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") },
             SRow("Tüm Android ayarları", "Sistem ayarlarını aç", "Aç") { ui.system(Settings.ACTION_SETTINGS) },
             SRow("HayalOS ayarlarını sıfırla", "Tüm HayalOS tercihlerini varsayılana döndürür", "Sıfırla") { c.reset() },
-            SRow("Sürüm", deviceName() + " • Android " + Build.VERSION.RELEASE, "HayalOS 3.0.0") {}
+            SRow("Sürüm", deviceName() + " • Android " + Build.VERSION.RELEASE, "HayalOS " + BuildConfig.VERSION_NAME) {}
         )
     }
 

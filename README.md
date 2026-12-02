@@ -1,4 +1,4 @@
-# HAYALOS — COSMIC INFINITY (v4.0.0)
+# HAYALOS — COSMIC INFINITY (v5.1.0)
 **BEYOND THE SCREEN** · Android TV / Google TV / TV Box ana ekran (HOME) uygulaması
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
@@ -20,8 +20,15 @@ Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 - Ayarlar kalıcıdır; JSON yedekleme/geri yükleme (bozuk yedek kontrolü), tuş test ekranı
 - Veri bulunamazsa sahte bilgi gösterilmez. Veriler cihazda kalır.
 
-## Henüz yapılmayanlar (sonraki sürümler)
-Profiller (çocuk/misafir/PIN), Remote Mapper (tuş eşleme), TV Input Manager (HDMI), Icon Studio, duvar kâğıdı seçici, Secure ADB, Update Center, Performance Lab, açılış sesi, çok satırlı/dikey dock modları, sürükle-bırak widget düzeni, haber ve spor widget'ları, Room/DataStore mimarisi (şu an SharedPreferences).
+## v5 ile eklenenler
+- **Profiller**: Ana / Çocuk / Misafir, SHA-256 PIN, ayrı ayarlar-favoriler-dock
+- **Remote Mapper**: renkli/medya/rakam tuşlarına eylem atama (yalnızca HayalOS öndeyken)
+- **İnteraktif kartlar**: hava ve namaz kartları odaklanılabilir, OK ile **Kart merkezi** açılır; **haber (RSS, HTTPS)** kartı otomatik döner, OK ile haberi tarayıcıda açar; **döviz** kartı (USD/EUR/GBP→TRY, ECB/Frankfurter) animasyonlu değer ve değişim oku; **Devam et** kartı (HayalOS'tan açılan video/müzik uygulamaları)
+- **Dock**: 1–3 sıra, 6 stil (Tema, Cam hap, Yüzen, Minimal, Klasik, Keskin), parlama, simge biçimi/boyut/arka plan/etiket
+- **TV güvenli alanı** ayarı, **Performance Lab** (RAM grafiği, açılış süreleri, yığın belleği), **TV Input Manager** (cihazın bildirdiği girişler), **Update Center** (GitHub sürüm denetimi; kurulumu Android onaylar), **Güvenlik (ADB)** sekmesi (salt okunur durum + sistem ekranlarına kısayol)
+
+## Henüz yapılmayanlar
+Icon Studio, duvar kâğıdı seçici, ses profilleri merkezi/açılış sesi, fotoğraf ve video çerçevesi, spor skorları, sürükle-bırak widget düzeni, Room/DataStore mimarisi (şu an SharedPreferences), otomatik testler, özel RSS adresi girişi.
 
 ## Derleme
 GitHub Actions her `main` push'unda debug APK üretir: Actions → HayalOS Android APK → Artifacts.

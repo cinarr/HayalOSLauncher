@@ -27,6 +27,13 @@ import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -113,17 +120,28 @@ fun Panel(
     actionText: String? = null,
     onAction: (() -> Unit)? = null,
     pad: Dp = 11.dp,
+    onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val t = LocalTheme.current
     val g = LocalGlass.current
     val shape = t.shape()
     val fill = t.panelFill.copy(alpha = (t.panelFill.alpha * g).coerceIn(0.05f, 0.97f))
+    var focused by remember { mutableStateOf(false) }
+    val grow = LocalFocusGrow.current
+    val sc by androidx.compose.animation.core.animateFloatAsState(if (focused && onClick != null) 1f + (grow - 1f) * 0.5f else 1f, androidx.compose.animation.core.tween(120), label = "panelFocus")
+    val interactive = if (onClick != null)
+        Modifier.graphicsLayer { scaleX = sc; scaleY = sc }
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .clickable(onClick = onClick)
+    else Modifier
     Column(
         modifier
+            .then(interactive)
             .clip(shape)
             .background(fill)
-            .border(1.dp, Brush.linearGradient(listOf(t.border1, t.border2)), shape)
+            .border(if (focused) 2.dp else 1.dp, if (focused) Brush.linearGradient(listOf(t.hues.a, t.hues.b)) else Brush.linearGradient(listOf(t.border1, t.border2)), shape)
             .padding(pad)
     ) {
         if (title != null) {

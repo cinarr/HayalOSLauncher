@@ -234,6 +234,10 @@ class Live {
     var timerEnd by mutableLongStateOf(0L)
     var volumePct by mutableIntStateOf(0)
     var muted by mutableStateOf(false)
+    var news by mutableStateOf<List<NewsItem>>(emptyList())
+    var newsFailed by mutableStateOf(false)
+    var fx by mutableStateOf<List<FxRate>>(emptyList())
+    var fxFailed by mutableStateOf(false)
 }
 
 fun readBattery(ctx: Context): Pair<Int?, Boolean> {

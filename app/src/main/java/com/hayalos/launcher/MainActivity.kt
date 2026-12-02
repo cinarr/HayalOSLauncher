@@ -13,6 +13,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -63,7 +65,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap")
+private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update")
 
 @Composable
 fun HayalApp(homeSignal: Int) {
@@ -124,6 +126,23 @@ fun HayalApp(homeSignal: Int) {
         }
     }
 
+    LaunchedEffect(cfg.wNews.value, cfg.wFx.value, cfg.newsSrc.intValue, profId) {
+        // Haber ve döviz yalnızca ilgili kart açıkken ve yalnızca HTTPS kaynaklardan alınır.
+        live.news = emptyList(); live.newsFailed = false
+        while (cfg.wNews.value || cfg.wFx.value) {
+            if (cfg.wNews.value) {
+                val src = NewsSources[cfg.newsSrc.intValue.coerceIn(0, NewsSources.size - 1)]
+                val n = withContext(Dispatchers.IO) { fetchRss(src.first, src.second) }
+                if (n != null) { live.news = n; live.newsFailed = false } else live.newsFailed = true
+            }
+            if (cfg.wFx.value) {
+                val f = withContext(Dispatchers.IO) { fetchFx() }
+                if (f != null) { live.fx = f; live.fxFailed = false } else live.fxFailed = true
+            }
+            delay(if (live.newsFailed || live.fxFailed) 60_000L else 900_000L)
+        }
+    }
+
     // Gezinme durumu
     var page by remember { mutableStateOf("home") }
     var appsTab by remember { mutableStateOf("Tümü") }
@@ -145,7 +164,7 @@ fun HayalApp(homeSignal: Int) {
     LaunchedEffect(homeSignal) { if (homeSignal > 0) { page = "home"; sheet = null; renaming = null } }
     LaunchedEffect(page) { if (page == "home") unlocked = false }
     BackHandler(enabled = true) {
-        if (page == "keytest" || page == "remap") page = "settings" else if (page != "home") page = "home"
+        if (page == "keytest" || page == "remap" || page == "perf" || page == "tvinput" || page == "update") page = "settings" else if (page != "home") page = "home"
     }
 
     val named = rawApps.map { a -> store.names[a.pkg]?.let { a.copy(label = it) } ?: a }
@@ -216,6 +235,7 @@ fun HayalApp(homeSignal: Int) {
             }
         ) {
             ThemeBackground(theme, cfg.anim.value)
+            Box(Modifier.fillMaxSize().padding(floatArrayOf(0f, 12f, 27f, 42f)[cfg.safe.intValue.coerceIn(0, 3)].dp)) {
             if (booting) BootScreen() else when (page) {
                 "apps" -> AppsPage(ui, profApps, appsTab) { page = "home" }
                 "widgets" -> WidgetStudioPage(ui) { page = "home" }
@@ -226,7 +246,12 @@ fun HayalApp(homeSignal: Int) {
                 "notif" -> NotifPage(ui) { page = "home" }
                 "keytest" -> KeyTestPage { page = "settings" }
                 "remap" -> RemapPage(ui) { page = "settings" }
+                "cards" -> CardsPage(ui) { page = "home" }
+                "perf" -> PerfLabPage(ui) { page = "settings" }
+                "tvinput" -> TvInputPage(ui) { page = "settings" }
+                "update" -> UpdateCenterPage(ui) { page = "settings" }
                 else -> HomeLayout(ui, theme)
+            }
             }
             sheet?.let { app ->
                 AppSheet(

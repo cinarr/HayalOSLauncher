@@ -245,6 +245,7 @@ private fun AuroraHome(ui: UiCtx) {
                     if (c.wMedia.value) MediaPanel(ui, Modifier.weight(1.2f).fillMaxHeight())
                     if (c.wNote.value) NotesPanel(ui, Modifier.weight(1f).fillMaxHeight())
                     if (c.wTimer.value) TimerPanel(ui, Modifier.weight(1f).fillMaxHeight())
+                    if (c.wNews.value) NewsPanel(ui, Modifier.weight(1.3f).fillMaxHeight())
                 }
             }
         }
@@ -276,6 +277,7 @@ private fun SunsetHome(ui: UiCtx) {
             if (c.wCalendar.value) CalendarPanel(Modifier.weight(1f).fillMaxHeight())
             if (c.wNote.value) NotesPanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wMedia.value) MediaPanel(ui, Modifier.weight(1.2f).fillMaxHeight())
+            if (c.wFx.value) FxPanel(ui, Modifier.weight(1f).fillMaxHeight())
         }
         if (c.wDock.value) DockBar(ui, Modifier.fillMaxWidth().dockH(c, 58), 40.dp)
     }
@@ -306,6 +308,7 @@ private fun OceanHome(ui: UiCtx) {
                 if (c.wWorld.value) WorldClockPanel(Modifier.weight(0.9f).fillMaxHeight())
                 if (c.wTimer.value) TimerPanel(ui, Modifier.weight(1f).fillMaxHeight())
                 if (c.wSystem.value) SystemPanel(ui, Modifier.weight(1f).fillMaxHeight())
+                if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1.1f).fillMaxHeight())
             }
         }
     }
