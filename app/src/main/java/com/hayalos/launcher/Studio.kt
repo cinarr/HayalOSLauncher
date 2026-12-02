@@ -6,6 +6,13 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,6 +99,7 @@ fun iconScale(c: Cfg) = floatArrayOf(0.88f, 1f, 1.18f)[c.iconScale.intValue.coer
 
 @Composable
 fun IconStudioPage(ui: UiCtx, onBack: () -> Unit) {
+    val ctx = LocalContext.current
     val c = ui.cfg
     val styleN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare", "Keskin")
     val bgN = listOf("Yok", "Cam", "Vurgu rengi"); val sizeN = listOf("Küçük", "Orta", "Büyük")
@@ -100,14 +108,78 @@ fun IconStudioPage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Simge arka planı", "Simgenin arkasında çerçeve zemini", bgN[c.iconBg.intValue.coerceIn(0, 2)]) { c.cycle("iconBg", c.iconBg, 3) },
         SRow("Simge boyutu", "Tüm kartlardaki simgeler", sizeN[c.iconScale.intValue.coerceIn(0, 2)]) { c.cycle("iconScale", c.iconScale, 3) },
         SRow("Dock simge biçimi", "Dock için ayrı biçim (Dock sekmesiyle aynı ayar)", listOf("Tema", "Daire", "Yuvarlak kare", "Kare")[c.dockIcon.intValue.coerceIn(0, 3)]) { c.cycle("dockIcon", c.dockIcon, 4) },
+        SRow("Özel simgeler", "Uygulamaya uzun bas → Özel simge seç • ${IconOv.map.size} uygulamada özel simge var", "Tümünü kaldır") { IconOv.clearAll(ctx, ui.prof.current.value) },
         SRow("Varsayılan simgelere dön", "Biçim, arka plan ve boyutu sıfırlar", "Sıfırla") { c.setInt("iconStyle", c.iconStyle, 0); c.setInt("iconBg", c.iconBg, 0); c.setInt("iconScale", c.iconScale, 1) }
     )
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Icon Studio", "Değişiklikler anında uygulanır • uygulama başına özel simge ve simge paketi yok", onBack)
+        PageHeader("Icon Studio", "Değişiklikler anında uygulanır • simge paketi desteği yok", onBack)
         Panel(Modifier.fillMaxWidth().height(96.dp), "Önizleme") {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(ui.apps.take(10), key = { it.pkg }) { AppTile(it, ui, 44.dp) } }
         }
         Spacer(Modifier.height(8.dp))
         SettingsList(rows, Modifier.weight(1f))
+    }
+}
+
+// ───────────────────────── Özel simge (uygulama başına) ─────────────────────────
+object IconOv {
+    val map = androidx.compose.runtime.mutableStateMapOf<String, androidx.compose.ui.graphics.ImageBitmap>()
+    var version by mutableIntStateOf(0)
+    var pick: ((String) -> Unit)? = null
+    var pending: String? = null
+    private fun dir(ctx: Context) = File(ctx.filesDir, "icons").apply { mkdirs() }
+    private fun name(prof: String, pkg: String) = prof + "__" + pkg + ".png"
+
+    fun save(ctx: Context, prof: String, pkg: String, uri: Uri): Boolean = try {
+        val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, o) }
+        if (o.outWidth <= 0) false else {
+            var s = 1
+            while (o.outWidth / (s * 2) >= 256) s *= 2
+            val bmp = ctx.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = s }) }
+            if (bmp == null) false else {
+                File(dir(ctx), name(prof, pkg)).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                version++; true
+            }
+        }
+    } catch (_: Exception) { false }
+
+    fun clear(ctx: Context, prof: String, pkg: String) { File(dir(ctx), name(prof, pkg)).delete(); version++ }
+    fun clearAll(ctx: Context, prof: String) { dir(ctx).listFiles()?.filter { it.name.startsWith(prof + "__") }?.forEach { it.delete() }; version++ }
+
+    fun load(ctx: Context, prof: String): Map<String, androidx.compose.ui.graphics.ImageBitmap> {
+        val out = HashMap<String, androidx.compose.ui.graphics.ImageBitmap>()
+        dir(ctx).listFiles()?.filter { it.name.startsWith(prof + "__") }?.forEach { f ->
+            try { BitmapFactory.decodeFile(f.absolutePath)?.let { out[f.name.removePrefix(prof + "__").removeSuffix(".png")] = it.asImageBitmap() } } catch (_: Throwable) {}
+        }
+        return out
+    }
+}
+
+// ───────────────────────── Metin girişi ve özel RSS ─────────────────────────
+object Dlg { var rss: (() -> Unit)? = null }
+
+fun newsSources(c: Cfg): List<Pair<String, String>> =
+    if (c.customRss.value.startsWith("https://")) NewsSources + ("Özel adres" to c.customRss.value) else NewsSources
+
+@Composable
+fun TextEditDialog(title: String, hint: String, initial: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
+    val h = LocalTheme.current.hues
+    var text by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(initial) }
+    val fr = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(120); try { fr.requestFocus() } catch (_: Exception) {} }
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+        Column(Modifier.width(460.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)).background(androidx.compose.ui.graphics.Color(0xF2101828)).padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.Text(title, color = Ink.text, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            androidx.compose.material3.Text(hint, color = Ink.muted, fontSize = 10.sp)
+            androidx.compose.material3.OutlinedTextField(
+                value = text, onValueChange = { text = it }, singleLine = true, modifier = Modifier.fillMaxWidth().focusRequester(fr),
+                colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(focusedTextColor = Ink.text, unfocusedTextColor = Ink.text, focusedBorderColor = h.a, unfocusedBorderColor = Ink.line, cursorColor = h.a)
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassButton("Kaydet", androidx.compose.material.icons.Icons.Rounded.Edit) { onSave(text.trim()); onDismiss() }
+                GlassButton("Temizle", androidx.compose.material.icons.Icons.Rounded.Close) { onSave(""); onDismiss() }
+            }
+        }
     }
 }

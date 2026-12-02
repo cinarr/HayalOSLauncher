@@ -102,6 +102,20 @@ object Frame {
     } catch (_: Exception) { false }
 
     fun clear(ctx: Context) { dir(ctx).listFiles()?.forEach { it.delete() }; version++ }
+
+    var videoLaunch: (() -> Unit)? = null
+    fun videoFile(ctx: Context) = File(ctx.filesDir, "frame_video.mp4")
+    /** Videoyu uygulamanın kendi klasörüne kopyalar (en çok 300 MB). */
+    fun addVideo(ctx: Context, uri: Uri): Boolean = try {
+        val tmp = File(ctx.filesDir, "frame_video.tmp")
+        var total = 0L
+        ctx.contentResolver.openInputStream(uri)?.use { i -> tmp.outputStream().use { o ->
+            val buf = ByteArray(65536); var n = i.read(buf)
+            while (n > 0) { total += n; if (total > 300L * 1048576) throw java.io.IOException("too big"); o.write(buf, 0, n); n = i.read(buf) }
+        } }
+        if (total > 0 && tmp.renameTo(videoFile(ctx)).also { if (!it) tmp.delete() }) { version++; true } else false
+    } catch (_: Exception) { File(ctx.filesDir, "frame_video.tmp").delete(); false }
+    fun clearVideo(ctx: Context) { videoFile(ctx).delete(); version++ }
 }
 
 @Composable
@@ -120,8 +134,20 @@ fun PhotoFramePanel(ui: UiCtx, modifier: Modifier = Modifier) {
     }
     val sec = intArrayOf(5, 8, 15)[ui.cfg.frameSec.intValue.coerceIn(0, 2)]
     LaunchedEffect(photos.size, sec) { while (photos.size > 1) { delay(sec * 1000L); idx = (idx + 1) % photos.size } }
-    Panel(modifier, "Fotoğraf çerçevesi", pad = 0.dp, onClick = { ui.go("frame") }) {
-        if (photos.isEmpty()) Text("Fotoğraf eklemek için OK", color = Ink.muted, fontSize = 10.sp, modifier = Modifier.padding(12.dp))
+    val vf = Frame.videoFile(ctx)
+    val useVideo = ui.cfg.wVideo.value && vf.exists() && ver >= 0
+    Panel(modifier, if (useVideo) "Video çerçevesi" else "Fotoğraf çerçevesi", pad = 0.dp, onClick = { ui.go("frame") }) {
+        if (useVideo) androidx.compose.ui.viewinterop.AndroidView(
+            factory = { c ->
+                android.widget.VideoView(c).apply {
+                    setVideoPath(vf.absolutePath)
+                    setOnPreparedListener { mp -> mp.isLooping = true; mp.setVolume(0f, 0f); start() }
+                    setOnErrorListener { _, _, _ -> true }
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+        else if (photos.isEmpty()) Text("Fotoğraf eklemek için OK", color = Ink.muted, fontSize = 10.sp, modifier = Modifier.padding(12.dp))
         else Crossfade(photos[idx % photos.size], animationSpec = tween(900), label = "frame") { b ->
             Image(b, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
@@ -144,7 +170,13 @@ fun FramePage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Geçiş süresi", "Fotoğraflar arası bekleme", secN[c.frameSec.intValue.coerceIn(0, 2)]) { c.cycle("frameSec", c.frameSec, 3) },
         SRow("Çerçeve widget'ı", "Ocean ve TV PRO temalarında görünür", onOff(c.wFrame.value)) { c.flip("wFrame", c.wFrame) },
         SRow("Tüm fotoğrafları sil", "Kopyalanan görselleri siler; orijinaller etkilenmez", "Sil") { Frame.clear(ctx) },
-        SRow("Video çerçevesi", "Bu sürümde yok", "Yok") {}
+        SRow("Video seç", "Bir video dosyasını kopyalar (en çok 300 MB), sessiz ve döngüde oynar", "Seç") {
+            val l = Frame.videoLaunch
+            if (l == null) Toast.makeText(ctx, "Seçici hazır değil", Toast.LENGTH_SHORT).show()
+            else try { l() } catch (_: Exception) { Toast.makeText(ctx, "Bu cihazda dosya seçici yok", Toast.LENGTH_LONG).show() }
+        },
+        SRow("Video çerçevesi", if (Frame.videoFile(ctx).exists()) "Fotoğraf yerine kayıtlı videoyu oynatır (düşük donanımda yavaş olabilir)" else "Önce bir video seç", onOff(c.wVideo.value)) { c.flip("wVideo", c.wVideo) },
+        SRow("Videoyu sil", "Kopyalanan videoyu siler; orijinal etkilenmez", "Sil") { Frame.clearVideo(ctx); c.setBool("wVideo", c.wVideo, false) }
     )
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
         PageHeader("Fotoğraf çerçevesi", "Kendi fotoğraflarınla animasyonlu çerçeve", onBack)

@@ -88,6 +88,8 @@ class Cfg(private val p: SharedPreferences) {
     val bootSound = mutableStateOf(p.getBoolean("bootSound", false))
     val wFrame = mutableStateOf(p.getBoolean("wFrame", true))
     val frameSec = mutableIntStateOf(p.getInt("frameSec", 1))
+    val customRss = mutableStateOf(p.getString("customRss", "") ?: "")
+    val wVideo = mutableStateOf(p.getBoolean("wVideo", false))
     val note = mutableStateOf(p.getString("note", "") ?: "")
     // Dock
     val dockRows = mutableIntStateOf(p.getInt("dockRows", 0))      // 0 = tek sıra, 1 = çift sıra
@@ -98,6 +100,7 @@ class Cfg(private val p: SharedPreferences) {
     // Performans: 0 normal, 1 tasarruf
     val perf = mutableIntStateOf(p.getInt("perf", 0))
 
+    fun saveRss(t: String) { customRss.value = t; p.edit().putString("customRss", t).apply() }
     fun saveNote(t: String) { note.value = t; p.edit().putString("note", t).apply() }
     fun setInt(key: String, s: MutableIntState, v: Int) { s.intValue = v; p.edit().putInt(key, v).apply() }
     fun setBool(key: String, s: MutableState<Boolean>, v: Boolean) { s.value = v; p.edit().putBoolean(key, v).apply() }
@@ -151,7 +154,7 @@ class Cfg(private val p: SharedPreferences) {
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""
         dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
         wNews.value = true; wFx.value = true; wContinue.value = true; newsSrc.intValue = 0; safe.intValue = 0; dockStyleO.intValue = 0; dockGlow.value = false
-        audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
+        customRss.value = ""; wVideo.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
         iconStyle.intValue = 0; iconBg.intValue = 0; iconScale.intValue = 1; wpOn.value = true; wpDim.intValue = 1; wpBlur.value = false; wpFit.value = false
     }
 }

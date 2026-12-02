@@ -130,12 +130,12 @@ fun HayalApp(homeSignal: Int) {
         }
     }
 
-    LaunchedEffect(cfg.wNews.value, cfg.wFx.value, cfg.newsSrc.intValue, profId) {
+    LaunchedEffect(cfg.wNews.value, cfg.wFx.value, cfg.newsSrc.intValue, cfg.customRss.value, profId) {
         // Haber ve döviz yalnızca ilgili kart açıkken ve yalnızca HTTPS kaynaklardan alınır.
         live.news = emptyList(); live.newsFailed = false
         while (cfg.wNews.value || cfg.wFx.value) {
             if (cfg.wNews.value) {
-                val src = NewsSources[cfg.newsSrc.intValue.coerceIn(0, NewsSources.size - 1)]
+                val srcs = newsSources(cfg); val src = srcs[cfg.newsSrc.intValue.coerceIn(0, srcs.size - 1)]
                 val n = withContext(Dispatchers.IO) { fetchRss(src.first, src.second) }
                 if (n != null) { live.news = n; live.newsFailed = false } else live.newsFailed = true
             }
@@ -157,11 +157,32 @@ fun HayalApp(homeSignal: Int) {
     val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) Toast.makeText(ctx, if (Wp.importUri(ctx, profId, uri)) "Duvar kâğıdı uygulandı" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
     }
+    val scopeVid = androidx.compose.runtime.rememberCoroutineScope()
     val framePicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) Toast.makeText(ctx, if (Frame.add(ctx, uri)) "Fotoğraf eklendi" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
     }
+    val videoPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            Toast.makeText(ctx, "Video kopyalanıyor…", Toast.LENGTH_SHORT).show()
+            scopeVid.launch {
+                val ok = withContext(Dispatchers.IO) { Frame.addVideo(ctx, uri) }
+                Toast.makeText(ctx, if (ok) "Video eklendi" else "Video eklenemedi (300 MB üstü veya okunamadı)", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+    SideEffect { Frame.videoLaunch = { videoPicker.launch(arrayOf("video/*")) } }
     SideEffect { Frame.launch = { framePicker.launch(arrayOf("image/*")) } }
     LaunchedEffect(Unit) { if (cfg.bootSound.value && cfg.boot.value) playBootSound(ctx) }
+    SideEffect { Dlg.rss = { rssEdit = true } }
+    val iconPicker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        val pkg = IconOv.pending
+        if (uri != null && pkg != null) Toast.makeText(ctx, if (IconOv.save(ctx, profId, pkg, uri)) "Özel simge uygulandı" else "Görsel okunamadı", Toast.LENGTH_LONG).show()
+    }
+    SideEffect { IconOv.pick = { p -> IconOv.pending = p; try { iconPicker.launch(arrayOf("image/*")) } catch (_: Exception) { Toast.makeText(ctx, "Bu cihazda dosya seçici yok", Toast.LENGTH_LONG).show() } } }
+    LaunchedEffect(profId, IconOv.version) {
+        val m = withContext(Dispatchers.IO) { IconOv.load(ctx, profId) }
+        IconOv.map.clear(); IconOv.map.putAll(m)
+    }
     SideEffect { Wp.launch = { picker.launch(arrayOf("image/*")) } }
 
     // Gezinme durumu
@@ -174,6 +195,7 @@ fun HayalApp(homeSignal: Int) {
     var renaming by remember { mutableStateOf<TvApp?>(null) }
     var quick by remember { mutableStateOf(false) }
     var noteEdit by remember { mutableStateOf(false) }
+    var rssEdit by remember { mutableStateOf(false) }
     var pinReq by remember { mutableStateOf<PinReq?>(null) }
     var unlocked by remember { mutableStateOf(false) }
 
@@ -292,10 +314,16 @@ fun HayalApp(homeSignal: Int) {
                     { sheet = null; open(app) },
                     { sheet = null; renaming = app },
                     { appInfo(ctx, app.pkg); sheet = null },
-                    { uninstall(ctx, app.pkg); sheet = null }
+                    { uninstall(ctx, app.pkg); sheet = null },
+                    { sheet = null; IconOv.pick?.invoke(app.pkg) },
+                    if (IconOv.map.containsKey(app.pkg)) ({ IconOv.clear(ctx, profId, app.pkg); sheet = null }) else null
                 )
             }
             if (quick) QuickSettingsDialog(ui) { quick = false }
+            if (rssEdit) TextEditDialog("Özel RSS adresi", "Yalnızca https:// adresleri kabul edilir. Boş bırakırsan hazır kaynaklar kullanılır.", cfg.customRss.value, { v ->
+                if (v.isEmpty() || v.startsWith("https://")) { cfg.saveRss(v); if (v.isNotEmpty()) cfg.setInt("newsSrc", cfg.newsSrc, NewsSources.size) else cfg.setInt("newsSrc", cfg.newsSrc, 0) }
+                else Toast.makeText(ctx, "Adres https:// ile başlamalı", Toast.LENGTH_LONG).show()
+            }) { rssEdit = false }
             if (noteEdit) NoteDialog(cfg.note.value, { cfg.saveNote(it) }) { noteEdit = false }
             renaming?.let { app ->
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }

@@ -1,4 +1,4 @@
-# HAYALOS — COSMIC INFINITY (v5.4.0)
+# HAYALOS — COSMIC INFINITY (v5.5.0)
 **BEYOND THE SCREEN** · Android TV / Google TV / TV Box ana ekran (HOME) uygulaması
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
@@ -27,10 +27,11 @@ Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 - **Dock**: 1–3 sıra, 6 stil (Tema, Cam hap, Yüzen, Minimal, Klasik, Keskin), parlama, simge biçimi/boyut/arka plan/etiket
 - **Icon Studio** (simge biçimi, arka plan, boyut) ve **Duvar kâğıdı merkezi** (dosya seçici veya klasörden görsel, profil başına, karartma, bulanıklık [Android 12+], doldur/sığdır)
 - **Ses kontrol merkezi** (Standart/Sinema/Gece/Müzik/Kullanıcı medya ses profilleri, açılış sesi; diyalog güçlendirme Android'de olmadığı için sunulmaz), **Fotoğraf çerçevesi** widget'ı, haber kaynağı olarak BBC Spor (skor değil, başlık), birim testleri (CI'da çalışır)
+- **Özel simge** (uygulamaya uzun bas → Özel simge seç, profil başına), **video çerçevesi** (sessiz, döngü), **özel RSS adresi** (yalnızca https)
 - **TV güvenli alanı** ayarı, **Performance Lab** (RAM grafiği, açılış süreleri, yığın belleği), **TV Input Manager** (cihazın bildirdiği girişler), **Update Center** (GitHub sürüm denetimi; kurulumu Android onaylar), **Güvenlik (ADB)** sekmesi (salt okunur durum + sistem ekranlarına kısayol)
 
 ## Yapılmayanlar (bilinçli)
-Video çerçevesi, canlı spor skorları (anahtarsız güvenilir kaynak yok), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), uygulama başına özel simge ve simge paketleri, tema bazlı duvar kâğıtları, özel RSS adresi girişi.
+Canlı spor skorları (anahtarsız güvenilir kaynak yok), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), simge paketleri, tema bazlı duvar kâğıtları.
 
 ## Derleme
 GitHub Actions her `main` push'unda debug APK üretir: Actions → HayalOS Android APK → Artifacts.

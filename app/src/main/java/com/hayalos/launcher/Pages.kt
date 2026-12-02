@@ -204,7 +204,7 @@ fun onOff(b: Boolean) = if (b) "Açık" else "Kapalı"
 @Composable
 fun AppSheet(
     app: TvApp, store: Store, onDismiss: () -> Unit, onOpen: () -> Unit, onRename: () -> Unit,
-    onInfo: () -> Unit, onRemove: () -> Unit
+    onInfo: () -> Unit, onRemove: () -> Unit, onIcon: () -> Unit = {}, onIconReset: (() -> Unit)? = null
 ) {
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(80); try { fr.requestFocus() } catch (_: Exception) {} }
@@ -228,6 +228,8 @@ fun AppSheet(
                 GlassButton("Sağa taşı →", Icons.Rounded.Apps, Modifier.weight(1f)) { store.moveDock(app.pkg, 1) }
             }
             GlassButton("Yeniden adlandır", Icons.Rounded.Edit, Modifier.fillMaxWidth(), onClick = onRename)
+            GlassButton("Özel simge seç", Icons.Rounded.Apps, Modifier.fillMaxWidth(), onClick = onIcon)
+            if (onIconReset != null) GlassButton("Varsayılan simge", Icons.Rounded.Home, Modifier.fillMaxWidth(), onClick = onIconReset)
             GlassButton(if (hidden) "Göster" else "Gizle", if (hidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, Modifier.fillMaxWidth()) { store.toggleHidden(app.pkg); onDismiss() }
             GlassButton("Uygulama bilgisi", Icons.Rounded.Info, Modifier.fillMaxWidth(), onClick = onInfo)
             GlassButton("Kaldır (sistem ekranı)", Icons.Rounded.Delete, Modifier.fillMaxWidth(), onClick = onRemove)

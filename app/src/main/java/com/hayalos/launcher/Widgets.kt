@@ -129,7 +129,7 @@ fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true, kind
     FocusBox(Modifier, outer, onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
         Column(Modifier.width(sz + 12.dp).padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(sz).clip(iconShape).background(bgc)) {
-                Image(app.icon, app.label, Modifier.fillMaxSize().padding(if (ui.cfg.iconBg.intValue == 0) 0.dp else 3.dp))
+                Image(IconOv.map[app.pkg] ?: app.icon, app.label, Modifier.fillMaxSize().padding(if (ui.cfg.iconBg.intValue == 0) 0.dp else 3.dp))
             }
             if (label) Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }

@@ -56,7 +56,7 @@ fun NewsPanel(ui: UiCtx, modifier: Modifier = Modifier) {
     LaunchedEffect(items.size, ui.cfg.anim.value) {
         while (items.size > 1) { delay(7000); idx = (idx + 1) % items.size }
     }
-    val src = NewsSources[ui.cfg.newsSrc.intValue.coerceIn(0, NewsSources.size - 1)].first
+    val srcs = newsSources(ui.cfg); val src = srcs[ui.cfg.newsSrc.intValue.coerceIn(0, srcs.size - 1)].first
     val cur = items.getOrNull(idx % maxOf(1, items.size))
     Panel(modifier, "Haberler • $src", onClick = { if (cur != null) openLink(ctx, cur.link) else ui.go("cards") }) {
         if (cur == null) {
@@ -173,8 +173,12 @@ fun CardsPage(ui: UiCtx, onBack: () -> Unit) {
                 }
             }
             item {
-                val s = NewsSources[c.newsSrc.intValue.coerceIn(0, NewsSources.size - 1)].first
-                SettingsList(listOf(SRow("Haber kaynağı", "OK ile sıradaki kaynağa geç", s) { c.cycle("newsSrc", c.newsSrc, NewsSources.size) }), Modifier.fillMaxWidth().height(56.dp))
+                val srcs = newsSources(c)
+                val s = srcs[c.newsSrc.intValue.coerceIn(0, srcs.size - 1)].first
+                SettingsList(listOf(
+                    SRow("Haber kaynağı", "OK ile sıradaki kaynağa geç", s) { c.cycle("newsSrc", c.newsSrc, srcs.size) },
+                    SRow("Özel RSS adresi", if (c.customRss.value.isBlank()) "https:// ile başlayan bir RSS adresi gir" else c.customRss.value, "Düzenle") { Dlg.rss?.invoke() }
+                ), Modifier.fillMaxWidth().height(120.dp))
             }
             if (ui.live.news.isEmpty()) item { Text(if (ui.live.newsFailed) "Haber akışı alınamadı." else "Haberler yükleniyor…", color = Ink.muted, fontSize = 11.sp) }
             items(ui.live.news) { n ->
