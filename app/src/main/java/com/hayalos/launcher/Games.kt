@@ -207,6 +207,94 @@ private fun Memory() {
     }
 }
 
+// ───────────── Mangala (Kalaha kuralları) ─────────────
+// Dizin: 0-5 senin kuyuların, 6 senin hazinen, 7-12 bilgisayarın kuyuları, 13 bilgisayarın hazinesi.
+internal fun mgNew(): IntArray = IntArray(14) { if (it == 6 || it == 13) 0 else 4 }
+
+/** Taşları dağıtır; sıra aynı oyuncuda kalıyorsa true döner. Karşı hazine atlanır, boş kendi kuyuya düşen son taş karşıyı alır. */
+internal fun mgSow(b: IntArray, pit: Int, who: Int): Boolean {
+    val store = if (who == 1) 6 else 13
+    val skip = if (who == 1) 13 else 6
+    var n = b[pit]; b[pit] = 0
+    var i = pit
+    while (n > 0) { i = (i + 1) % 14; if (i == skip) continue; b[i]++; n-- }
+    val own = if (who == 1) i in 0..5 else i in 7..12
+    if (i == store) return true
+    if (own && b[i] == 1 && b[12 - i] > 0) { b[store] += b[i] + b[12 - i]; b[i] = 0; b[12 - i] = 0 }
+    return false
+}
+
+internal fun mgOver(b: IntArray): Boolean = (0..5).all { b[it] == 0 } || (7..12).all { b[it] == 0 }
+
+internal fun mgFinish(b: IntArray) {
+    for (i in 0..5) { b[6] += b[i]; b[i] = 0 }
+    for (i in 7..12) { b[13] += b[i]; b[i] = 0 }
+}
+
+internal fun mgAi(b: IntArray): Int {
+    var best = -1; var bs = Int.MIN_VALUE
+    for (p in 7..12) {
+        if (b[p] == 0) continue
+        val t = b.copyOf(); val extra = mgSow(t, p, 2)
+        val sc = (t[13] - b[13]) * 10 + (if (extra) 15 else 0) + b[p]
+        if (sc > bs) { bs = sc; best = p }
+    }
+    return best
+}
+
+@Composable
+private fun Mangala() {
+    val h = LocalTheme.current.hues
+    val b = remember { mutableStateListOf<Int>().apply { addAll(mgNew().toList()) } }
+    var msg by remember { mutableStateOf("Sıra sende: alttaki bir kuyuyu seç") }
+    var over by remember { mutableStateOf(false) }
+    fun reset() { val n = mgNew(); for (i in 0..13) b[i] = n[i]; over = false; msg = "Sıra sende: alttaki bir kuyuyu seç" }
+    fun finishIf(t: IntArray): Boolean {
+        if (!mgOver(t)) return false
+        mgFinish(t); over = true
+        msg = if (t[6] > t[13]) "Kazandın! " + t[6] + " - " + t[13] else if (t[6] < t[13]) "Bilgisayar kazandı " + t[13] + " - " + t[6] else "Berabere " + t[6] + " - " + t[13]
+        return true
+    }
+    fun play(pit: Int) {
+        if (over || b[pit] == 0) return
+        val t = b.toIntArray()
+        var again = mgSow(t, pit, 1)
+        if (!finishIf(t)) {
+            if (again) msg = "Son taş hazinene düştü, tekrar oyna"
+            else {
+                var guard = 0
+                do {
+                    val ai = mgAi(t)
+                    again = if (ai >= 0) mgSow(t, ai, 2) else false
+                    guard++
+                } while (again && !mgOver(t) && guard < 20)
+                if (!finishIf(t)) msg = "Sıra sende"
+            }
+        }
+        for (i in 0..13) b[i] = t[i]
+    }
+    @Composable fun Cell(v: Int, big: Boolean = false) = Box(Modifier.size(width = if (big) 56.dp else 52.dp, height = if (big) 90.dp else 46.dp).clip(RoundedCornerShape(14.dp)).background(Color(0x22FFFFFF)), contentAlignment = Alignment.Center) {
+        Text(v.toString(), color = h.a, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(msg, color = Ink.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Cell(b[13], true)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { for (i in 12 downTo 7) Cell(b[i]) }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (i in 0..5) FocusBox(Modifier.size(width = 52.dp, height = 46.dp), RoundedCornerShape(14.dp), onClick = { play(i) }) { _ ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(b[i].toString(), color = Ink.text, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
+                    }
+                }
+            }
+            Cell(b[6], true)
+        }
+        Text("Sol hazine bilgisayarın, sağ hazine senin", color = Ink.muted, fontSize = 11.sp)
+        GlassButton("Yeni oyun", Icons.Rounded.Refresh) { reset() }
+    }
+}
+
 @Composable
 fun GamesPage(ui: UiCtx, onBack: () -> Unit) {
     var g by remember { mutableIntStateOf(0) }
@@ -216,8 +304,9 @@ fun GamesPage(ui: UiCtx, onBack: () -> Unit) {
             GlassButton("XOX", Icons.Rounded.Apps, selected = g == 0) { g = 0 }
             GlassButton("Dört Taş", Icons.Rounded.Apps, selected = g == 1) { g = 1 }
             GlassButton("Hafıza", Icons.Rounded.Apps, selected = g == 2) { g = 2 }
+            GlassButton("Mangala", Icons.Rounded.Apps, selected = g == 3) { g = 3 }
         }
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { when (g) { 0 -> Xox(); 1 -> ConnectFour(); else -> Memory() } }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { when (g) { 0 -> Xox(); 1 -> ConnectFour(); 2 -> Memory(); else -> Mangala() } }
     }
 }

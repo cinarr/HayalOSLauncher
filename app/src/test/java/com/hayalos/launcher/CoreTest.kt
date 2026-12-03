@@ -36,4 +36,23 @@ class CoreTest {
         assertEquals(16, d.size)
         for (k in 0 until 8) assertEquals(2, d.count { it == k })
     }
+
+    @org.junit.Test
+    fun mangalaRules() {
+        val b = mgNew()
+        assertEquals(true, mgSow(b, 2, 1))      // 4 taş: 3,4,5,hazine
+        assertEquals(1, b[6])
+        assertEquals(48, b.sum())
+    }
+
+    @org.junit.Test
+    fun mangalaCaptureAndSkip() {
+        val c = IntArray(14); c[0] = 1; c[11] = 3
+        mgSow(c, 0, 1)
+        assertEquals(1, c[1])                          // karşı 11 değil 1'in karşısı 11: 12-1=11 → alınır
+        assertEquals(4, c[6])
+        val d = IntArray(14); d[5] = 9
+        mgSow(d, 5, 1)
+        assertEquals(0, d[13])                         // rakip hazinesi atlanır
+    }
 }
