@@ -263,7 +263,8 @@ fun TvInputPage(ui: UiCtx, onBack: () -> Unit) {
 }
 
 // ───────────────────────── Update Center ─────────────────────────
-data class Release(val tag: String, val name: String, val body: String, val url: String, val date: String)
+data class Release(val tag: String, val name: String, val body: String, val url: String, val date: String,
+                   val assetUrl: String = "", val assetSize: Long = 0L, val digest: String = "")
 
 fun fetchLatestRelease(): Pair<Release?, String> {
     var conn: HttpURLConnection? = null
@@ -275,7 +276,13 @@ fun fetchLatestRelease(): Pair<Release?, String> {
         when (conn.responseCode) {
             200 -> {
                 val j = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-                Release(j.optString("tag_name"), j.optString("name"), j.optString("body"), j.optString("html_url"), j.optString("published_at").take(10)) to ""
+                var aUrl = ""; var aSize = 0L; var aDigest = ""
+                val assets = j.optJSONArray("assets")
+                if (assets != null) for (i in 0 until assets.length()) {
+                    val a = assets.getJSONObject(i)
+                    if (a.optString("name").endsWith(".apk", true)) { aUrl = a.optString("browser_download_url"); aSize = a.optLong("size"); aDigest = a.optString("digest"); break }
+                }
+                Release(j.optString("tag_name"), j.optString("name"), j.optString("body"), j.optString("html_url"), j.optString("published_at").take(10), aUrl, aSize, aDigest) to ""
             }
             404 -> null to "Henüz yayınlanmış (release) sürüm yok."
             else -> null to "Sunucu yanıtı: ${conn.responseCode}"
@@ -288,33 +295,6 @@ internal fun isNewer(remote: String, local: String): Boolean {
     val a = verParts(remote); val b = verParts(local)
     for (i in 0 until maxOf(a.size, b.size)) { val x = a.getOrElse(i) { 0 }; val y = b.getOrElse(i) { 0 }; if (x != y) return x > y }
     return false
-}
-
-@Composable
-fun UpdateCenterPage(ui: UiCtx, onBack: () -> Unit) {
-    val ctx = LocalContext.current
-    var nonce by remember { mutableIntStateOf(0) }
-    LaunchedEffect(nonce) { Updates.check() }
-    val r = Updates.latest
-    val rows = buildList {
-        add(SRow("Yüklü sürüm", "HayalOS Launcher", BuildConfig.VERSION_NAME) {})
-        when {
-            Updates.checking && r == null -> add(SRow("Denetleniyor…", "GitHub sürümleri kontrol ediliyor", "…") {})
-            r == null -> add(SRow("Yeni sürüm bilgisi yok", Updates.error.ifBlank { "Sürüm bilgisi alınamadı" }, "Yeniden dene") { nonce++ })
-            else -> {
-                val newer = Updates.hasNew()
-                add(SRow(if (newer) "Yeni sürüm var: " + r.tag else "Güncelsin", (r.name.ifBlank { r.tag }) + " • " + r.date, if (newer) "İndir" else "Yeniden dene") { if (newer) openLink(ctx, r.url) else nonce++ })
-                if (r.body.isNotBlank()) add(SRow("Değişiklik geçmişi", r.body.lines().filter { it.isNotBlank() }.take(6).joinToString(" • ").take(260), "") {})
-            }
-        }
-        add(SRow("Otomatik denetim", "Açılışta ve 6 saatte bir sürüm sayfasına bakar; kişisel veri göndermez", if (ui.cfg.autoUpdate.value) "Açık" else "Kapalı") { ui.cfg.flip("autoUpdate", ui.cfg.autoUpdate) })
-        if (Updates.lastCheck > 0) add(SRow("Son denetim", "Bu oturumda", agoText(Updates.lastCheck)) {})
-        add(SRow("Güvenlik", "İndirme tarayıcıda açılır; kurulum onayını Android sistemi sorar. HayalOS APK'yı kendi başına kurmaz.", "") {})
-    }
-    Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Update Center", "GitHub sürümleri • cinarr/HayalOSLauncher", onBack)
-        SettingsList(rows, Modifier.weight(1f))
-    }
 }
 
 // ───────────────────────── Secure ADB bilgisi ─────────────────────────

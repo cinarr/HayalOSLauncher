@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -48,3 +48,14 @@ jobs:
           path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish GitHub release (app updates from here)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(grep -oP 'versionName = "\K[0-9.]+' app/build.gradle.kts | head -1)
+          if gh release view "v$VER" >/dev/null 2>&1; then echo "v$VER zaten yayınlanmış, atlanıyor"; exit 0; fi
+          awk -v v="$VER" '/^## /{p=($2==v)} p' app/src/main/assets/CHANGELOG.md | sed 1d > notes.md
+          [ -s notes.md ] || echo "Bu sürüm için not yok." > notes.md
+          cp app/build/outputs/apk/release/*.apk "HayalOS-$VER.apk"
+          gh release create "v$VER" "HayalOS-$VER.apk" --title "HayalOS $VER" --notes-file notes.md --target "$GITHUB_SHA"

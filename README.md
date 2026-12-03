@@ -56,3 +56,9 @@ Dürüst notlar: Kur'an kartı yalnızca yüklü bir Kur'an uygulaması varsa on
 
 ## v7.1
 ŞERİT, VİTRİN ve SAHNE stillerinin büyük kapak alanı da Android TV önerisi varsa aynı sinematik kapağı gösterir; öneri yoksa önceki gradyan kapağa döner.
+
+## v7.2 — Güncelleme merkezi
+- **Uygulama içi güncelleme:** yeni sürüm GitHub'dan indirilir, SHA-256 doğrulanır, Android'in kendi kurulum onayıyla kurulur (APK'yı elle indirmek gerekmez). Kurulum için HayalOS'a "bilinmeyen kaynaklardan yükleme" izni gerekir; ekran otomatik açılır.
+- **Önce / Sonra** karşılaştırması, indirme ilerlemesi, **Yenilikler / Düzeltmeler** notları. Güncellemeden sonraki ilk açılışta da gösterilir.
+- Sürüm notları `app/src/main/assets/CHANGELOG.md` dosyasından gelir; CI her yeni `versionName` için GitHub Release oluşturup APK'yı ekler. **Her yayında versionName artırılmalı ve CHANGELOG'a bölüm eklenmelidir.**
+- Sürümler artık depodaki sabit anahtarla (`app/hayalos-release.jks`) imzalanır; böylece güncellemeler üstüne kurulur. Depo herkese açık olduğundan bu anahtar gizli değildir: ciddi dağıtım için anahtarı GitHub Secrets'a taşıyın.

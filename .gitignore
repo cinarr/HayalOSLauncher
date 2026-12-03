@@ -7,3 +7,5 @@ local.properties
 *.jks
 *.keystore
 secrets.properties
+
+!app/hayalos-release.jks

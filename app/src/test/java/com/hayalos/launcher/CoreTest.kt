@@ -62,4 +62,16 @@ class CoreTest {
         assertEquals(0, dailyIndex(3, 3))
         assertEquals(1, dailyIndex(3, 4))
     }
+
+    @org.junit.Test
+    fun releaseNotesParsing() {
+        val md = "## 2.0.0 — 2026-01-01\n### Yenilikler\n- A\n- B\n### Düzeltmeler\n- C\n\n## 1.9.0 — x\n### Yenilikler\n- Z\n"
+        val sec = versionSection(md, "2.0.0")
+        val n = parseNotes(sec)
+        assertEquals(2, n.size)
+        assertEquals(listOf("A", "B"), n[0].items)
+        assertEquals("Düzeltmeler", n[1].title)
+        assertEquals("", versionSection(md, "3.0.0"))
+        assertEquals("• A\n• B", noteSummary("- A\n- B\n", 5))
+    }
 }

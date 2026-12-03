@@ -12,16 +12,23 @@ android {
         applicationId = "com.hayalos.launcher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 23
-        versionName = "7.1.0"
+        versionCode = 24
+        versionName = "7.2.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
+    signingConfigs {
+        // Sabit anahtar: her derleme aynı imzayla çıkar, böylece uygulama içi güncelleme önceki sürümün üstüne kurulabilir.
+        create("hayalos") {
+            storeFile = file("hayalos-release.jks"); storePassword = "hayalos-launcher"
+            keyAlias = "hayalos"; keyPassword = "hayalos-launcher"
+        }
+    }
     buildTypes {
         debug { applicationIdSuffix = ".debug"; versionNameSuffix = "-debug" }
         release {
-            // Hata ayıklama imzasıyla imzalanır (sabit anahtar yoksa); debuggable değildir, Compose çok daha hızlı çalışır.
-            signingConfig = signingConfigs.getByName("debug")
+            // Sabit anahtarla imzalanır; debuggable değildir, Compose çok daha hızlı çalışır.
+            signingConfig = signingConfigs.getByName("hayalos")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }

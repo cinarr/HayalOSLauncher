@@ -1,0 +1,38 @@
+## 7.2.0 — 2026-12-03
+### Yenilikler
+- Güncelleme merkezi yenilendi: yeni sürümü uygulamanın içinden indirip kurabilirsin, APK'yı elle indirmene gerek yok
+- Önce / Sonra karşılaştırması: yüklü sürüm ile yeni sürüm yan yana görünür
+- Her sürümün yenilik ve düzeltme notları güncelleme merkezinde, güncelleme bildiriminde ve güncellemeden sonraki ilk açılışta gösterilir
+- İndirme ilerlemesi ve SHA-256 doğrulaması; kurulum onayını Android sistemi sormaya devam eder
+### Düzeltmeler
+- Sürümler artık sabit bir anahtarla imzalanıyor; bundan sonraki güncellemeler mevcut kurulumun üstüne yüklenebilir (önceki, rastgele imzalı sürümü bir kez kaldırıp yeniden kurman gerekir)
+
+## 7.1.0 — 2026-12-03
+### Yenilikler
+- ŞERİT, VİTRİN ve SAHNE stillerinde de sinematik öneri kapağı (Android TV önerisi varsa)
+
+## 7.0.0 — 2026-12-03
+### Yenilikler
+- SİNEMA ana ekranı: büyük öneri alanı, sol menü, öne çıkan uygulamalar, Sıradaki öneriler, namaz ve Kur'an kartları, cam dock
+
+## 6.5.0 — 2026-12-03
+### Yenilikler
+- Android TV "Sıradaki" ve önizleme içeriklerini gösteren hareketli kartlar
+
+## 6.4.0 — 2026-12-03
+### Yenilikler
+- Çerçeve fotoğraflarından günlük duvar kâğıdı
+
+## 6.3.0 — 2026-12-03
+### Yenilikler
+- Mangala oyunu (Kalaha kurallarıyla)
+
+## 6.2.0 — 2026-12-03
+### Yenilikler
+- Hafıza oyunu
+
+## 6.1.0 — 2026-12-03
+### Yenilikler
+- 5 ana ekran stili ve 5 renk teması birbirinden bağımsız (25 birleşim)
+### Düzeltmeler
+- Eski kayıtlı temalar en yakın stil ve renge otomatik taşınır

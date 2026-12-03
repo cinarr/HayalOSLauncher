@@ -263,6 +263,18 @@ fun HayalApp(homeSignal: Int) {
     var quick by remember { mutableStateOf(false) }
     var noteEdit by remember { mutableStateOf(false) }
     var pinReq by remember { mutableStateOf<PinReq?>(null) }
+    var whatsNew by remember { mutableStateOf<List<NoteSection>?>(null) }
+    LaunchedEffect(Unit) {
+        val g = ctx.getSharedPreferences("hayalos_global", android.content.Context.MODE_PRIVATE)
+        val last = g.getString("lastRunVer", null)
+        if (last != BuildConfig.VERSION_NAME) {
+            g.edit().putString("lastRunVer", BuildConfig.VERSION_NAME).apply()
+            if (last != null) {
+                val n = parseNotes(versionSection(readChangelog(ctx), baseVersion()))
+                if (n.isNotEmpty()) whatsNew = n
+            }
+        }
+    }
     var unlocked by remember { mutableStateOf(false) }
 
     var prevTheme by remember { mutableIntStateOf(cfg.theme.intValue) }
@@ -430,6 +442,7 @@ fun HayalApp(homeSignal: Int) {
             renaming?.let { app ->
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
             }
+            whatsNew?.let { n -> WhatsNewDialog(baseVersion(), n) { whatsNew = null } }
             pinReq?.let { r -> PinDialog(r) { if (pinReq === r) pinReq = null } }
         }
     }
