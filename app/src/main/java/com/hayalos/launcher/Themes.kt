@@ -89,23 +89,23 @@ val LayoutStyles = listOf(
 )
 
 /** Renk teması: renkler, cam yüzey ve arka plan. Yerleşimden bağımsızdır. */
-data class Palette(val id: String, val title: String, val hues: Hues, val panelFill: Color, val border1: Color, val border2: Color)
+data class ColorSet(val id: String, val title: String, val hues: Hues, val panelFill: Color, val border1: Color, val border2: Color)
 
-val Palettes = listOf(
-    Palette("cosmic", "COSMIC", Hues("Cosmic", Color(0xFF31DDF3), Color(0xFF8654FF), Color(0xFF377BFF)), Color(0xAA0B1530), Color(0x8831DDF3), Color(0x888654FF)),
-    Palette("aurora", "AURORA", Hues("Aurora", Color(0xFF4DFFB0), Color(0xFF3AD1FF), Color(0xFFA97BFF)), Color(0x99082028), Color(0x884DFFB0), Color(0x443AD1FF)),
-    Palette("ocean", "OKYANUS", Hues("Ocean", Color(0xFF3DDCFF), Color(0xFF2F7BFF), Color(0xFF35F2C2)), Color(0x99082246), Color(0x883DDCFF), Color(0x442F7BFF)),
-    Palette("obsidian", "OBSİDYEN", Hues("Obsidian", Color(0xFFE6C068), Color(0xFFB8860B), Color(0xFFFFE9A8)), Color(0xCC0A0A0A), Color(0x66E6C068), Color(0x22E6C068)),
-    Palette("sunset", "GÜN BATIMI", Hues("Sunset", Color(0xFFFF8A5B), Color(0xFFFF4D8D), Color(0xFFFFC857)), Color(0xAA2A1028), Color(0x66FF8A5B), Color(0x22FF4D8D))
+val ColorSets = listOf(
+    ColorSet("cosmic", "COSMIC", Hues("Cosmic", Color(0xFF31DDF3), Color(0xFF8654FF), Color(0xFF377BFF)), Color(0xAA0B1530), Color(0x8831DDF3), Color(0x888654FF)),
+    ColorSet("aurora", "AURORA", Hues("Aurora", Color(0xFF4DFFB0), Color(0xFF3AD1FF), Color(0xFFA97BFF)), Color(0x99082028), Color(0x884DFFB0), Color(0x443AD1FF)),
+    ColorSet("ocean", "OKYANUS", Hues("Ocean", Color(0xFF3DDCFF), Color(0xFF2F7BFF), Color(0xFF35F2C2)), Color(0x99082246), Color(0x883DDCFF), Color(0x442F7BFF)),
+    ColorSet("obsidian", "OBSİDYEN", Hues("Obsidian", Color(0xFFE6C068), Color(0xFFB8860B), Color(0xFFFFE9A8)), Color(0xCC0A0A0A), Color(0x66E6C068), Color(0x22E6C068)),
+    ColorSet("sunset", "GÜN BATIMI", Hues("Sunset", Color(0xFFFF8A5B), Color(0xFFFF4D8D), Color(0xFFFFC857)), Color(0xAA2A1028), Color(0x66FF8A5B), Color(0x22FF4D8D))
 )
 
 /** 5 stil × 5 renk = 25 birleşim. Dizin = stil * 5 + renk. */
 val Themes: List<AppTheme> = LayoutStyles.flatMap { l ->
-    Palettes.map { p ->
+    ColorSets.map { p ->
         AppTheme(l.id + "_" + p.id, l.title + " • " + p.title, l.tagline, p.hues, p.panelFill, p.border1, p.border2, l.corner, false, l.clockWeight, true, false, 0, l.dockStyle, l.id, p.id)
     }
 }
-fun paletteTitle(t: AppTheme) = Palettes.firstOrNull { it.id == t.bg }?.title ?: ""
+fun paletteTitle(t: AppTheme) = ColorSets.firstOrNull { it.id == t.bg }?.title ?: ""
 fun layoutTitle(t: AppTheme) = LayoutStyles.firstOrNull { it.id == t.layout }?.title ?: ""
 
 val LocalTheme = compositionLocalOf { Themes[0] }
