@@ -63,7 +63,7 @@ private fun SideItem(title: String, icon: ImageVector, selected: Boolean, onClic
 }
 
 @Composable
-private fun Hero(items: List<TvItem>?, ui: UiCtx, modifier: Modifier) {
+internal fun Hero(items: List<TvItem>?, ui: UiCtx, modifier: Modifier) {
     val ctx = LocalContext.current
     val t = LocalTheme.current
     val h = t.hues

@@ -113,6 +113,13 @@ private fun NavTabs(tabs: List<Pair<String, () -> Unit>>, modifier: Modifier = M
     }
 }
 
+/** Android TV önerisi varsa sinematik kapak, yoksa eski gradyan kapak. */
+@Composable
+private fun StyleHero(ui: UiCtx, modifier: Modifier, brush: Brush, title: String, sub: String, kicker: String, onClick: () -> Unit) {
+    val tv = rememberTvItems()
+    if (ui.cfg.wContent.value && !tv.isNullOrEmpty()) Hero(tv, ui, modifier) else HeroCard(modifier, brush, title, sub, kicker, onClick)
+}
+
 @Composable
 private fun HeroCard(modifier: Modifier, brush: Brush, title: String, sub: String, kicker: String, onClick: () -> Unit) {
     FocusBox(modifier, RoundedCornerShape(LocalTheme.current.corner), onClick = onClick) { _ ->
@@ -190,7 +197,7 @@ private fun WebosHome(ui: UiCtx) {
             if (c.wClock.value) ClockBlock(ui, 20.sp, Modifier, 8.sp)
             Spacer(Modifier.width(10.dp)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
         }
-        HeroCard(Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFFB0124F), Color(0xFF5B2BB8), Color(0xFF241046))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.goApps("Tümü") }
+        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFFB0124F), Color(0xFF5B2BB8), Color(0xFF241046))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.goApps("Tümü") }
         Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wWeather.value) WeatherPanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wPrayer.value) PrayerPanel(ui, Modifier.weight(1f).fillMaxHeight())
@@ -217,7 +224,7 @@ private fun TvosHome(ui: UiCtx) {
         LazyRow(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             items(appList(ui), key = { it.pkg }) { WideAppCard(it, ui, 132.dp, 80.dp) }
         }
-        HeroCard(Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFF48484A), Color(0xFF2C2C2E), Color(0xFF111113))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.go("cards") }
+        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFF48484A), Color(0xFF2C2C2E), Color(0xFF111113))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.go("cards") }
         if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp), rememberTvItems())
         Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 34.dp)
@@ -239,7 +246,7 @@ private fun FireHome(ui: UiCtx) {
             if (c.wClock.value) ClockBlock(ui, 20.sp, Modifier, 8.sp)
             Spacer(Modifier.width(10.dp)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
         }
-        HeroCard(Modifier.fillMaxWidth().weight(1f), Brush.horizontalGradient(listOf(Color(0xFF0B3C5D), Color(0xFF0A6FA0), Color(0xFF0F171E))), greeting(), heroSub(ui), "HAYALOS") { ui.goApps("Tümü") }
+        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.horizontalGradient(listOf(Color(0xFF0B3C5D), Color(0xFF0A6FA0), Color(0xFF0F171E))), greeting(), heroSub(ui), "HAYALOS") { ui.goApps("Tümü") }
         Text("Sıradaki", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp), rememberTvItems())
         Row(Modifier.fillMaxWidth().height(88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

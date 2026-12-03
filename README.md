@@ -53,3 +53,6 @@ Ana ekranda Android TV'nin "Sıradaki" ve önizleme içeriklerini (film, dizi, k
 ## v7.0 — SİNEMA ana ekranı
 Hedef tasarıma göre yeniden yazılan ilk stil: sinematik büyük öneri alanı (Android TV "Sıradaki"/önizleme verisinden, 8 sn'de bir otomatik geçiş, yavaş yakınlaşma animasyonu), sol menü, öne çıkan uygulama kartları, **Sıradaki öneriler** şeridi, sonraki namaz kartı, Kur'an kartı ve cam hızlı erişim dock'u.
 Dürüst notlar: Kur'an kartı yalnızca yüklü bir Kur'an uygulaması varsa onu açar (sahte ayet/ilerleme göstermez); IMDb puanı, yaş sınırı gibi etiketler öneri verisinde olmadığı için gösterilmez; önerileri Android yalnızca varsayılan ana ekrana açabilir.
+
+## v7.1
+ŞERİT, VİTRİN ve SAHNE stillerinin büyük kapak alanı da Android TV önerisi varsa aynı sinematik kapağı gösterir; öneri yoksa önceki gradyan kapağa döner.
