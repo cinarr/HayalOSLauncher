@@ -162,6 +162,51 @@ private fun ConnectFour() {
     }
 }
 
+// ───────────── Hafıza ─────────────
+private val MEM_SYMS = listOf("★", "●", "▲", "■", "◆", "♥", "♣", "☀")
+
+/** 8 çiftlik 16 kartlık deste; her sembol tam iki kez geçer. */
+internal fun memDeck(rnd: java.util.Random = java.util.Random()): List<Int> =
+    (0 until 8).flatMap { listOf(it, it) }.shuffled(rnd)
+
+@Composable
+private fun Memory() {
+    val h = LocalTheme.current.hues
+    var deck by remember { mutableStateOf(memDeck()) }
+    val open = remember { mutableStateListOf<Int>() }
+    val done = remember { mutableStateListOf<Int>() }
+    var moves by remember { mutableIntStateOf(0) }
+    androidx.compose.runtime.LaunchedEffect(open.size) {
+        if (open.size == 2) {
+            kotlinx.coroutines.delay(700)
+            if (deck[open[0]] == deck[open[1]]) { done.add(open[0]); done.add(open[1]) }
+            open.clear()
+        }
+    }
+    fun reset() { deck = memDeck(); open.clear(); done.clear(); moves = 0 }
+    fun pick(i: Int) {
+        if (open.size >= 2 || i in open || i in done) return
+        open.add(i); if (open.size == 2) moves++
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(if (done.size == 16) "Bitti! " + moves + " hamlede tamamladın" else "Hamle: " + moves + " • Eşleşen: " + done.size / 2 + "/8", color = Ink.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        for (r in 0 until 4) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (c in 0 until 4) {
+                    val i = r * 4 + c
+                    val shown = i in open || i in done
+                    FocusBox(Modifier.size(width = 70.dp, height = 56.dp), RoundedCornerShape(12.dp), selected = i in done, onClick = { pick(i) }) { _ ->
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                            Text(if (shown) MEM_SYMS[deck[i]] else "?", color = if (shown) h.a else Ink.muted, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+        GlassButton("Yeni oyun", Icons.Rounded.Refresh) { reset() }
+    }
+}
+
 @Composable
 fun GamesPage(ui: UiCtx, onBack: () -> Unit) {
     var g by remember { mutableIntStateOf(0) }
@@ -170,8 +215,9 @@ fun GamesPage(ui: UiCtx, onBack: () -> Unit) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GlassButton("XOX", Icons.Rounded.Apps, selected = g == 0) { g = 0 }
             GlassButton("Dört Taş", Icons.Rounded.Apps, selected = g == 1) { g = 1 }
+            GlassButton("Hafıza", Icons.Rounded.Apps, selected = g == 2) { g = 2 }
         }
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { if (g == 0) Xox() else ConnectFour() }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { when (g) { 0 -> Xox(); 1 -> ConnectFour(); else -> Memory() } }
     }
 }

@@ -29,4 +29,11 @@ class CoreTest {
     @Test fun audioProfilesInRange() {
         assertTrue(AudioProfiles.all { it.second in 0..100 })
     }
+
+    @org.junit.Test
+    fun memoryDeckHasPairs() {
+        val d = memDeck(java.util.Random(7))
+        assertEquals(16, d.size)
+        for (k in 0 until 8) assertEquals(2, d.count { it == k })
+    }
 }

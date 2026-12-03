@@ -572,7 +572,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Kart merkezi", "Hava, namaz, döviz, haber", "Aç") { ui.go("cards") },
             SRow("TV Input Manager", "HDMI ve harici girişler", "Aç") { ui.go("tvinput") },
             SRow("Icon Studio", "Simge biçimi, arka planı, boyutu", "Aç") { ui.go("icons") },
-            SRow("Oyun odası", "XOX ve Dört Taş, bilgisayara karşı", "Aç") { ui.go("games") },
+            SRow("Oyun odası", "XOX, Dört Taş ve Hafıza", "Aç") { ui.go("games") },
             SRow("Telefonla düzenle", "Telefondan tema, widget ve not ayarla (yerel ağ, kodlu)", "Aç") { ui.go("phone") },
             SRow("Ses kontrol merkezi", "Ses profilleri ve açılış sesi", "Aç") { ui.go("audio") },
             SRow("Fotoğraf çerçevesi", "Kendi fotoğraflarınla çerçeve", "Aç") { ui.go("frame") },
