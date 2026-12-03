@@ -44,7 +44,7 @@ fun HomeLayout(ui: UiCtx, theme: AppTheme) {
         "webos" -> WebosHome(ui)
         "tvos" -> TvosHome(ui)
         "firetv" -> FireHome(ui)
-        else -> GtvHome(ui)
+        else -> CinemaHome(ui)
     }
 }
 
@@ -137,40 +137,6 @@ private fun WideAppCard(app: TvApp, ui: UiCtx, w: androidx.compose.ui.unit.Dp, h
     }
 }
 
-// ───────────── GOOGLE TV ─────────────
-@Composable
-private fun GtvHome(ui: UiCtx) {
-    val c = ui.cfg
-    Column(Modifier.fillMaxSize().padding(horizontal = 34.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (c.wClock.value) ClockBlock(ui, 22.sp, Modifier, 9.sp)
-            Spacer(Modifier.width(18.dp))
-            NavTabs(listOf("Sana özel" to {}, "Uygulamalar" to { ui.goApps("Tümü") }, "Kartlar" to { ui.go("cards") }, "Ara" to { ui.go("search") }))
-            Spacer(Modifier.weight(1f)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
-        }
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HeroCard(Modifier.weight(2.2f).fillMaxHeight(), Brush.linearGradient(listOf(Color(0xFF1F3A5F), Color(0xFF4A2A6B), Color(0xFF14202F))), greeting(), heroSub(ui), "SANA ÖZEL") { ui.goApps("Tümü") }
-            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (c.wWeather.value) WeatherPanel(ui, Modifier.fillMaxWidth().weight(1f))
-                if (c.wMedia.value) MediaPanel(ui, Modifier.fillMaxWidth().weight(1f))
-                else if (c.wNews.value) NewsPanel(ui, Modifier.fillMaxWidth().weight(1f))
-            }
-        }
-        Text("Uygulamalarınız", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        LazyRow(Modifier.fillMaxWidth().height(92.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            items(ui.dock, key = { it.pkg }) { AppTile(it, ui, 56.dp) }
-            item { GlassButton("Tümü", Icons.Rounded.Apps) { ui.goApps("Tümü") } }
-        }
-        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
-        Row(Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 34.dp)
-            if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1f).fillMaxHeight())
-            if (c.wSports.value) SportsPanel(ui, Modifier.weight(1f).fillMaxHeight())
-            if (c.wFx.value) FxPanel(ui, Modifier.weight(0.8f).fillMaxHeight())
-        }
-    }
-}
-
 // ───────────── SAMSUNG SMART HUB ─────────────
 @Composable
 private fun TizenHome(ui: UiCtx) {
@@ -190,7 +156,7 @@ private fun TizenHome(ui: UiCtx) {
                 }
             }
         }
-        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
+        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp), rememberTvItems())
         Row(Modifier.fillMaxWidth().height(88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wNews.value) NewsPanel(ui, Modifier.weight(1.4f).fillMaxHeight())
             if (c.wFx.value) FxPanel(ui, Modifier.weight(1f).fillMaxHeight())
@@ -252,7 +218,7 @@ private fun TvosHome(ui: UiCtx) {
             items(appList(ui), key = { it.pkg }) { WideAppCard(it, ui, 132.dp, 80.dp) }
         }
         HeroCard(Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFF48484A), Color(0xFF2C2C2E), Color(0xFF111113))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.go("cards") }
-        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
+        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp), rememberTvItems())
         Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 34.dp)
             if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1f).fillMaxHeight())
@@ -275,7 +241,7 @@ private fun FireHome(ui: UiCtx) {
         }
         HeroCard(Modifier.fillMaxWidth().weight(1f), Brush.horizontalGradient(listOf(Color(0xFF0B3C5D), Color(0xFF0A6FA0), Color(0xFF0F171E))), greeting(), heroSub(ui), "HAYALOS") { ui.goApps("Tümü") }
         Text("Sıradaki", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
+        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp), rememberTvItems())
         Row(Modifier.fillMaxWidth().height(88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wNews.value) NewsPanel(ui, Modifier.weight(1.5f).fillMaxHeight())
             if (c.wSports.value) SportsPanel(ui, Modifier.weight(1.2f).fillMaxHeight())

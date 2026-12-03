@@ -81,7 +81,7 @@ data class AppTheme(
 data class LayoutStyle(val id: String, val title: String, val tagline: String, val corner: Dp, val clockWeight: FontWeight, val dockStyle: Int)
 
 val LayoutStyles = listOf(
-    LayoutStyle("gtv", "KEŞFET", "Sekmeler, geniş kapak ve uygulama rafı", 22.dp, FontWeight.Normal, 0),
+    LayoutStyle("gtv", "SİNEMA", "Sinematik kapak, sol menü, öneri kartları ve cam dock", 22.dp, FontWeight.Normal, 0),
     LayoutStyle("tizen", "MERKEZ", "Büyük saat sahnesi ve alt ana çubuk", 14.dp, FontWeight.Light, 4),
     LayoutStyle("webos", "ŞERİT", "Hızlı kartlar ve geniş başlatıcı şeridi", 20.dp, FontWeight.SemiBold, 0),
     LayoutStyle("tvos", "VİTRİN", "Üstte uygulama sırası, altta geniş raf", 26.dp, FontWeight.Medium, 0),

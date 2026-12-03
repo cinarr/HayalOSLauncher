@@ -141,17 +141,8 @@ private fun MotionCard(item: TvItem, ui: UiCtx, idx: Int) {
 
 /** Ana ekranda film, dizi ve kanal önerilerini hareketli kartlarla gösterir; sistem vermezse bunu açıkça söyler. */
 @Composable
-fun ContentRail(ui: UiCtx, modifier: Modifier = Modifier) {
-    val ctx = LocalContext.current
-    var items by remember { mutableStateOf<List<TvItem>?>(null) }
-    LaunchedEffect(ui.cfg.wContent.value) {
-        while (ui.cfg.wContent.value) {
-            items = withContext(Dispatchers.IO) { TvContent.load(ctx) }
-            kotlinx.coroutines.delay(10 * 60_000L)
-        }
-    }
-    val list = items
-    Panel(modifier, "İçerik önerileri") {
+fun ContentRail(ui: UiCtx, modifier: Modifier = Modifier, list: List<TvItem>?) {
+    Panel(modifier, "Sıradaki öneriler") {
         when {
             list == null -> Text("Yükleniyor…", color = Ink.muted, fontSize = 9.sp)
             list.isEmpty() -> Text(
@@ -164,4 +155,18 @@ fun ContentRail(ui: UiCtx, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** Öneri listesini yükler ve 10 dakikada bir tazeler; null = henüz yüklenmedi. */
+@Composable
+fun rememberTvItems(): List<TvItem>? {
+    val ctx = LocalContext.current
+    var items by remember { mutableStateOf<List<TvItem>?>(null) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            items = withContext(Dispatchers.IO) { TvContent.load(ctx) }
+            kotlinx.coroutines.delay(10 * 60_000L)
+        }
+    }
+    return items
 }

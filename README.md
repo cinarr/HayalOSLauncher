@@ -5,7 +5,7 @@ Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
 
 ## 5 ana ekran stili × 5 renk teması
 Ana ekran stili ve renk teması birbirinden bağımsızdır (toplam 25 birleşim).
-- **Stiller:** KEŞFET, MERKEZ, ŞERİT, VİTRİN, SAHNE (düzen, köşe yuvarlaklığı, saat ve dock biçimi)
+- **Stiller:** SİNEMA, MERKEZ, ŞERİT, VİTRİN, SAHNE (düzen, köşe yuvarlaklığı, saat ve dock biçimi)
 - **Renk temaları:** COSMIC, AURORA, OKYANUS, OBSİDYEN, GÜN BATIMI (arka plan ve renk paleti)
 Eski kayıtlı temalar otomatik olarak en yakın stil + renge taşınır.
 
@@ -49,3 +49,7 @@ Yerelde: JDK 17, Android SDK 35, Gradle 8.9 → `gradle assembleDebug`.
 
 ## v6.5 — İçerik önerileri
 Ana ekranda Android TV'nin "Sıradaki" ve önizleme içeriklerini (film, dizi, kanal) hareketli afiş kartlarıyla gösteren **İçerik önerileri** şeridi. Veri uygulamaların sisteme verdiği öneriler olduğundan, Android bu okuma iznini yalnızca varsayılan ana ekrana verebilir; izin yoksa şerit bunu açıkça yazar, sahte içerik göstermez. Afişler yalnızca HTTPS veya sistem içeriğinden alınır. Widget Merkezi'nden kapatılabilir.
+
+## v7.0 — SİNEMA ana ekranı
+Hedef tasarıma göre yeniden yazılan ilk stil: sinematik büyük öneri alanı (Android TV "Sıradaki"/önizleme verisinden, 8 sn'de bir otomatik geçiş, yavaş yakınlaşma animasyonu), sol menü, öne çıkan uygulama kartları, **Sıradaki öneriler** şeridi, sonraki namaz kartı, Kur'an kartı ve cam hızlı erişim dock'u.
+Dürüst notlar: Kur'an kartı yalnızca yüklü bir Kur'an uygulaması varsa onu açar (sahte ayet/ilerleme göstermez); IMDb puanı, yaş sınırı gibi etiketler öneri verisinde olmadığı için gösterilmez; önerileri Android yalnızca varsayılan ana ekrana açabilir.

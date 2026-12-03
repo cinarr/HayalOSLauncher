@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Hangi temanın hangi widget'ı gösterdiğini belirtir (Layouts.kt'deki düzenlerden çıkarılmıştır). */
-val ThemeWidgets: Map<String, Set<String>> = mapOf("gtv" to setOf("wClock", "wContent", "wContinue", "wFav", "wFx", "wMedia", "wNews", "wSports", "wWeather"), "tizen" to setOf("wClock", "wContent", "wContinue", "wFrame", "wFx", "wMedia", "wNews"), "webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"), "tvos" to setOf("wClock", "wContent", "wContinue", "wFav", "wFx", "wSports"), "firetv" to setOf("wClock", "wContent", "wContinue", "wFrame", "wFx", "wMedia", "wNews", "wSports"))
+val ThemeWidgets: Map<String, Set<String>> = mapOf("gtv" to setOf("wClock", "wContent", "wDock", "wPrayer"), "tizen" to setOf("wClock", "wContent", "wContinue", "wFrame", "wFx", "wMedia", "wNews"), "webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"), "tvos" to setOf("wClock", "wContent", "wContinue", "wFav", "wFx", "wSports"), "firetv" to setOf("wClock", "wContent", "wContinue", "wFrame", "wFx", "wMedia", "wNews", "wSports"))
 
 private class WDef(val key: String, val title: String, val desc: String, val cat: String, val st: MutableState<Boolean>)
 
