@@ -49,7 +49,7 @@ class CoreTest {
     fun mangalaCaptureAndSkip() {
         val c = IntArray(14); c[0] = 1; c[11] = 3
         mgSow(c, 0, 1)
-        assertEquals(1, c[1])                          // karşı 11 değil 1'in karşısı 11: 12-1=11 → alınır
+        assertEquals(0, c[1])                          // 1'in karşısı 11: ikisi de hazineye alınır
         assertEquals(4, c[6])
         val d = IntArray(14); d[5] = 9
         mgSow(d, 5, 1)
