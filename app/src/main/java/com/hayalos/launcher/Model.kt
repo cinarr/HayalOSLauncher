@@ -110,6 +110,10 @@ class Cfg(private val p: SharedPreferences) {
     val sportsLeague = mutableIntStateOf(p.getInt("sportsLeague", 0))
     val wpPerTheme = mutableStateOf(p.getBoolean("wpPerTheme", false))
     val autoUpdate = mutableStateOf(p.getBoolean("autoUpdate", true))
+    val wpDaily = mutableStateOf(p.getBoolean("wpDaily", false))
+    var wpDailyDay: Long
+        get() = p.getLong("wpDailyDay", -1L)
+        set(v) { p.edit().putLong("wpDailyDay", v).apply() }
     var updSeen: String
         get() = p.getString("updSeen", "") ?: ""
         set(v) { p.edit().putString("updSeen", v).apply() }
@@ -196,7 +200,7 @@ class Cfg(private val p: SharedPreferences) {
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""
         dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
         wNews.value = true; wFx.value = true; wContinue.value = true; newsSrc.intValue = 0; safe.intValue = 0; dockStyleO.intValue = 0; dockGlow.value = false
-        customRss.value = ""; wVideo.value = false; wSports.value = true; focusGlow.value = true; wxScene.value = false; themeMem.value = true; wpBlurLvl.intValue = 0; frameStyle.intValue = 0; frameMat.intValue = 0; autoUpdate.value = true; sportsLeague.intValue = 0; wpPerTheme.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
+        customRss.value = ""; wVideo.value = false; wSports.value = true; focusGlow.value = true; wxScene.value = false; themeMem.value = true; wpBlurLvl.intValue = 0; frameStyle.intValue = 0; frameMat.intValue = 0; autoUpdate.value = true; wpDaily.value = false; sportsLeague.intValue = 0; wpPerTheme.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
         iconStyle.intValue = 0; iconBg.intValue = 0; iconScale.intValue = 1; wpOn.value = true; wpDim.intValue = 1; wpBlur.value = false; wpFit.value = false
     }
 }

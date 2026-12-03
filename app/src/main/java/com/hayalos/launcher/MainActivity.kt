@@ -139,6 +139,20 @@ fun HayalApp(homeSignal: Int) {
         }
     }
 
+    // Günlük duvar kâğıdı: gün değişince çerçeve fotoğraflarından sıradaki uygulanır
+    LaunchedEffect(cfg.wpDaily.value, profId) {
+        while (cfg.wpDaily.value) {
+            awaitFg()
+            val day = System.currentTimeMillis() / 86_400_000L
+            if (cfg.wpDailyDay != day) {
+                val key = wpKey(cfg, profId, Themes[cfg.theme.intValue.coerceIn(0, Themes.size - 1)].id)
+                withContext(Dispatchers.IO) { Wp.applyDaily(ctx, key, day) }
+                cfg.wpDailyDay = day
+            }
+            delay(30 * 60_000L)
+        }
+    }
+
     // Canlı veriler (tasarruf profilinde daha seyrek yoklanır)
     val pollMs = if (cfg.perf.intValue == 1) 15_000L else 5_000L
     LaunchedEffect(pollMs) {

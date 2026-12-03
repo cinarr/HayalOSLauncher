@@ -55,4 +55,11 @@ class CoreTest {
         mgSow(d, 5, 1)
         assertEquals(0, d[13])                         // rakip hazinesi atlanır
     }
+
+    @org.junit.Test
+    fun dailyIndexCycles() {
+        assertEquals(-1, dailyIndex(0, 100))
+        assertEquals(0, dailyIndex(3, 3))
+        assertEquals(1, dailyIndex(3, 4))
+    }
 }

@@ -61,6 +61,14 @@ object Wp {
     fun importUri(ctx: Context, prof: String, uri: Uri) = save(ctx, prof) { ctx.contentResolver.openInputStream(uri) }
     fun importInbox(ctx: Context, prof: String): Boolean = inbox(ctx).let { f -> f.exists() && save(ctx, prof) { f.inputStream() } }
     fun clear(ctx: Context, prof: String) { file(ctx, prof).delete(); version++ }
+
+    /** Çerçeve fotoğraflarından günün fotoğrafını duvar kâğıdı yapar. Fotoğraf yoksa false döner. */
+    fun applyDaily(ctx: Context, prof: String, epochDay: Long): Boolean {
+        val files = Frame.dir(ctx).listFiles()?.filter { it.name.endsWith(".jpg") }?.sortedBy { it.name } ?: return false
+        val i = dailyIndex(files.size, epochDay)
+        if (i < 0) return false
+        return save(ctx, prof) { files[i].inputStream() }
+    }
     fun has(ctx: Context, prof: String) = file(ctx, prof).exists()
 }
 
@@ -85,6 +93,10 @@ fun WallpaperPage(ui: UiCtx, onBack: () -> Unit) {
         SRow("Karartma", "Yazıların okunması için görselin üstüne koyu katman", dimN[c.wpDim.intValue.coerceIn(0, 3)]) { c.cycle("wpDim", c.wpDim, 4) },
         SRow("Bulanıklaştırma", if (Build.VERSION.SDK_INT >= 31) "4 seviye" else "Android 12 ve üstü gerekir; bu cihazda uygulanmaz", listOf("Kapalı", "Hafif", "Orta", "Güçlü")[c.wpBlurLvl.intValue.coerceIn(0, 3)]) { c.cycle("wpBlurLvl", c.wpBlurLvl, 4) },
         SRow("Ölçekleme", "Ekranı doldur (kırp) veya tamamını göster", if (c.wpFit.value) "Sığdır" else "Doldur") { c.flip("wpFit", c.wpFit) },
+        SRow("Günlük duvar kâğıdı", if (Frame.count(ctx) == 0) "Önce Fotoğraf çerçevesine fotoğraf ekle" else "Her gün çerçevedeki fotoğraflardan biri sırayla uygulanır", onOff(c.wpDaily.value)) {
+            if (Frame.count(ctx) == 0) Toast.makeText(ctx, "Çerçevede fotoğraf yok", Toast.LENGTH_SHORT).show()
+            else { c.flip("wpDaily", c.wpDaily); c.wpDailyDay = -1L; if (c.wpDaily.value) Wp.applyDaily(ctx, prof, System.currentTimeMillis() / 86_400_000L).also { c.wpDailyDay = System.currentTimeMillis() / 86_400_000L } }
+        },
         SRow("Tema bazlı duvar kâğıdı", "Her tema için ayrı görsel saklanır", onOff(c.wpPerTheme.value)) { c.flip("wpPerTheme", c.wpPerTheme) },
         SRow("Varsayılan arka plana dön", "Kayıtlı görseli siler", "Sıfırla") { Wp.clear(ctx, prof); Toast.makeText(ctx, "Tema arka planına dönüldü", Toast.LENGTH_SHORT).show() }
     )
@@ -188,3 +200,6 @@ fun TextEditDialog(title: String, hint: String, initial: String, onSave: (String
         }
     }
 }
+
+/** Günlük duvar kâğıdı için fotoğraf sırası; fotoğraf yoksa -1. */
+fun dailyIndex(count: Int, epochDay: Long): Int = if (count <= 0) -1 else Math.floorMod(epochDay, count.toLong()).toInt()
