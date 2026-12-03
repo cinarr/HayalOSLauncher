@@ -51,24 +51,18 @@ class Cfg(private val p: SharedPreferences) {
     val showStats = mutableStateOf(p.getBoolean("showStats", true))
     val favFirst = mutableStateOf(p.getBoolean("favFirst", true))
     init {
-        // v5.6: tema listesi değişti. Eski dizin, eski kimliğe, oradan yeni dizine çevrilir.
-        if (!p.contains("themeMig")) {
-            val old = listOf("cosmic", "obsidian", "cyber", "quantum", "nebula", "aurora", "sunset", "ocean", "crimson", "sakura", "tvos", "graphite")
-            val repl = mapOf("quantum" to "tvos", "nebula" to "gtv", "sunset" to "firetv", "sakura" to "webos", "graphite" to "tizen")
-            val id = old.getOrNull(p.getInt("theme", 0)) ?: "cosmic"
-            val ni = Themes.indexOfFirst { it.id == (repl[id] ?: id) }.coerceAtLeast(0)
-            p.edit().putInt("theme", ni).putBoolean("themeMig", true).apply()
-        }
-    }
-
-    init {
-        // v5.7: Obsidian, Cyber ve Crimson kaldırıldı; eski dizin kimliğe çevrilip yenisine taşınır.
-        if (!p.contains("themeMig2")) {
-            val old = listOf("gtv", "tizen", "webos", "tvos", "firetv", "cosmic", "obsidian", "cyber", "aurora", "ocean", "crimson")
-            val repl = mapOf("obsidian" to "tvos", "cyber" to "webos", "crimson" to "firetv")
-            val id = old.getOrNull(p.getInt("theme", 0)) ?: "cosmic"
-            val ni = Themes.indexOfFirst { it.id == (repl[id] ?: id) }.coerceAtLeast(0)
-            p.edit().putInt("theme", ni).putBoolean("themeMig2", true).apply()
+        // v6.0: tema = ana ekran stili (5) × renk teması (5). Eski tek dizin, yeni birleşime çevrilir.
+        if (!p.contains("themeMig3")) {
+            val old = when {
+                p.contains("themeMig2") -> listOf("gtv", "tizen", "webos", "tvos", "firetv", "cosmic", "aurora", "ocean")
+                p.contains("themeMig") -> listOf("gtv", "tizen", "webos", "tvos", "firetv", "cosmic", "obsidian", "cyber", "aurora", "ocean", "crimson")
+                else -> listOf("cosmic", "obsidian", "cyber", "quantum", "nebula", "aurora", "sunset", "ocean", "crimson", "sakura", "tvos", "graphite")
+            }
+            val map = mapOf("gtv" to (0 to 0), "tizen" to (1 to 0), "webos" to (2 to 0), "tvos" to (3 to 0), "firetv" to (4 to 0), "cosmic" to (1 to 0), "aurora" to (0 to 1),
+                "ocean" to (2 to 2), "obsidian" to (3 to 3), "cyber" to (2 to 0), "crimson" to (4 to 4), "quantum" to (3 to 0), "nebula" to (0 to 0), "sunset" to (4 to 4),
+                "sakura" to (2 to 4), "graphite" to (1 to 3))
+            val (l, c) = map[old.getOrNull(p.getInt("theme", 0)) ?: "cosmic"] ?: (0 to 0)
+            p.edit().putInt("theme", l * 5 + c).putBoolean("themeMig3", true).apply()
         }
     }
 
@@ -151,7 +145,9 @@ class Cfg(private val p: SharedPreferences) {
     fun setInt(key: String, s: MutableIntState, v: Int) { s.intValue = v; p.edit().putInt(key, v).apply() }
     fun setBool(key: String, s: MutableState<Boolean>, v: Boolean) { s.value = v; p.edit().putBoolean(key, v).apply() }
 
-    private fun themeIdx(id: String) = Themes.indexOfFirst { it.id == id }.coerceAtLeast(0)
+    private fun themeIdx(id: String) = Themes.indexOfFirst { it.layout == id }.coerceAtLeast(0)
+    fun nextPalette() { val t = theme.intValue; setInt("theme", theme, (t / 5) * 5 + (t % 5 + 1) % 5) }
+    fun nextLayout() { val t = theme.intValue; setInt("theme", theme, ((t / 5 + 1) % 5) * 5 + t % 5) }
 
     /** Akıllı sahne: tema, animasyon ve widget görünürlüğünü birlikte ayarlar. */
     fun applyPreset(id: String) {

@@ -174,7 +174,7 @@ fun QuickSettingsDialog(ui: UiCtx, onDismiss: () -> Unit) {
                     QTile("Bildirimler", ui.live.notifCount.toString() + " bildirim", Icons.Rounded.Notifications, ui.live.notifCount > 0, Modifier.weight(1f).fillMaxSize()) { go { ui.go("notif") } }
                 }
                 Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    QTile("Tema", LocalTheme.current.title.lowercase().replaceFirstChar { it.uppercase() }, Icons.Rounded.Palette, false, Modifier.weight(1f).fillMaxSize()) { ui.cfg.cycle("theme", ui.cfg.theme, Themes.size) }
+                    QTile("Renk teması", paletteTitle(LocalTheme.current).lowercase().replaceFirstChar { it.uppercase() }, Icons.Rounded.Palette, false, Modifier.weight(1f).fillMaxSize()) { ui.cfg.nextPalette() }
                     QTile("Ayarlar", "Tüm HayalOS ayarları", Icons.Rounded.Settings, false, Modifier.weight(1f).fillMaxSize()) { go { ui.go("settings") } }
                 }
                 GlassButton("Tüm kontrol merkezi", Icons.Rounded.Dashboard, Modifier.fillMaxWidth()) { go { ui.go("control") } }

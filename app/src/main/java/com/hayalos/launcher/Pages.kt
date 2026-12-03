@@ -438,7 +438,7 @@ fun ControlCenterPage(ui: UiCtx, onBack: () -> Unit) {
             Triple("Uygulama yönetimi", "Android uygulamaları", Icons.Rounded.Apps to { ui.system(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS) }),
             Triple("Depolama", s.storageText, Icons.Rounded.Storage to { ui.system(Settings.ACTION_INTERNAL_STORAGE_SETTINGS) }),
             Triple("Ekran koruyucu", "Sistem ayarı", Icons.Rounded.Dashboard to { ui.system("android.settings.DREAM_SETTINGS") }),
-            Triple("Tema değiştir", LocalTheme.current.title, Icons.Rounded.Dashboard to { ui.cfg.cycle("theme", ui.cfg.theme, Themes.size) }),
+            Triple("Renk teması", paletteTitle(LocalTheme.current), Icons.Rounded.Dashboard to { ui.cfg.nextPalette() }),
             Triple("Bildirimler", ui.live.notifCount.toString() + " bildirim", Icons.Rounded.Notifications to { ui.go("notif") }),
             Triple("Orbit", "Dairesel gezinme", Icons.Rounded.Dashboard to { ui.go("orbit") }),
             Triple("Android ayarları", "Tüm sistem ayarları", Icons.Rounded.Settings to { ui.system(Settings.ACTION_SETTINGS) })
@@ -589,7 +589,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Varsayılan görünüm", "Cosmic Infinity ve tüm widget'lar açık", "Uygula") { c.applyPreset("default") }
         )
         "Genel" -> listOf(
-            SRow("Tema", Themes[c.theme.intValue.coerceIn(0, Themes.size - 1)].tagline, Themes[c.theme.intValue.coerceIn(0, Themes.size - 1)].title) { c.cycle("theme", c.theme, Themes.size) },
+            SRow("Ana ekran stili", LayoutStyles.first { it.id == LocalTheme.current.layout }.tagline, layoutTitle(LocalTheme.current)) { c.nextLayout() },
+            SRow("Renk teması", "Renkler, cam yüzey ve arka plan", paletteTitle(LocalTheme.current)) { c.nextPalette() },
             SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) },
             SRow("24 saat biçimi", "Kapalıyken 12 saat", onOff(c.clock24.value)) { c.flip("clock24", c.clock24) },
             SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
@@ -630,7 +631,6 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Simge biçimi", "Dock simgelerinin çerçeve şekli", dockIconN[c.dockIcon.intValue.coerceIn(0, 3)]) { c.cycle("dockIcon", c.dockIcon, 4) },
             SRow("Dock arka planı", "Tema, şeffaf veya koyu zemin", dockBgN[c.dockBg.intValue.coerceIn(0, 2)]) { c.cycle("dockBg", c.dockBg, 3) },
             SRow("Dock etiketleri", "Simgelerin altında uygulama adı", onOff(c.dockLabels.value)) { c.flip("dockLabels", c.dockLabels) },
-            SRow("Dikey dock", "Yalnızca Midnight Ocean temasında kullanılır", if (Themes[c.theme.intValue.coerceIn(0, Themes.size - 1)].id == "ocean") "Aktif" else "Temada yok") {}
         )
         "Orbit" -> listOf(
             SRow("Yörüngede görünen", "Aynı anda görünen uygulama", countN[c.orbitCount.intValue.coerceIn(0, 2)]) { c.cycle("orbitCount", c.orbitCount, 3) },

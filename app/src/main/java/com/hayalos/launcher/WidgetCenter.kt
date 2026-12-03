@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Hangi temanın hangi widget'ı gösterdiğini belirtir (Layouts.kt'deki düzenlerden çıkarılmıştır). */
-val ThemeWidgets: Map<String, Set<String>> = mapOf("cosmic" to setOf("wClock", "wDock", "wFav", "wMedia", "wPrayer", "wQuick", "wRecent", "wSystem", "wWeather"), "aurora" to setOf("wCalendar", "wClock", "wDock", "wFav", "wMedia", "wNews", "wNote", "wPrayer", "wRecent", "wSystem", "wTimer", "wWeather", "wWorld"), "ocean" to setOf("wAnalog", "wClock", "wContinue", "wDock", "wFav", "wFrame", "wMedia", "wPrayer", "wRecent", "wSystem", "wTimer", "wWeather", "wWorld"), "gtv" to setOf("wClock", "wContinue", "wFav", "wFx", "wMedia", "wNews", "wSports", "wWeather"), "tizen" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews"), "webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"), "tvos" to setOf("wClock", "wContinue", "wFav", "wFx", "wSports"), "firetv" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews", "wSports"))
+val ThemeWidgets: Map<String, Set<String>> = mapOf("gtv" to setOf("wClock", "wContinue", "wFav", "wFx", "wMedia", "wNews", "wSports", "wWeather"), "tizen" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews"), "webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"), "tvos" to setOf("wClock", "wContinue", "wFav", "wFx", "wSports"), "firetv" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews", "wSports"))
 
 private class WDef(val key: String, val title: String, val desc: String, val cat: String, val st: MutableState<Boolean>)
 
@@ -83,7 +83,7 @@ private fun ExtraRow(r: SRow) {
 fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
     val c = ui.cfg
     val theme = Themes[c.theme.intValue.coerceIn(0, Themes.size - 1)]
-    val inTheme = ThemeWidgets[theme.id] ?: emptySet()
+    val inTheme = ThemeWidgets[theme.layout] ?: emptySet()
     val defs = listOf(
         WDef("wClock", "Dijital saat", "Saat ve tarih", "Zaman", c.wClock),
         WDef("wAnalog", "Analog saat", "Akrep ve yelkovanlı saat", "Zaman", c.wAnalog),
@@ -126,7 +126,7 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
         if (cat == 0 || cat == 6) add(SRow("Notu düzenle", "Ana ekran notu", "Düzenle") { ui.editNote() })
     }
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Widget merkezi", theme.title + " teması • " + onCount + "/" + defs.size + " widget açık • kartlara OK ile aç/kapat", onBack)
+        PageHeader("Widget merkezi", theme.title + " • " + onCount + "/" + defs.size + " widget açık • kartlara OK ile aç/kapat", onBack)
         Row(Modifier.fillMaxSize()) {
             Column(Modifier.width(190.dp).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 cats.forEachIndexed { i, n -> GlassButton(n, Icons.Rounded.Dashboard, Modifier.fillMaxWidth(), selected = cat == i) { cat = i } }

@@ -70,37 +70,43 @@ data class AppTheme(
     val dockPill: Boolean,
     val light: Boolean = false,
     val tile: Int = 0,
-    val dockStyle: Int = 0
+    val dockStyle: Int = 0,
+    val layout: String = "gtv",
+    val bg: String = "cosmic"
 ) {
     fun shape(extra: Dp = 0.dp): Shape = if (cut) CutCornerShape(corner + extra) else RoundedCornerShape(corner + extra)
 }
 
-val Themes = listOf(
-    AppTheme("gtv", "GOOGLE TV", "Sana özel: geniş kapak, sekmeler ve uygulama rafı",
-        Hues("Gtv", Color(0xFF8AB4F8), Color(0xFFC58AF9), Color(0xFF81C995)),
-        Color(0xCC2A2D33), Color(0x33FFFFFF), Color(0x14FFFFFF), 22.dp, false, FontWeight.Normal, true, false, 0, 0),
-    AppTheme("tizen", "SMART HUB", "Büyük önizleme alanı ve alt ana çubuk",
-        Hues("Tizen", Color(0xFF3E91FF), Color(0xFF1428A0), Color(0xFF7FD1FF)),
-        Color(0xB30B1020), Color(0x33FFFFFF), Color(0x11FFFFFF), 14.dp, false, FontWeight.Light, true, false, 0, 4),
-    AppTheme("webos", "WEBOS", "Hızlı kartlar, kapak ve geniş başlatıcı çubuğu",
-        Hues("Webos", Color(0xFFFF5C9A), Color(0xFF7C4DFF), Color(0xFFFFB84D)),
-        Color(0x88301248), Color(0x44FF5C9A), Color(0x187C4DFF), 20.dp, false, FontWeight.SemiBold, true, false, 0, 0),
-    AppTheme("tvos", "TVOS", "Üstte uygulama sırası, altta geniş raf",
-        Hues("Tvos", Color(0xFFFFFFFF), Color(0xFFAEAEB2), Color(0xFF0A84FF)),
-        Color(0x33FFFFFF), Color(0x44FFFFFF), Color(0x11FFFFFF), 26.dp, false, FontWeight.Medium, true, false, 0, 0),
-    AppTheme("firetv", "FIRE TV", "Üst sekmeler, kapak ve içerik rafları",
-        Hues("Fire", Color(0xFF00A8E1), Color(0xFF1A98FF), Color(0xFFFF9900)),
-        Color(0xCC1B2530), Color(0x3300A8E1), Color(0x11FFFFFF), 12.dp, false, FontWeight.Bold, true, false, 0, 4),
-    AppTheme("cosmic", "COSMIC INFINITY", "Derin uzay, holografik kartlar",
-        Hues("Cosmic", Color(0xFF31DDF3), Color(0xFF8654FF), Color(0xFF377BFF)),
-        Color(0xAA0B1530), Color(0x8831DDF3), Color(0x888654FF), 22.dp, false, FontWeight.Bold, true, false, 0, 0),
-    AppTheme("aurora", "AURORA", "Kuzey ışıkları, zümrüt ve turkuaz",
-        Hues("Aurora", Color(0xFF4DFFB0), Color(0xFF3AD1FF), Color(0xFFA97BFF)),
-        Color(0x99082028), Color(0x884DFFB0), Color(0x443AD1FF), 30.dp, false, FontWeight.Light, true, false, 0, 2),
-    AppTheme("ocean", "MIDNIGHT OCEAN", "Derin okyanus, dalgalar ve dikey dock",
-        Hues("Ocean", Color(0xFF3DDCFF), Color(0xFF2F7BFF), Color(0xFF35F2C2)),
-        Color(0x99082246), Color(0x883DDCFF), Color(0x442F7BFF), 20.dp, false, FontWeight.Medium, true, false, 1, 4),
+/** Ana ekran stili: yerleşim, köşe, dock ve yazı karakteri. Renkten bağımsızdır. */
+data class LayoutStyle(val id: String, val title: String, val tagline: String, val corner: Dp, val clockWeight: FontWeight, val dockStyle: Int)
+
+val LayoutStyles = listOf(
+    LayoutStyle("gtv", "KEŞFET", "Sekmeler, geniş kapak ve uygulama rafı", 22.dp, FontWeight.Normal, 0),
+    LayoutStyle("tizen", "MERKEZ", "Büyük saat sahnesi ve alt ana çubuk", 14.dp, FontWeight.Light, 4),
+    LayoutStyle("webos", "ŞERİT", "Hızlı kartlar ve geniş başlatıcı şeridi", 20.dp, FontWeight.SemiBold, 0),
+    LayoutStyle("tvos", "VİTRİN", "Üstte uygulama sırası, altta geniş raf", 26.dp, FontWeight.Medium, 0),
+    LayoutStyle("firetv", "SAHNE", "Üst sekmeler, kapak ve içerik rafları", 12.dp, FontWeight.Bold, 4)
 )
+
+/** Renk teması: renkler, cam yüzey ve arka plan. Yerleşimden bağımsızdır. */
+data class Palette(val id: String, val title: String, val hues: Hues, val panelFill: Color, val border1: Color, val border2: Color)
+
+val Palettes = listOf(
+    Palette("cosmic", "COSMIC", Hues("Cosmic", Color(0xFF31DDF3), Color(0xFF8654FF), Color(0xFF377BFF)), Color(0xAA0B1530), Color(0x8831DDF3), Color(0x888654FF)),
+    Palette("aurora", "AURORA", Hues("Aurora", Color(0xFF4DFFB0), Color(0xFF3AD1FF), Color(0xFFA97BFF)), Color(0x99082028), Color(0x884DFFB0), Color(0x443AD1FF)),
+    Palette("ocean", "OKYANUS", Hues("Ocean", Color(0xFF3DDCFF), Color(0xFF2F7BFF), Color(0xFF35F2C2)), Color(0x99082246), Color(0x883DDCFF), Color(0x442F7BFF)),
+    Palette("obsidian", "OBSİDYEN", Hues("Obsidian", Color(0xFFE6C068), Color(0xFFB8860B), Color(0xFFFFE9A8)), Color(0xCC0A0A0A), Color(0x66E6C068), Color(0x22E6C068)),
+    Palette("sunset", "GÜN BATIMI", Hues("Sunset", Color(0xFFFF8A5B), Color(0xFFFF4D8D), Color(0xFFFFC857)), Color(0xAA2A1028), Color(0x66FF8A5B), Color(0x22FF4D8D))
+)
+
+/** 5 stil × 5 renk = 25 birleşim. Dizin = stil * 5 + renk. */
+val Themes: List<AppTheme> = LayoutStyles.flatMap { l ->
+    Palettes.map { p ->
+        AppTheme(l.id + "_" + p.id, l.title + " • " + p.title, l.tagline, p.hues, p.panelFill, p.border1, p.border2, l.corner, false, l.clockWeight, true, false, 0, l.dockStyle, l.id, p.id)
+    }
+}
+fun paletteTitle(t: AppTheme) = Palettes.firstOrNull { it.id == t.bg }?.title ?: ""
+fun layoutTitle(t: AppTheme) = LayoutStyles.firstOrNull { it.id == t.layout }?.title ?: ""
 
 val LocalTheme = compositionLocalOf { Themes[0] }
 val LocalGlass = compositionLocalOf { 1f }
@@ -209,29 +215,17 @@ fun ThemeBackground(theme: AppTheme, animate: Boolean) {
     Canvas(Modifier.fillMaxSize()) {
         val t = if (animate) tAnim.value else 0.8f
         val w = size.width; val hh = size.height
-        when (theme.id) {
-            "gtv" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF121317), Color(0xFF1B1D22))))
-                blob(h.a, w * 0.9f, -hh * 0.1f, w * 0.5f, 0.18f)
-                blob(h.b, w * 0.05f, hh * 1.0f, w * 0.5f, 0.10f)
+        when (theme.bg) {
+            "obsidian" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF0B0A08))))
+                blob(h.a, w * (0.8f + 0.02f * sin(t)), -hh * 0.15f, w * 0.5f, 0.10f)
+                blob(h.b, w * 0.1f, hh * 1.1f, w * 0.45f, 0.08f)
             }
-            "tizen" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF050816), Color(0xFF0B1B45), Color(0xFF04060F))))
-                blob(h.a, w * (0.85f + 0.02f * sin(t)), hh * 0.1f, w * 0.5f, 0.22f)
-                blob(h.b, w * 0.1f, hh * 0.9f, w * 0.45f, 0.18f)
-            }
-            "webos" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF1A0F2E), Color(0xFF2B1650), Color(0xFF12091F))))
-                blob(h.a, w * (0.2f + 0.03f * sin(t)), hh * 0.1f, w * 0.5f, 0.22f)
-                blob(h.b, w * 0.85f, hh * 0.8f, w * 0.5f, 0.24f)
-            }
-            "tvos" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF000000), Color(0xFF1C1C1E))))
-                blob(Color(0xFFFFFFFF), w * 0.5f, -hh * 0.2f, w * 0.7f, 0.06f)
-            }
-            "firetv" -> {
-                drawRect(Brush.verticalGradient(listOf(Color(0xFF0F171E), Color(0xFF0B1118))))
-                blob(h.a, w * 0.85f, -hh * 0.1f, w * 0.55f, 0.14f)
+            "sunset" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF1A0B2E), Color(0xFF4A1942), Color(0xFF7A2E3A))))
+                blob(h.c, w * (0.5f + 0.05f * sin(t)), hh * 1.05f, w * 0.7f, 0.35f)
+                blob(h.b, w * 0.15f, hh * 0.2f, w * 0.45f, 0.18f)
+                blob(h.a, w * 0.9f, hh * 0.5f, w * 0.4f, 0.14f)
             }
             "aurora" -> {
                 drawRect(Brush.verticalGradient(listOf(Color(0xFF020A10), Color(0xFF06222A), Color(0xFF04141C))))

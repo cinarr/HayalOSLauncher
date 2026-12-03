@@ -3,11 +3,13 @@
 
 Kotlin + Jetpack Compose · minSdk 26 · paket: `com.hayalos.launcher`
 
-## 8 tema
-Gerçek TV arayüzlerinden esinlenen 5 tema: **GOOGLE TV**, **SMART HUB** (Samsung), **WEBOS** (LG), **TVOS** (Apple), **FIRE TV** (Amazon). Ayrıca: COSMIC INFINITY · AURORA · MIDNIGHT OCEAN (dikey dock).
-Kaldırılanlar: Quantum, Nebula, Sunset, Sakura, TV PRO, TV Graphite, Obsidian, Cyber, Crimson (yeni widget'ları gösteremeyen ve en az özellikli temalar; kayıtlı tema otomatik en yakın yenisine taşınır).
-Yan menü yoktur; tüm gezinme Ayarlar → Menü bölümündedir.
-Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
+## 5 ana ekran stili × 5 renk teması
+Ana ekran stili ve renk teması birbirinden bağımsızdır (toplam 25 birleşim).
+- **Stiller:** KEŞFET, MERKEZ, ŞERİT, VİTRİN, SAHNE (düzen, köşe yuvarlaklığı, saat ve dock biçimi)
+- **Renk temaları:** COSMIC, AURORA, OKYANUS, OBSİDYEN, GÜN BATIMI (arka plan ve renk paleti)
+Eski kayıtlı temalar otomatik olarak en yakın stil + renge taşınır.
+
+Stil: Ayarlar → Genel → Ana ekran stili (CH+/CH− de değiştirir). Renk: Renk teması (üst çubuk düğmesi, hızlı ayarlar, kontrol merkezi).
 
 ## Gerçek çalışan özellikler
 - Ana ekran widget'ları: saat/tarih, **hava durumu** (Open-Meteo, internet gerekir), **namaz vakitleri** (çevrimdışı astronomik hesap, 24 şehir), sistem durumu (RAM/depolama/pil/ağ), **şu an çalan medya** (MediaSession + oynat/duraklat/önceki/sonraki), son uygulamalar, favoriler, hızlı erişim, durum simgeleri (Wi‑Fi, Bluetooth, USB, pil, bildirim sayacı)
@@ -38,7 +40,7 @@ Tema: Ayarlar → Genel, kontrol merkezi veya üst çubuktaki tema düğmesi.
 - **TV güvenli alanı** ayarı, **Performance Lab** (RAM grafiği, açılış süreleri, yığın belleği), **TV Input Manager** (cihazın bildirdiği girişler), **Update Center** (GitHub sürüm denetimi; kurulumu Android onaylar), **Güvenlik (ADB)** sekmesi (salt okunur durum + sistem ekranlarına kısayol)
 
 ## Yapılmayanlar (bilinçli)
-Plex/Jellyfin/Kodi/Home Assistant bağlantıları (sunucu olmadan doğrulanamadığı için), 74 ayrı ana ekran stili, gerçek canlı skorlar (ücretli API gerekir), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), simge paketleri.
+Plex/Jellyfin/Kodi/Home Assistant bağlantıları (sunucu olmadan doğrulanamadığı için), gerçek canlı skorlar (ücretli API gerekir), sürükle-bırak widget düzeni (düzenler temaya özgü sabittir), Room/DataStore geçişi (mevcut kullanıcı verisini riske atmamak için SharedPreferences korundu), simge paketleri.
 
 ## Derleme
 GitHub Actions her `main` push'unda debug APK üretir: Actions → HayalOS Android APK → Artifacts.
