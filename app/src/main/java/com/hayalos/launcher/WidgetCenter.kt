@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /** Hangi temanın hangi widget'ı gösterdiğini belirtir (Layouts.kt'deki düzenlerden çıkarılmıştır). */
-val ThemeWidgets: Map<String, Set<String>> = mapOf("gtv" to setOf("wClock", "wContinue", "wFav", "wFx", "wMedia", "wNews", "wSports", "wWeather"), "tizen" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews"), "webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"), "tvos" to setOf("wClock", "wContinue", "wFav", "wFx", "wSports"), "firetv" to setOf("wClock", "wContinue", "wFrame", "wFx", "wMedia", "wNews", "wSports"))
+val ThemeWidgets: Map<String, Set<String>> = mapOf("gtv" to setOf("wClock", "wContent", "wContinue", "wFav", "wFx", "wMedia", "wNews", "wSports", "wWeather"), "tizen" to setOf("wClock", "wContent", "wContinue", "wFrame", "wFx", "wMedia", "wNews"), "webos" to setOf("wClock", "wFx", "wNews", "wPrayer", "wWeather"), "tvos" to setOf("wClock", "wContent", "wContinue", "wFav", "wFx", "wSports"), "firetv" to setOf("wClock", "wContent", "wContinue", "wFrame", "wFx", "wMedia", "wNews", "wSports"))
 
 private class WDef(val key: String, val title: String, val desc: String, val cat: String, val st: MutableState<Boolean>)
 
@@ -97,6 +97,7 @@ fun WidgetStudioPage(ui: UiCtx, onBack: () -> Unit) {
         WDef("wDock", "Dock", "Alt uygulama çubuğu", "Sistem", c.wDock),
         WDef("wMedia", "Medya oynatıcı", "Çalan içerik ve kontroller", "Medya", c.wMedia),
         WDef("wFrame", "Fotoğraf çerçevesi", "Kendi fotoğraf veya videon", "Medya", c.wFrame),
+        WDef("wContent", "İçerik önerileri", "Film, dizi ve kanal kartları (Android TV önerileri)", "Medya", c.wContent),
         WDef("wContinue", "Devam et", "Son açtığın video ve müzik", "Medya", c.wContinue),
         WDef("wNews", "Haber akışı", "RSS başlıkları", "Haber ve finans", c.wNews),
         WDef("wFx", "Döviz kurları", "USD, EUR, GBP", "Haber ve finans", c.wFx),

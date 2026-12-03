@@ -45,3 +45,7 @@ Plex/Jellyfin/Kodi/Home Assistant bağlantıları (sunucu olmadan doğrulanamad�
 ## Derleme
 GitHub Actions her `main` push'unda debug APK üretir: Actions → HayalOS Android APK → Artifacts.
 Yerelde: JDK 17, Android SDK 35, Gradle 8.9 → `gradle assembleDebug`.
+
+
+## v6.5 — İçerik önerileri
+Ana ekranda Android TV'nin "Sıradaki" ve önizleme içeriklerini (film, dizi, kanal) hareketli afiş kartlarıyla gösteren **İçerik önerileri** şeridi. Veri uygulamaların sisteme verdiği öneriler olduğundan, Android bu okuma iznini yalnızca varsayılan ana ekrana verebilir; izin yoksa şerit bunu açıkça yazar, sahte içerik göstermez. Afişler yalnızca HTTPS veya sistem içeriğinden alınır. Widget Merkezi'nden kapatılabilir.

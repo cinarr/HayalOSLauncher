@@ -161,6 +161,7 @@ private fun GtvHome(ui: UiCtx) {
             items(ui.dock, key = { it.pkg }) { AppTile(it, ui, 56.dp) }
             item { GlassButton("Tümü", Icons.Rounded.Apps) { ui.goApps("Tümü") } }
         }
+        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
         Row(Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 34.dp)
             if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1f).fillMaxHeight())
@@ -189,6 +190,7 @@ private fun TizenHome(ui: UiCtx) {
                 }
             }
         }
+        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
         Row(Modifier.fillMaxWidth().height(88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wNews.value) NewsPanel(ui, Modifier.weight(1.4f).fillMaxHeight())
             if (c.wFx.value) FxPanel(ui, Modifier.weight(1f).fillMaxHeight())
@@ -250,6 +252,7 @@ private fun TvosHome(ui: UiCtx) {
             items(appList(ui), key = { it.pkg }) { WideAppCard(it, ui, 132.dp, 80.dp) }
         }
         HeroCard(Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFF48484A), Color(0xFF2C2C2E), Color(0xFF111113))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.go("cards") }
+        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
         Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 34.dp)
             if (c.wContinue.value) ContinuePanel(ui, Modifier.weight(1f).fillMaxHeight())
@@ -272,6 +275,7 @@ private fun FireHome(ui: UiCtx) {
         }
         HeroCard(Modifier.fillMaxWidth().weight(1f), Brush.horizontalGradient(listOf(Color(0xFF0B3C5D), Color(0xFF0A6FA0), Color(0xFF0F171E))), greeting(), heroSub(ui), "HAYALOS") { ui.goApps("Tümü") }
         Text("Sıradaki", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp))
         Row(Modifier.fillMaxWidth().height(88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wNews.value) NewsPanel(ui, Modifier.weight(1.5f).fillMaxHeight())
             if (c.wSports.value) SportsPanel(ui, Modifier.weight(1.2f).fillMaxHeight())
