@@ -1,6 +1,8 @@
 package com.hayalos.launcher
 
 import android.app.Activity
+import android.content.Intent
+import androidx.compose.material.icons.rounded.Mic
 import android.content.Context
 import android.content.ContextWrapper
 import android.media.AudioManager
@@ -319,8 +321,15 @@ fun SearchPage(ui: UiCtx, apps: List<TvApp>, onBack: () -> Unit) {
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(150); try { fr.requestFocus() } catch (_: Exception) {} }
     val results = if (q.isBlank()) apps else apps.filter { it.label.contains(q, ignoreCase = true) }
+    val ctxS = LocalContext.current
+    val tv = rememberTvItems()
+    val contentHits = remember(q, tv) { if (q.isBlank()) emptyList() else (tv ?: emptyList()).filter { it.title.contains(q, ignoreCase = true) }.take(20) }
+    val appBy = remember(apps) { apps.associateBy { it.pkg } }
+    val voice = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { r ->
+        r.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { q = it }
+    }
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Ara", "Uygulama adını yaz", onBack)
+        PageHeader("Ara", "Uygulama veya içerik adını yaz ya da söyle", onBack)
         OutlinedTextField(
             value = q, onValueChange = { q = it }, singleLine = true,
             modifier = Modifier.fillMaxWidth(0.6f).focusRequester(fr),
@@ -333,8 +342,22 @@ fun SearchPage(ui: UiCtx, apps: List<TvApp>, onBack: () -> Unit) {
                 focusedLeadingIconColor = h.a, unfocusedLeadingIconColor = Ink.muted
             )
         )
-        Spacer(Modifier.height(12.dp))
-        if (results.isEmpty()) Text("Sonuç yok.", color = Ink.muted)
+        Spacer(Modifier.height(8.dp))
+        GlassButton("Sesle ara", Icons.Rounded.Mic) {
+            try {
+                voice.launch(Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "tr-TR"))
+            } catch (_: Exception) { Toast.makeText(ctxS, "Bu cihazda sesli arama bileşeni yok", Toast.LENGTH_LONG).show() }
+        }
+        Spacer(Modifier.height(8.dp))
+        if (contentHits.isNotEmpty()) {
+            Text("İçerik önerilerinde bulunanlar", color = Ink.muted, fontSize = 11.sp)
+            androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().height(150.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(contentHits) { PosterCard(it, appBy[it.pkg], Modifier.width(108.dp).fillMaxHeight()) }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+        if (results.isEmpty() && contentHits.isEmpty()) Text("Sonuç yok.", color = Ink.muted)
         LazyVerticalGrid(
             columns = GridCells.Adaptive(120.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp),
             contentPadding = PaddingValues(5.dp)

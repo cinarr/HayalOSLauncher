@@ -1,3 +1,8 @@
+## 7.7.0 — 2026-12-04
+### Yenilikler
+- Arama artık içerik önerilerinde de arıyor: film, dizi ve kanal adları afiş kartlarıyla çıkar
+- Sesle ara: mikrofon düğmesiyle uygulama veya içerik adını söyleyerek arama (cihazda sesli arama bileşeni varsa)
+
 ## 7.6.0 — 2026-12-04
 ### Yenilikler
 - Ekran koruyucu: boşta kalınca (3/5/10/20 dk) fotoğraf çerçevesi tam ekran, saatle birlikte açılır; herhangi bir tuş kapatır

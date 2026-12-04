@@ -36,12 +36,12 @@ private fun typeLabel(t: Int) = when (t) {
 }
 
 @Composable
-private fun PosterCard(item: TvItem, app: TvApp?) {
+internal fun PosterCard(item: TvItem, app: TvApp?, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(0.72f)) {
     val ctx = LocalContext.current
     val h = LocalTheme.current.hues
     var bmp by remember(item.poster) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(item.poster) { bmp = withContext(Dispatchers.IO) { TvContent.poster(ctx, item.poster) } }
-    FocusBox(Modifier.fillMaxWidth().aspectRatio(0.72f), RoundedCornerShape(14.dp), onClick = {
+    FocusBox(modifier, RoundedCornerShape(14.dp), onClick = {
         if (!TvContent.open(ctx, item)) Toast.makeText(ctx, "İçerik açılamadı", Toast.LENGTH_SHORT).show()
     }) { f ->
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(14.dp)).background(Brush.linearGradient(listOf(h.b.copy(alpha = 0.5f), h.a.copy(alpha = 0.2f))))) {
