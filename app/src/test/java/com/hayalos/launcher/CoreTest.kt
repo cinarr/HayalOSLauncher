@@ -74,4 +74,15 @@ class CoreTest {
         assertEquals("", versionSection(md, "3.0.0"))
         assertEquals("• A\n• B", noteSummary("- A\n- B\n", 5))
     }
+
+    @org.junit.Test
+    fun idleRules() {
+        assertEquals(false, Idle.due(1_000_000L, 0L, 0))
+        assertEquals(false, Idle.due(100_000L, 0L, 3))
+        assertEquals(true, Idle.due(181_000L, 0L, 3))
+        assertEquals(false, Idle.shouldBootLaunch(10_000L, ""))
+        assertEquals(false, Idle.shouldBootLaunch(900_000L, "x.y"))
+        assertEquals(true, Idle.shouldBootLaunch(60_000L, "x.y"))
+        assertEquals(false, Idle.shouldBootLaunch(60_000L, "x.y"))
+    }
 }

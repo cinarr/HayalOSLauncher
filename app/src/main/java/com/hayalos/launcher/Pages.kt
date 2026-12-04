@@ -589,6 +589,15 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Varsayılan görünüm", "Cosmic Infinity ve tüm widget'lar açık", "Uygula") { c.applyPreset("default") }
         )
         "Genel" -> listOf(
+            SRow("Ekran koruyucu", "Boşta kalınca fotoğraf çerçevesi tam ekran açılır; herhangi bir tuş kapatır (çerçevede fotoğraf gerekir)",
+                if (Idle.saverMin == 0) "Kapalı" else Idle.saverMin.toString() + " dk") {
+                val o = Idle.saverOptions; Idle.setSaverMin(ctx, o[(o.indexOf(Idle.saverMin) + 1) % o.size])
+            },
+            SRow("Açılışta uygulama başlat", "TV açılınca seçilen uygulama otomatik açılır (cihaz açıldıktan sonraki ilk 3 dk). Seçenekler: dock ve favoriler",
+                if (Idle.bootApp.isBlank()) "Kapalı" else (all.firstOrNull { it.pkg == Idle.bootApp }?.label ?: "Kapalı")) {
+                val cand = listOf("") + (ui.dock + ui.favorites).map { it.pkg }.distinct()
+                Idle.setBootApp(ctx, cand[(cand.indexOf(Idle.bootApp) + 1) % cand.size])
+            },
             SRow("Ana ekran stili", LayoutStyles.first { it.id == LocalTheme.current.layout }.tagline, layoutTitle(LocalTheme.current)) { c.nextLayout() },
             SRow("Renk teması", "Renkler, cam yüzey ve arka plan", paletteTitle(LocalTheme.current)) { c.nextPalette() },
             SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) },

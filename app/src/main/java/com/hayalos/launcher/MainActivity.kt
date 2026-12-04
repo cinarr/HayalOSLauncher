@@ -61,6 +61,13 @@ class MainActivity : ComponentActivity() {
         window.statusBarColor = android.graphics.Color.rgb(5, 6, 9)
         window.navigationBarColor = android.graphics.Color.rgb(5, 6, 9)
         Remap.init(applicationContext)
+        Idle.load(applicationContext)
+        if (savedInstanceState == null && Idle.shouldBootLaunch(android.os.SystemClock.elapsedRealtime(), Idle.bootApp)) {
+            val pkg = Idle.bootApp
+            android.os.Handler(mainLooper).postDelayed({
+                try { packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } catch (_: Exception) {}
+            }, 2500)
+        }
         setContent { HayalApp(homeSignal.intValue) }
     }
 
@@ -70,7 +77,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Açılış animasyonunu herhangi bir tuşla atlama ve Kumanda eşleştirici. */
+    override fun onResume() { super.onResume(); Idle.touch() }
+
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        Idle.touch()
+        if (Idle.saverOn) { Idle.saverOn = false; return true }
+        return super.dispatchTouchEvent(ev)
+    }
+
     override fun dispatchKeyEvent(ev: KeyEvent): Boolean {
+        Idle.touch()
+        if (Idle.saverOn) { if (ev.action == KeyEvent.ACTION_DOWN) Idle.saverOn = false; return true }
         if (ev.action == KeyEvent.ACTION_DOWN) { Perf.skipBoot?.let { it(); return true } }
         if (Remap.dispatch(ev)) return true
         return super.dispatchKeyEvent(ev)
@@ -263,6 +280,12 @@ fun HayalApp(homeSignal: Int) {
     var quick by remember { mutableStateOf(false) }
     var noteEdit by remember { mutableStateOf(false) }
     var pinReq by remember { mutableStateOf<PinReq?>(null) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(5000); awaitFg()
+            if (page == "home" && !Idle.saverOn && Idle.due(android.os.SystemClock.elapsedRealtime(), Idle.last, Idle.saverMin) && Frame.count(ctx) > 0) Idle.saverOn = true
+        }
+    }
     var whatsNew by remember { mutableStateOf<List<NoteSection>?>(null) }
     LaunchedEffect(Unit) {
         val g = ctx.getSharedPreferences("hayalos_global", android.content.Context.MODE_PRIVATE)
@@ -443,6 +466,7 @@ fun HayalApp(homeSignal: Int) {
             renaming?.let { app ->
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
             }
+            if (Idle.saverOn) ScreenSaver()
             whatsNew?.let { n -> WhatsNewDialog(baseVersion(), n) { whatsNew = null } }
             pinReq?.let { r -> PinDialog(r) { if (pinReq === r) pinReq = null } }
         }

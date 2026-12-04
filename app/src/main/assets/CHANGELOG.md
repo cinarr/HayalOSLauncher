@@ -1,3 +1,10 @@
+## 7.6.0 — 2026-12-04
+### Yenilikler
+- Ekran koruyucu: boşta kalınca (3/5/10/20 dk) fotoğraf çerçevesi tam ekran, saatle birlikte açılır; herhangi bir tuş kapatır
+- Açılışta uygulama başlat: TV açılınca seçtiğin uygulama (dock veya favorilerden) otomatik açılır
+### Notlar
+- Açılışta başlatma yalnızca cihaz açıldıktan sonraki ilk 3 dakikada çalışır; launcher sonradan bellekten atılırsa rastgele uygulama açmaz
+
 ## 7.5.0 — 2026-12-04
 ### Yenilikler
 - İçerik merkezi: akış uygulamalarının Android TV'ye verdiği film, dizi ve kanal önerilerinin tamamı afiş kartlarıyla; süzgeçler: İzlemeye devam, Yeni çıkanlar, En yüksek puan, Filmler, Diziler, Canlı ve kanal
