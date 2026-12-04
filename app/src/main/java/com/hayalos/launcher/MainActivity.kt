@@ -404,6 +404,7 @@ fun HayalApp(homeSignal: Int) {
                 "icons" -> IconStudioPage(ui) { page = "settings" }
                 "audio" -> AudioPage(ui) { page = "settings" }
                 "frame" -> FramePage(ui) { page = "settings" }
+                "content" -> ContentHubPage(ui) { page = "home" }
                 "games" -> GamesPage(ui) { page = "settings" }
                 "phone" -> PhoneEditPage(ui) { page = "settings" }
                 else -> HomeLayout(ui, theme)

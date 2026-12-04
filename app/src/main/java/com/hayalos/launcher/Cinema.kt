@@ -197,6 +197,7 @@ fun CinemaHome(ui: UiCtx) {
                 SideItem("Ana ekran", Icons.Rounded.Home, true) {}
                 SideItem("Uygulamalar", Icons.Rounded.Apps, false) { ui.goApps("Tümü") }
                 SideItem("Favoriler", Icons.Rounded.Star, false) { ui.goApps("Favoriler") }
+                SideItem("İçerik", Icons.Rounded.Movie, false) { ui.go("content") }
                 SideItem("Oyun odası", Icons.Rounded.SportsEsports, false) { ui.go("games") }
                 SideItem("Ara", Icons.Rounded.Search, false) { ui.go("search") }
                 SideItem("Ayarlar", Icons.Rounded.Settings, false) { ui.go("settings") }
@@ -215,7 +216,7 @@ fun CinemaHome(ui: UiCtx) {
                 }
                 Row(Modifier.fillMaxWidth().height(98.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (c.wPrayer.value) PrayerCard(ui, Modifier.weight(0.8f).fillMaxHeight())
-                    if (c.wContent.value) ContentRail(ui, Modifier.weight(2f).fillMaxHeight(), tv)
+                    if (c.wContent.value) ContentRail(ui, Modifier.weight(2f).fillMaxHeight(), tv) { ui.go("content") }
                     QuranCard(ui, Modifier.weight(0.8f).fillMaxHeight())
                 }
             }

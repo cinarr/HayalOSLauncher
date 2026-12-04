@@ -51,7 +51,39 @@ import java.net.URL
 import java.util.concurrent.ConcurrentHashMap
 
 /** Android TV uygulamalarının sisteme verdiği "Sıradaki" ve önizleme içerikleri. */
-data class TvItem(val title: String, val desc: String, val poster: String?, val intentUri: String?, val pkg: String, val watchNext: Boolean)
+data class TvItem(
+    val title: String, val desc: String, val poster: String?, val intentUri: String?, val pkg: String, val watchNext: Boolean,
+    val type: Int = -1, val rating: Double = -1.0, val release: String = "", val posMs: Long = 0L, val durMs: Long = 0L
+) {
+    /** Kaldığın yerden devam edilebilir mi (başlanmış, bitmemiş)? */
+    val resumable: Boolean get() = durMs > 0 && posMs > 0 && posMs < durMs * 0.97
+    val progress: Float get() = if (durMs > 0) (posMs.toFloat() / durMs).coerceIn(0f, 1f) else 0f
+}
+
+/** Android TV program tipleri (TvContract.PreviewPrograms.TYPE_*). */
+object TvType { const val MOVIE = 0; const val SERIES = 1; const val SEASON = 2; const val EPISODE = 3; const val CLIP = 4; const val EVENT = 5; const val CHANNEL = 6 }
+
+/** Puanı 10 üzerinden normalleştirir: 0 = yıldız (5 üzerinden), 2 = yüzde; diğer biçimlerde -1. */
+fun ratingOutOf10(style: Int, raw: String?): Double {
+    val v = raw?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: return -1.0
+    return when (style) { 0 -> if (v in 0.0..5.0) v * 2 else -1.0; 2 -> if (v in 0.0..100.0) v / 10 else -1.0; else -> -1.0 }
+}
+
+enum class ContentFilter(val title: String) { ALL("Tümü"), CONTINUE("İzlemeye devam"), NEW("Yeni çıkanlar"), TOP("En yüksek puan"), MOVIES("Filmler"), SERIES("Diziler"), LIVE("Canlı ve kanal") }
+
+/** Öneri listesini seçili süzgece ve (varsa) uygulamaya göre süzer/sıralar. */
+fun filterContent(all: List<TvItem>, f: ContentFilter, pkg: String?): List<TvItem> {
+    val l = if (pkg == null) all else all.filter { it.pkg == pkg }
+    return when (f) {
+        ContentFilter.ALL -> l
+        ContentFilter.CONTINUE -> l.filter { it.resumable || it.watchNext }.sortedByDescending { it.progress }
+        ContentFilter.NEW -> l.filter { it.release.isNotBlank() }.sortedByDescending { it.release }
+        ContentFilter.TOP -> l.filter { it.rating >= 0 }.sortedByDescending { it.rating }
+        ContentFilter.MOVIES -> l.filter { it.type == TvType.MOVIE }
+        ContentFilter.SERIES -> l.filter { it.type == TvType.SERIES || it.type == TvType.SEASON || it.type == TvType.EPISODE }
+        ContentFilter.LIVE -> l.filter { it.type == TvType.CHANNEL || it.type == TvType.EVENT }
+    }
+}
 
 object TvContent {
     /** denied: sistem bu uygulamaya içerik okuma izni vermedi. */
@@ -72,20 +104,27 @@ object TvContent {
                         TvContract.PreviewPrograms.COLUMN_TITLE,
                         TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION,
                         TvContract.PreviewPrograms.COLUMN_POSTER_ART_URI,
-                        TvContract.PreviewPrograms.COLUMN_INTENT_URI
+                        TvContract.PreviewPrograms.COLUMN_INTENT_URI,
+                        TvContract.PreviewPrograms.COLUMN_TYPE,
+                        TvContract.PreviewPrograms.COLUMN_REVIEW_RATING,
+                        TvContract.PreviewPrograms.COLUMN_REVIEW_RATING_STYLE,
+                        TvContract.PreviewPrograms.COLUMN_RELEASE_DATE,
+                        TvContract.PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS,
+                        TvContract.PreviewPrograms.COLUMN_DURATION_MILLIS
                     ), null, null, null
                 )?.use { c ->
-                    while (c.moveToNext() && out.size < 40) {
+                    while (c.moveToNext() && out.size < 300) {
                         val pkg = c.getString(0) ?: continue
                         val title = c.getString(1) ?: continue
                         if (pkg == own) continue
-                        out.add(TvItem(title, c.getString(2) ?: "", c.getString(3), c.getString(4), pkg, wn))
+                        out.add(TvItem(title, c.getString(2) ?: "", c.getString(3), c.getString(4), pkg, wn,
+                            c.getInt(5), ratingOutOf10(c.getInt(7), c.getString(6)), c.getString(8) ?: "", c.getLong(9), c.getLong(10)))
                     }
                 }
             } catch (_: SecurityException) { denied = true } catch (_: Exception) { }
         }
         // Aynı içerik iki kaynaktan gelirse tek göster; "Sıradaki" önce gelir.
-        return out.distinctBy { it.pkg + "|" + it.title }.sortedByDescending { it.watchNext }.take(16)
+        return out.distinctBy { it.pkg + "|" + it.title }.sortedByDescending { it.watchNext }
     }
 
     /** Afişi sistemden veya yalnızca HTTPS adresinden alır; başarısızsa null. */
@@ -105,7 +144,7 @@ object TvContent {
             var s = 1
             while (o.outWidth / (s * 2) >= 640) s *= 2
             val bmp = open()?.use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = s }) } ?: return null
-            bmp.asImageBitmap().also { if (posters.size > 40) posters.clear(); posters[uri] = it }
+            bmp.asImageBitmap().also { if (posters.size > 150) posters.clear(); posters[uri] = it }
         } catch (_: Exception) { null }
     }
 
@@ -141,8 +180,9 @@ private fun MotionCard(item: TvItem, ui: UiCtx, idx: Int) {
 
 /** Ana ekranda film, dizi ve kanal önerilerini hareketli kartlarla gösterir; sistem vermezse bunu açıkça söyler. */
 @Composable
-fun ContentRail(ui: UiCtx, modifier: Modifier = Modifier, list: List<TvItem>?) {
-    Panel(modifier, "Sıradaki öneriler") {
+fun ContentRail(ui: UiCtx, modifier: Modifier = Modifier, all: List<TvItem>?, onAll: (() -> Unit)? = null) {
+    val list = all?.take(16)
+    Panel(modifier, "Sıradaki öneriler", if (onAll != null) "Tümü ›" else null, onAll) {
         when {
             list == null -> Text("Yükleniyor…", color = Ink.muted, fontSize = 9.sp)
             list.isEmpty() -> Text(

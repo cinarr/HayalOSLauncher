@@ -1,3 +1,11 @@
+## 7.5.0 — 2026-12-04
+### Yenilikler
+- İçerik merkezi: akış uygulamalarının Android TV'ye verdiği film, dizi ve kanal önerilerinin tamamı afiş kartlarıyla; süzgeçler: İzlemeye devam, Yeni çıkanlar, En yüksek puan, Filmler, Diziler, Canlı ve kanal
+- Uygulamaya göre süzme (hangi uygulamadan kaç içerik var); kartlarda uygulama simgesi, puan ve izleme ilerlemesi
+- SİNEMA ana ekranında sol menüde "İçerik" ve öneri şeridinde "Tümü" bağlantısı
+### Notlar
+- Puan, çıkış tarihi ve izleme ilerlemesi yalnızca ilgili uygulama paylaşırsa görünür; paylaşılmayan bilgi uydurulmaz
+
 ## 7.4.0 — 2026-12-04
 ### Yenilikler
 - Telefonla düzenle: telefondan seçtiğin fotoğrafları doğrudan TV'deki fotoğraf çerçevesine gönderebilirsin (aynı Wi-Fi, kod korumalı)
