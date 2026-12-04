@@ -43,12 +43,18 @@ a.appendChild(el("h3","Tema"));var r1=el("div",null,"row");
 s.themes.forEach(function(t,i){r1.appendChild(el("button",t,i===s.theme?"on":"",function(){api("theme",{v:i}).then(render);}));});a.appendChild(r1);
 a.appendChild(el("h3","Widget'lar"));var r2=el("div",null,"row");
 s.widgets.forEach(function(w){r2.appendChild(el("button",w.t,w.on?"on":"",function(){api("toggle",{k:w.k}).then(render);}));});a.appendChild(r2);
+a.appendChild(el("h3","Fotoğraf çerçevesi"));var f=document.createElement("input");f.type="file";f.accept="image/*";f.multiple=true;a.appendChild(f);var st=el("div","");a.appendChild(st);
+a.appendChild(el("button","Fotoğrafları TV'ye gönder","",function(){var fs=Array.prototype.slice.call(f.files);if(!fs.length){st.textContent="Önce fotoğraf seç";return;}var i=0,ok=0;
+function next(){if(i>=fs.length){st.textContent=ok+" fotoğraf eklendi";return;}st.textContent="Gönderiliyor "+(i+1)+"/"+fs.length;
+var img=new Image();img.onload=function(){var m=1600,w=img.width,h=img.height,k=Math.min(1,m/Math.max(w,h));var cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+cv.toBlob(function(b){fetch("/upload?c="+C,{method:"POST",body:b}).then(function(r){if(r.ok)ok++;}).catch(function(){}).then(function(){i++;next();});},"image/jpeg",0.85);};
+img.onerror=function(){i++;next();};img.src=URL.createObjectURL(fs[i]);}next();}));
 a.appendChild(el("h3","Not"));var n=document.createElement("textarea");n.value=s.note;a.appendChild(n);
 a.appendChild(el("button","Notu kaydet","",function(){api("note",{v:n.value}).then(render);}));}
 </script></html>"""
 
 /** Yalnızca "Telefonla düzenle" sayfası açıkken çalışır; 6 haneli kod ister, yalnızca yerel ağdan bağlantı kabul eder. */
-class PhoneServer(private val code: String, private val onApi: (String, Map<String, String>) -> String) {
+class PhoneServer(private val code: String, private val onUpload: (ByteArray) -> Int = { -1 }, private val onApi: (String, Map<String, String>) -> String) {
     @Volatile private var running = false
     private var ss: ServerSocket? = null
     @Volatile private var fails = 0
@@ -69,7 +75,15 @@ class PhoneServer(private val code: String, private val onApi: (String, Map<Stri
         s.soTimeout = 3000
         val a = s.inetAddress
         if (!(a.isSiteLocalAddress || a.isLoopbackAddress || a.isLinkLocalAddress)) return
-        val line = BufferedReader(InputStreamReader(s.getInputStream(), Charsets.UTF_8)).readLine() ?: return
+        val ins = java.io.BufferedInputStream(s.getInputStream())
+        fun readLine(): String? {
+            val sb = java.io.ByteArrayOutputStream()
+            while (sb.size() < 8192) { val b = ins.read(); if (b < 0) return if (sb.size() == 0) null else sb.toString("UTF-8"); if (b == 10) break; if (b != 13) sb.write(b) }
+            return sb.toString("UTF-8")
+        }
+        val line = readLine() ?: return
+        var contentLength = 0
+        while (true) { val h = readLine() ?: break; if (h.isEmpty()) break; if (h.startsWith("content-length:", true)) contentLength = h.substringAfter(":").trim().toIntOrNull() ?: 0 }
         val parts = line.split(" ")
         if (parts.size < 2) return
         val target = parts[1]
@@ -84,6 +98,18 @@ class PhoneServer(private val code: String, private val onApi: (String, Map<Stri
         }
         when {
             path == "/" -> send("200 OK", "text/html", PAGE)
+            path == "/upload" -> when {
+                fails >= 5 -> send("429 Too Many Requests", "text/plain", "Çok fazla yanlış kod")
+                q["c"] != code -> { fails++; send("403 Forbidden", "text/plain", "Kod yanlış") }
+                contentLength <= 0 || contentLength > 10 * 1024 * 1024 -> send("413 Payload Too Large", "text/plain", "En çok 10 MB")
+                else -> {
+                    s.soTimeout = 20000
+                    val buf = ByteArray(contentLength); var got = 0
+                    while (got < contentLength) { val n = ins.read(buf, got, contentLength - got); if (n < 0) break; got += n }
+                    if (got < contentLength) send("400 Bad Request", "text/plain", "Eksik veri")
+                    else { val n = onUpload(buf); if (n >= 0) send("200 OK", "application/json", "{\"count\":$n}") else send("422 Unprocessable Entity", "text/plain", "Fotoğraf eklenemedi (çerçeve dolu veya dosya geçersiz)") }
+                }
+            }
             path == "/api" -> when {
                 fails >= 5 -> send("429 Too Many Requests", "text/plain", "Çok fazla yanlış kod")
                 q["c"] != code -> { fails++; send("403 Forbidden", "text/plain", "Kod yanlış") }
@@ -112,6 +138,7 @@ private fun localIp(): String = try {
 @Composable
 fun PhoneEditPage(ui: UiCtx, onBack: () -> Unit) {
     val c = ui.cfg
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val code = remember { (100000 + java.security.SecureRandom().nextInt(900000)).toString() }
     val ip = remember { localIp() }
     DisposableEffect(Unit) {
@@ -119,7 +146,7 @@ fun PhoneEditPage(ui: UiCtx, onBack: () -> Unit) {
             "wFrame" to "Çerçeve", "wContinue" to "Devam et", "wNews" to "Haber", "wFx" to "Döviz", "wSports" to "Maçlar", "wNote" to "Not", "wFav" to "Favoriler", "wRecent" to "Son kullanılan", "wDock" to "Dock")
         val state = mapOf("wClock" to c.wClock, "wWeather" to c.wWeather, "wPrayer" to c.wPrayer, "wSystem" to c.wSystem, "wQuick" to c.wQuick, "wMedia" to c.wMedia,
             "wFrame" to c.wFrame, "wContinue" to c.wContinue, "wNews" to c.wNews, "wFx" to c.wFx, "wSports" to c.wSports, "wNote" to c.wNote, "wFav" to c.wFav, "wRecent" to c.wRecent, "wDock" to c.wDock)
-        val server = PhoneServer(code) { action, q ->
+        val server = PhoneServer(code, { bytes -> if (Frame.addBytes(ctx, bytes)) Frame.count(ctx) else -1 }) { action, q ->
             onMain {
                 when (action) {
                     "theme" -> q["v"]?.toIntOrNull()?.let { if (it in Themes.indices) c.setInt("theme", c.theme, it) }
@@ -139,6 +166,6 @@ fun PhoneEditPage(ui: UiCtx, onBack: () -> Unit) {
         Text("http://$ip:$PORT", color = Ink.text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
         Text("2. Açılan sayfaya şu kodu gir:", color = Ink.muted, fontSize = 13.sp, modifier = Modifier.padding(top = 14.dp))
         Text(code, color = LocalTheme.current.hues.a, fontSize = 44.sp, fontWeight = FontWeight.Bold)
-        Text("Telefondan tema, widget açma/kapama ve not düzenlenebilir. Yalnızca yerel ağdan bağlanılır; 5 yanlış kodda erişim kapanır. Sayfadan çıkınca sunucu durur.", color = Ink.muted, fontSize = 11.sp, modifier = Modifier.padding(top = 14.dp))
+        Text("Telefondan tema, widget açma/kapama, not düzenleme ve fotoğraf çerçevesine fotoğraf gönderme yapılabilir. Yalnızca yerel ağdan bağlanılır; 5 yanlış kodda erişim kapanır. Sayfadan çıkınca sunucu durur.", color = Ink.muted, fontSize = 11.sp, modifier = Modifier.padding(top = 14.dp))
     }
 }

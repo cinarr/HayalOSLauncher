@@ -104,6 +104,23 @@ object Frame {
         }
     } catch (_: Exception) { false }
 
+    /** Telefondan gelen fotoğrafı (JPEG/PNG baytları) çerçeveye ekler; en çok 60 fotoğraf. */
+    fun addBytes(ctx: Context, data: ByteArray): Boolean = try {
+        if (count(ctx) >= 60) false else {
+            val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(data, 0, data.size, o)
+            if (o.outWidth <= 0) false else {
+                var s = 1
+                while (o.outWidth / (s * 2) >= 1280) s *= 2
+                val bmp = BitmapFactory.decodeByteArray(data, 0, data.size, BitmapFactory.Options().apply { inSampleSize = s })
+                if (bmp == null) false else {
+                    File(dir(ctx), "p" + System.currentTimeMillis() + ".jpg").outputStream().use { bmp.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+                    version++; true
+                }
+            }
+        }
+    } catch (_: Exception) { false }
+
     fun clear(ctx: Context) { dir(ctx).listFiles()?.forEach { it.delete() }; version++ }
 
     var videoLaunch: (() -> Unit)? = null

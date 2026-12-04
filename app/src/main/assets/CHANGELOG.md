@@ -1,3 +1,9 @@
+## 7.4.0 — 2026-12-04
+### Yenilikler
+- Telefonla düzenle: telefondan seçtiğin fotoğrafları doğrudan TV'deki fotoğraf çerçevesine gönderebilirsin (aynı Wi-Fi, kod korumalı)
+### Düzeltmeler
+- Telefon sunucusu istek başlıklarını artık eksiksiz okuyor
+
 ## 7.3.0 — 2026-12-04
 ### Yenilikler
 - Icon Studio'ya "Simge efekti": Neon (vurgu renginde ışıltı), Metal plaka ve Cam plaka
