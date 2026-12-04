@@ -77,12 +77,12 @@ class CoreTest {
 
     @org.junit.Test
     fun idleRules() {
-        assertEquals(false, Idle.due(1_000_000L, 0L, 0))
-        assertEquals(false, Idle.due(100_000L, 0L, 3))
-        assertEquals(true, Idle.due(181_000L, 0L, 3))
-        assertEquals(false, Idle.shouldBootLaunch(10_000L, ""))
-        assertEquals(false, Idle.shouldBootLaunch(900_000L, "x.y"))
-        assertEquals(true, Idle.shouldBootLaunch(60_000L, "x.y"))
-        assertEquals(false, Idle.shouldBootLaunch(60_000L, "x.y"))
+        assertEquals(false, idleDue(1_000_000L, 0L, 0))
+        assertEquals(false, idleDue(100_000L, 0L, 3))
+        assertEquals(true, idleDue(181_000L, 0L, 3))
+        assertEquals(false, bootLaunchOk(10_000L, "", false))
+        assertEquals(false, bootLaunchOk(900_000L, "x.y", false))
+        assertEquals(true, bootLaunchOk(60_000L, "x.y", false))
+        assertEquals(false, bootLaunchOk(60_000L, "x.y", true))
     }
 }

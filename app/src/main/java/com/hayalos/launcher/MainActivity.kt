@@ -62,7 +62,8 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = android.graphics.Color.rgb(5, 6, 9)
         Remap.init(applicationContext)
         Idle.load(applicationContext)
-        if (savedInstanceState == null && Idle.shouldBootLaunch(android.os.SystemClock.elapsedRealtime(), Idle.bootApp)) {
+        if (savedInstanceState == null && bootLaunchOk(android.os.SystemClock.elapsedRealtime(), Idle.bootApp, Idle.bootDone)) {
+            Idle.bootDone = true
             val pkg = Idle.bootApp
             android.os.Handler(mainLooper).postDelayed({
                 try { packageManager.getLaunchIntentForPackage(pkg)?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } } catch (_: Exception) {}
@@ -283,7 +284,7 @@ fun HayalApp(homeSignal: Int) {
     LaunchedEffect(Unit) {
         while (true) {
             delay(5000); awaitFg()
-            if (page == "home" && !Idle.saverOn && Idle.due(android.os.SystemClock.elapsedRealtime(), Idle.last, Idle.saverMin) && Frame.count(ctx) > 0) Idle.saverOn = true
+            if (page == "home" && !Idle.saverOn && idleDue(android.os.SystemClock.elapsedRealtime(), Idle.last, Idle.saverMin) && Frame.count(ctx) > 0) Idle.saverOn = true
         }
     }
     var whatsNew by remember { mutableStateOf<List<NoteSection>?>(null) }

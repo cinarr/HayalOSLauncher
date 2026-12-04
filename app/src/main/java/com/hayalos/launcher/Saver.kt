@@ -38,7 +38,7 @@ import java.util.Locale
 
 /** Boşta kalma süresi, ekran koruyucu ve açılışta uygulama başlatma ayarları (tüm profiller için ortak). */
 object Idle {
-    @Volatile var last = SystemClock.elapsedRealtime()
+    @Volatile var last = 0L
     var saverOn by mutableStateOf(false)
     var saverMin by mutableIntStateOf(0)
     var bootApp by mutableStateOf("")
@@ -50,16 +50,15 @@ object Idle {
     fun setBootApp(ctx: Context, v: String) { bootApp = v; g(ctx).edit().putString("bootApp", v).apply() }
     fun touch() { last = SystemClock.elapsedRealtime() }
 
-    /** Boşta geçen süre ekran koruyucu eşiğini aştı mı? (kapalıysa hiçbir zaman) */
-    fun due(nowMs: Long, lastMs: Long, minutes: Int): Boolean = minutes > 0 && nowMs - lastMs >= minutes * 60_000L
-
-    /** Yalnızca cihaz açıldıktan sonraki ilk 3 dakikada ve aynı süreçte bir kez: sonradan bellekten atılan launcher rastgele uygulama açmasın. */
-    @Volatile private var bootDone = false
-    fun shouldBootLaunch(uptimeMs: Long, pkg: String): Boolean {
-        if (bootDone || pkg.isBlank() || uptimeMs > 180_000L) return false
-        bootDone = true; return true
-    }
+    /** Yalnızca bir kez: sonradan bellekten atılan launcher rastgele uygulama açmasın. */
+    @Volatile var bootDone = false
 }
+
+/** Boşta geçen süre ekran koruyucu eşiğini aştı mı? (kapalıysa hiçbir zaman) */
+fun idleDue(nowMs: Long, lastMs: Long, minutes: Int): Boolean = minutes > 0 && nowMs - lastMs >= minutes * 60_000L
+
+/** Açılışta uygulama başlatma yalnızca cihaz açıldıktan sonraki ilk 3 dakikada ve bir kez yapılır. */
+fun bootLaunchOk(uptimeMs: Long, pkg: String, alreadyDone: Boolean): Boolean = !alreadyDone && pkg.isNotBlank() && uptimeMs <= 180_000L
 
 @Composable
 fun ScreenSaver() {
