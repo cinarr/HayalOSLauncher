@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
@@ -130,8 +131,16 @@ fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true, kind
     FocusBox(Modifier, outer, onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
         androidx.compose.runtime.LaunchedEffect(f) { if (f && ui.cfg.focusGlow.value) FocusGlow.color = FocusGlow.of(app) }
         Column(Modifier.width(sz + 12.dp).padding(horizontal = 4.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(sz).clip(iconShape).background(bgc)) {
-                Image(IconOv.map[app.pkg] ?: app.icon, app.label, Modifier.fillMaxSize().padding(if (ui.cfg.iconBg.intValue == 0) 0.dp else 3.dp))
+            val fx = ui.cfg.iconFx.intValue
+            val acc = LocalTheme.current.hues.a
+            val fxMod = when (fx) {
+                1 -> Modifier.shadow(if (f) 14.dp else 8.dp, iconShape, ambientColor = acc, spotColor = acc).border(1.5.dp, acc, iconShape)
+                2 -> Modifier.background(Brush.verticalGradient(listOf(Color(0xFFB8BEC6), Color(0xFF454A52))), iconShape).border(1.dp, Color(0xAAFFFFFF), iconShape)
+                3 -> Modifier.background(Brush.linearGradient(listOf(Color(0x55FFFFFF), Color(0x10FFFFFF))), iconShape).border(1.dp, Color(0x66FFFFFF), iconShape)
+                else -> Modifier
+            }
+            Box(Modifier.size(sz).then(fxMod).clip(iconShape).background(bgc)) {
+                Image(IconOv.map[app.pkg] ?: app.icon, app.label, Modifier.fillMaxSize().padding(if (ui.cfg.iconBg.intValue == 0 && fx == 0) 0.dp else 3.dp))
             }
             if (label) Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }

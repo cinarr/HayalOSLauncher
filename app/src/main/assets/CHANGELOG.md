@@ -1,3 +1,7 @@
+## 7.3.0 — 2026-12-04
+### Yenilikler
+- Icon Studio'ya "Simge efekti": Neon (vurgu renginde ışıltı), Metal plaka ve Cam plaka
+
 ## 7.2.0 — 2026-12-03
 ### Yenilikler
 - Güncelleme merkezi yenilendi: yeni sürümü uygulamanın içinden indirip kurabilirsin, APK'yı elle indirmene gerek yok

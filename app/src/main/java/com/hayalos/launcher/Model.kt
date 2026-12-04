@@ -94,6 +94,7 @@ class Cfg(private val p: SharedPreferences) {
     val dockStyleO = mutableIntStateOf(p.getInt("dockStyleO", 0))  // 0 tema, 1 cam hap, 2 yüzen, 3 minimal, 4 klasik, 5 keskin
     val dockGlow = mutableStateOf(p.getBoolean("dockGlow", false))
     val iconStyle = mutableIntStateOf(p.getInt("iconStyle", 0))
+    val iconFx = mutableIntStateOf(p.getInt("iconFx", 0))
     val iconBg = mutableIntStateOf(p.getInt("iconBg", 0))
     val iconScale = mutableIntStateOf(p.getInt("iconScale", 1))
     val wpOn = mutableStateOf(p.getBoolean("wpOn", true))
@@ -202,7 +203,7 @@ class Cfg(private val p: SharedPreferences) {
         dockRows.intValue = 0; dockSize.intValue = 1; dockIcon.intValue = 0; dockBg.intValue = 0; dockLabels.value = false; perf.intValue = 0
         wNews.value = true; wFx.value = true; wContinue.value = true; wContent.value = true; newsSrc.intValue = 0; safe.intValue = 0; dockStyleO.intValue = 0; dockGlow.value = false
         customRss.value = ""; wVideo.value = false; wSports.value = true; focusGlow.value = true; wxScene.value = false; themeMem.value = true; wpBlurLvl.intValue = 0; frameStyle.intValue = 0; frameMat.intValue = 0; autoUpdate.value = true; wpDaily.value = false; sportsLeague.intValue = 0; wpPerTheme.value = false; audioProfile.intValue = -1; userVol.intValue = -1; bootSound.value = false; wFrame.value = true; frameSec.intValue = 1
-        iconStyle.intValue = 0; iconBg.intValue = 0; iconScale.intValue = 1; wpOn.value = true; wpDim.intValue = 1; wpBlur.value = false; wpFit.value = false
+        iconStyle.intValue = 0; iconFx.intValue = 0; iconBg.intValue = 0; iconScale.intValue = 1; wpOn.value = true; wpDim.intValue = 1; wpBlur.value = false; wpFit.value = false
     }
 }
 

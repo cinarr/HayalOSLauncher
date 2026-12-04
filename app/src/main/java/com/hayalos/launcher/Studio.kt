@@ -119,14 +119,15 @@ fun IconStudioPage(ui: UiCtx, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = ui.cfg
     val styleN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare", "Keskin")
-    val bgN = listOf("Yok", "Cam", "Vurgu rengi", "Fildişi", "Koyu"); val sizeN = listOf("Küçük", "Orta", "Büyük")
+    val bgN = listOf("Yok", "Cam", "Vurgu rengi", "Fildişi", "Koyu"); val sizeN = listOf("Küçük", "Orta", "Büyük"); val fxN = listOf("Yok", "Neon", "Metal", "Cam")
     val rows = listOf(
         SRow("Simge biçimi", "Tüm uygulama simgeleri (dock ayrıca Dock ayarlarında)", styleN[c.iconStyle.intValue.coerceIn(0, 4)]) { c.cycle("iconStyle", c.iconStyle, 5) },
         SRow("Simge arka planı", "Simgenin arkasında çerçeve zemini", bgN[c.iconBg.intValue.coerceIn(0, 4)]) { c.cycle("iconBg", c.iconBg, 5) },
+        SRow("Simge efekti", "Simgenin çevresine ışıltı veya plaka efekti", fxN[c.iconFx.intValue.coerceIn(0, 3)]) { c.cycle("iconFx", c.iconFx, 4) },
         SRow("Simge boyutu", "Tüm kartlardaki simgeler", sizeN[c.iconScale.intValue.coerceIn(0, 2)]) { c.cycle("iconScale", c.iconScale, 3) },
         SRow("Dock simge biçimi", "Dock için ayrı biçim (Dock sekmesiyle aynı ayar)", listOf("Tema", "Daire", "Yuvarlak kare", "Kare")[c.dockIcon.intValue.coerceIn(0, 3)]) { c.cycle("dockIcon", c.dockIcon, 4) },
         SRow("Özel simgeler", "Uygulamaya uzun bas → Özel simge seç • ${IconOv.map.size} uygulamada özel simge var", "Tümünü kaldır") { IconOv.clearAll(ctx, ui.prof.current.value) },
-        SRow("Varsayılan simgelere dön", "Biçim, arka plan ve boyutu sıfırlar", "Sıfırla") { c.setInt("iconStyle", c.iconStyle, 0); c.setInt("iconBg", c.iconBg, 0); c.setInt("iconScale", c.iconScale, 1) }
+        SRow("Varsayılan simgelere dön", "Biçim, efekt, arka plan ve boyutu sıfırlar", "Sıfırla") { c.setInt("iconStyle", c.iconStyle, 0); c.setInt("iconBg", c.iconBg, 0); c.setInt("iconFx", c.iconFx, 0); c.setInt("iconScale", c.iconScale, 1) }
     )
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
         PageHeader("Icon Studio", "Değişiklikler anında uygulanır • simge paketi desteği yok", onBack)
