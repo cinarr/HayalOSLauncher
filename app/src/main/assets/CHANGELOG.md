@@ -1,3 +1,11 @@
+## 7.8.0 — 2026-12-04
+### Yenilikler
+- İçerik merkezi raf görünümü: içerikler uygulamanın kendi kanal adlarıyla ("Sıradaki", "Popüler", "Türkçe diziler" gibi) raflara ayrılır; ızgara görünümüne geçilebilir
+- Yüklü içerik sağlayıcıları şeridi (Netflix, YouTube, Disney+, Prime Video, Stremio, Exxen, Blu TV, TOD, Gain, beIN vb.): her birinin kaç içerik paylaştığı görünür; paylaşmayanlar tek tuşla açılır
+- Afiş yoksa küçük resim (thumbnail) kullanılır; en çok 600 içerik okunur
+### Notlar
+- Uygulamalar içeriklerini Android TV'ye kendileri verir. Hiç paylaşmayan bir uygulamanın içeriği HayalOS'ta gösterilemez
+
 ## 7.7.0 — 2026-12-04
 ### Yenilikler
 - Arama artık içerik önerilerinde de arıyor: film, dizi ve kanal adları afiş kartlarıyla çıkar

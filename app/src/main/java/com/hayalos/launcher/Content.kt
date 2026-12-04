@@ -53,7 +53,8 @@ import java.util.concurrent.ConcurrentHashMap
 /** Android TV uygulamalarının sisteme verdiği "Sıradaki" ve önizleme içerikleri. */
 data class TvItem(
     val title: String, val desc: String, val poster: String?, val intentUri: String?, val pkg: String, val watchNext: Boolean,
-    val type: Int = -1, val rating: Double = -1.0, val release: String = "", val posMs: Long = 0L, val durMs: Long = 0L
+    val type: Int = -1, val rating: Double = -1.0, val release: String = "", val posMs: Long = 0L, val durMs: Long = 0L,
+    val channel: String = ""
 ) {
     /** Kaldığın yerden devam edilebilir mi (başlanmış, bitmemiş)? */
     val resumable: Boolean get() = durMs > 0 && posMs > 0 && posMs < durMs * 0.97
@@ -94,37 +95,39 @@ object TvContent {
         denied = false
         val out = ArrayList<TvItem>()
         val own = ctx.packageName
+        // Önizleme kanallarının adları (ör. "Popüler", "Türkçe diziler"); okunamazsa raflar uygulama adıyla gruplanır.
+        val channels = HashMap<Long, String>()
+        try {
+            ctx.contentResolver.query(TvContract.Channels.CONTENT_URI, arrayOf(android.provider.BaseColumns._ID, TvContract.Channels.COLUMN_DISPLAY_NAME), null, null, null)?.use { c ->
+                while (c.moveToNext()) { val n = c.getString(1); if (!n.isNullOrBlank()) channels[c.getLong(0)] = n }
+            }
+        } catch (_: Exception) { }
         val sources = listOf(TvContract.WatchNextPrograms.CONTENT_URI to true, TvContract.PreviewPrograms.CONTENT_URI to false)
         for ((uri, wn) in sources) {
             try {
-                ctx.contentResolver.query(
-                    uri,
-                    arrayOf(
-                        TvContract.BaseTvColumns.COLUMN_PACKAGE_NAME,
-                        TvContract.PreviewPrograms.COLUMN_TITLE,
-                        TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION,
-                        TvContract.PreviewPrograms.COLUMN_POSTER_ART_URI,
-                        TvContract.PreviewPrograms.COLUMN_INTENT_URI,
-                        TvContract.PreviewPrograms.COLUMN_TYPE,
-                        TvContract.PreviewPrograms.COLUMN_REVIEW_RATING,
-                        TvContract.PreviewPrograms.COLUMN_REVIEW_RATING_STYLE,
-                        TvContract.PreviewPrograms.COLUMN_RELEASE_DATE,
-                        TvContract.PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS,
-                        TvContract.PreviewPrograms.COLUMN_DURATION_MILLIS
-                    ), null, null, null
-                )?.use { c ->
-                    while (c.moveToNext() && out.size < 300) {
+                val cols = ArrayList(listOf(
+                    TvContract.BaseTvColumns.COLUMN_PACKAGE_NAME, TvContract.PreviewPrograms.COLUMN_TITLE, TvContract.PreviewPrograms.COLUMN_SHORT_DESCRIPTION,
+                    TvContract.PreviewPrograms.COLUMN_POSTER_ART_URI, TvContract.PreviewPrograms.COLUMN_INTENT_URI, TvContract.PreviewPrograms.COLUMN_TYPE,
+                    TvContract.PreviewPrograms.COLUMN_REVIEW_RATING, TvContract.PreviewPrograms.COLUMN_REVIEW_RATING_STYLE, TvContract.PreviewPrograms.COLUMN_RELEASE_DATE,
+                    TvContract.PreviewPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS, TvContract.PreviewPrograms.COLUMN_DURATION_MILLIS,
+                    TvContract.PreviewPrograms.COLUMN_THUMBNAIL_URI
+                ))
+                if (!wn) cols.add(TvContract.PreviewPrograms.COLUMN_CHANNEL_ID)
+                ctx.contentResolver.query(uri, cols.toTypedArray(), null, null, null)?.use { c ->
+                    while (c.moveToNext() && out.size < 600) {
                         val pkg = c.getString(0) ?: continue
                         val title = c.getString(1) ?: continue
                         if (pkg == own) continue
-                        out.add(TvItem(title, c.getString(2) ?: "", c.getString(3), c.getString(4), pkg, wn,
-                            c.getInt(5), ratingOutOf10(c.getInt(7), c.getString(6)), c.getString(8) ?: "", c.getLong(9), c.getLong(10)))
+                        val thumb = c.getString(11)
+                        out.add(TvItem(title, c.getString(2) ?: "", c.getString(3) ?: thumb, c.getString(4), pkg, wn,
+                            c.getInt(5), ratingOutOf10(c.getInt(7), c.getString(6)), c.getString(8) ?: "", c.getLong(9), c.getLong(10),
+                            if (wn) "" else (channels[c.getLong(12)] ?: "")))
                     }
                 }
             } catch (_: SecurityException) { denied = true } catch (_: Exception) { }
         }
-        // Aynı içerik iki kaynaktan gelirse tek göster; "Sıradaki" önce gelir.
-        return out.distinctBy { it.pkg + "|" + it.title }.sortedByDescending { it.watchNext }
+        // "Sıradaki" önce gelir; aynı içerik aynı rafta iki kez gösterilmez.
+        return out.distinctBy { it.pkg + "|" + it.title + "|" + it.channel + "|" + it.watchNext }.sortedByDescending { it.watchNext }
     }
 
     /** Afişi sistemden veya yalnızca HTTPS adresinden alır; başarısızsa null. */

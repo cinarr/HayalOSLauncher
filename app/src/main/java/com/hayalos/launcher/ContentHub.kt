@@ -35,6 +35,16 @@ private fun typeLabel(t: Int) = when (t) {
     TvType.CLIP -> "Klip"; TvType.EVENT -> "Etkinlik"; TvType.CHANNEL -> "Kanal"; else -> ""
 }
 
+/** Bilinen video/içerik sağlayıcıları (uygulama adından eşleşir; yalnızca yüklü olanlar gösterilir). */
+private val PROVIDER_RE = Regex("netflix|youtube|disney|prime video|amazon|inat|nuvio|stremio|exxen|blu ?tv|\\btod\\b|gain|bein|tabii|trt|hbo|\\bmax\\b|apple tv|puhu|mubi|twitch|plex|jellyfin|kodi|mx player|vlc", RegexOption.IGNORE_CASE)
+internal fun isProvider(label: String) = PROVIDER_RE.containsMatchIn(label)
+
+/** Raf başlığı: kanal adı varsa o, yoksa "Sıradaki" ya da uygulama adı. */
+internal fun shelfTitle(it: TvItem, appLabel: String): String {
+    val base = when { it.watchNext -> "Sıradaki"; it.channel.isNotBlank() -> it.channel; else -> "Öneriler" }
+    return if (appLabel.isBlank() || base.contains(appLabel, true)) base else "$appLabel • $base"
+}
+
 @Composable
 internal fun PosterCard(item: TvItem, app: TvApp?, modifier: Modifier = Modifier.fillMaxWidth().aspectRatio(0.72f)) {
     val ctx = LocalContext.current
@@ -66,8 +76,11 @@ fun ContentHubPage(ui: UiCtx, onBack: () -> Unit) {
     val all = rememberTvItems()
     var filter by remember { mutableStateOf(ContentFilter.ALL) }
     var pkg by remember { mutableStateOf<String?>(null) }
+    var shelves by remember { mutableStateOf(true) }
     val appBy = remember(ui.apps) { ui.apps.associateBy { it.pkg } }
     val shown = remember(all, filter, pkg) { filterContent(all ?: emptyList(), filter, pkg) }
+    val providers = remember(ui.apps) { ui.apps.filter { isProvider(it.label) }.sortedBy { it.label.lowercase() } }
+    val ctxH = LocalContext.current
     val pkgs = remember(all) { (all ?: emptyList()).groupingBy { it.pkg }.eachCount().entries.sortedByDescending { it.value } }
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PageHeader("İçerik merkezi", if (all == null) "Yükleniyor…" else all.size.toString() + " içerik • Android TV önerileri", onBack)
@@ -84,6 +97,18 @@ fun ContentHubPage(ui: UiCtx, onBack: () -> Unit) {
                 GlassButton((a?.label ?: e.key.substringAfterLast('.')) + " (" + e.value + ")", Icons.Rounded.Apps, selected = pkg == e.key) { pkg = e.key }
             }
         }
+        if (providers.isNotEmpty()) {
+            Text("Yüklü içerik sağlayıcıları", color = Ink.muted, fontSize = 10.sp)
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                items(providers) { a ->
+                    val n = (all ?: emptyList()).count { it.pkg == a.pkg }
+                    GlassButton(a.label + if (all == null) "" else if (n > 0) " • $n içerik" else " • öneri paylaşmıyor, aç", Icons.Rounded.PlayArrow) {
+                        if (n > 0) { pkg = a.pkg; filter = ContentFilter.ALL } else ui.open(a)
+                    }
+                }
+            }
+        }
+        GlassButton(if (shelves) "Görünüm: Raflar" else "Görünüm: Izgara", Icons.Rounded.Dashboard) { shelves = !shelves }
         when {
             all == null -> Text("Öneriler yükleniyor…", color = Ink.muted, fontSize = 12.sp)
             shown.isEmpty() -> Text(
@@ -95,8 +120,19 @@ fun ContentHubPage(ui: UiCtx, onBack: () -> Unit) {
                     else -> "Bu süzgeçte içerik yok."
                 }, color = Ink.muted, fontSize = 12.sp
             )
+            shelves -> {
+                val groups = remember(shown) { shown.groupBy { shelfTitle(it, appBy[it.pkg]?.label ?: "") + "\u0000" + it.pkg }.entries.toList() }
+                androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(groups) { g ->
+                        Text(g.key.substringBefore('\u0000'), color = Ink.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        LazyRow(Modifier.fillMaxWidth().height(160.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(g.value) { PosterCard(it, appBy[it.pkg], Modifier.width(112.dp).fillMaxHeight()) }
+                        }
+                    }
+                }
+            }
             else -> LazyVerticalGrid(columns = GridCells.Adaptive(118.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(4.dp)) {
-                items(shown) { PosterCard(it, appBy[it.pkg]) }
+                items(shown.distinctBy { it.pkg + it.title }) { PosterCard(it, appBy[it.pkg]) }
             }
         }
     }

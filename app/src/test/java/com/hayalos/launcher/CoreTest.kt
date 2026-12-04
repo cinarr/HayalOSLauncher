@@ -85,4 +85,14 @@ class CoreTest {
         assertEquals(true, bootLaunchOk(60_000L, "x.y", false))
         assertEquals(false, bootLaunchOk(60_000L, "x.y", true))
     }
+
+    @org.junit.Test
+    fun providersAndShelves() {
+        assertEquals(true, isProvider("Netflix")); assertEquals(true, isProvider("Disney+")); assertEquals(true, isProvider("Stremio"))
+        assertEquals(false, isProvider("Hesap Makinesi"))
+        val a = TvItem("X", "", null, null, "p", true)
+        assertEquals("Sıradaki", shelfTitle(a, ""))
+        assertEquals("Netflix • Sıradaki", shelfTitle(a, "Netflix"))
+        assertEquals("Popüler Dizi", shelfTitle(TvItem("X", "", null, null, "p", false, channel = "Popüler Dizi"), "Popüler Dizi"))
+    }
 }
