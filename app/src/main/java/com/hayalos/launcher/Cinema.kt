@@ -69,7 +69,8 @@ internal fun Hero(items: List<TvItem>?, ui: UiCtx, modifier: Modifier) {
     val h = t.hues
     val list = remember(items) { (items ?: emptyList()).let { l -> l.filter { !it.poster.isNullOrBlank() }.ifEmpty { l }.take(5) } }
     var idx by remember(list) { mutableIntStateOf(0) }
-    LaunchedEffect(list) { while (list.size > 1) { delay(8000); idx = (idx + 1) % list.size } }
+    val hs = intArrayOf(0, 5, 8, 15)[ui.cfg.heroSec.intValue.coerceIn(0, 3)]
+    LaunchedEffect(list, hs) { while (list.size > 1 && hs > 0) { delay(hs * 1000L); idx = (idx + 1) % list.size } }
     val shape = RoundedCornerShape(t.corner)
     Box(modifier.clip(shape).background(Brush.linearGradient(listOf(Color(0xFF14203A), Color(0xFF2A1B4D), Color(0xFF0E1626))))) {
         if (list.isEmpty()) {
@@ -127,10 +128,11 @@ internal fun Hero(items: List<TvItem>?, ui: UiCtx, modifier: Modifier) {
 @Composable
 private fun AppCard(app: TvApp, ui: UiCtx) {
     val t = LocalTheme.current
-    FocusBox(Modifier.width(128.dp).fillMaxHeight(), RoundedCornerShape(16.dp), onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
+    val k = ui.cfg.appCardSz.intValue.coerceIn(0, 2)
+    FocusBox(Modifier.width(intArrayOf(108, 128, 152)[k].dp).fillMaxHeight(), RoundedCornerShape(16.dp), onLongClick = { ui.sheet(app) }, onClick = { ui.open(app) }) { f ->
         Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(t.hues.b.copy(alpha = 0.28f), Color(0x66000000)))), contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Image(IconOv.map[app.pkg] ?: app.icon, app.label, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
+                Image(IconOv.map[app.pkg] ?: app.icon, app.label, Modifier.size(intArrayOf(34, 40, 50)[k].dp).clip(RoundedCornerShape(10.dp)))
                 Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }
@@ -193,7 +195,7 @@ fun CinemaHome(ui: UiCtx) {
             Spacer(Modifier.weight(1f)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Column(Modifier.width(128.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (c.cinemaSide.value) Column(Modifier.width(128.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 SideItem("Ana ekran", Icons.Rounded.Home, true) {}
                 SideItem("Uygulamalar", Icons.Rounded.Apps, false) { ui.goApps("Tümü") }
                 SideItem("Favoriler", Icons.Rounded.Star, false) { ui.goApps("Favoriler") }
@@ -211,7 +213,7 @@ fun CinemaHome(ui: UiCtx) {
                         Text("Tümünü gör ›", color = if (f) Ink.text else Ink.muted, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
                     }
                 }
-                LazyRow(Modifier.fillMaxWidth().height(70.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyRow(Modifier.fillMaxWidth().height(intArrayOf(60, 70, 88)[c.appCardSz.intValue.coerceIn(0, 2)].dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     items(ui.dock, key = { it.pkg }) { AppCard(it, ui) }
                 }
                 Row(Modifier.fillMaxWidth().height(98.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -95,6 +95,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+internal val FONT_SCALE = floatArrayOf(0.9f, 1f, 1.15f, 1.3f)
+internal val CORNER_SCALE = floatArrayOf(0.4f, 1f, 1.5f, 2f)
+
 private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame", "phone")
 
 @Composable
@@ -107,7 +110,8 @@ fun HayalApp(homeSignal: Int) {
     val cfg = remember(prefs) { Cfg(prefs) }
     val store = remember(prefs) { Store(prefs) }
     val live = remember { Live() }
-    val theme = Themes[cfg.theme.intValue.coerceIn(0, Themes.size - 1)]
+    val theme0 = Themes[cfg.theme.intValue.coerceIn(0, Themes.size - 1)]
+    val theme = theme0.copy(corner = theme0.corner * CORNER_SCALE[cfg.cornerLvl.intValue.coerceIn(0, 3)])
 
     LaunchedEffect(Unit) { withFrameNanos { }; Perf.recordFirstFrame(ctx) }
 
@@ -378,7 +382,8 @@ fun HayalApp(homeSignal: Int) {
     }
 
     val dens = LocalDensity.current
-    val density = if (cfg.bigText.value) Density(dens.density, dens.fontScale * 1.2f) else dens
+    val fs = FONT_SCALE[cfg.fontLvl.intValue.coerceIn(0, 3)] * (if (cfg.bigText.value) 1.2f else 1f)
+    val density = if (fs != 1f) Density(dens.density, dens.fontScale * fs) else dens
     val glass = floatArrayOf(0.6f, 1f, 1.35f)[cfg.glass.intValue.coerceIn(0, 2)]
     val grow = floatArrayOf(1.03f, 1.06f, 1.10f)[cfg.focusGrow.intValue.coerceIn(0, 2)]
 

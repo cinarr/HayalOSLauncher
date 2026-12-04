@@ -1,3 +1,8 @@
+## 7.9.0 — 2026-12-04
+### Yenilikler
+- Görünüm ayarları: Yazı boyutu (küçük → çok büyük) ve Köşe yuvarlaklığı (keskin → çok yuvarlak); tüm arayüze uygulanır
+- SİNEMA stili ayarları: sol menüyü gizle, kapak geçiş süresi (kapalı/5/8/15 sn), uygulama kartı boyutu
+
 ## 7.8.0 — 2026-12-04
 ### Yenilikler
 - İçerik merkezi raf görünümü: içerikler uygulamanın kendi kanal adlarıyla ("Sıradaki", "Popüler", "Türkçe diziler" gibi) raflara ayrılır; ızgara görünümüne geçilebilir

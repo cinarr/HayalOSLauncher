@@ -631,6 +631,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
         "Görünüm" -> listOf(
             SRow("Cam şeffaflığı", "Panel yüzey yoğunluğu", glassN[c.glass.intValue.coerceIn(0, 2)]) { c.cycle("glass", c.glass, 3) },
             SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
+            SRow("Yazı boyutu", "Tüm arayüz yazıları (uzaktan okunurluk için)", listOf("Küçük", "Normal", "Büyük", "Çok büyük")[c.fontLvl.intValue.coerceIn(0, 3)]) { c.cycle("fontLvl", c.fontLvl, 4) },
+            SRow("Köşe yuvarlaklığı", "Kartların ve panellerin köşeleri", listOf("Keskin", "Tema", "Yuvarlak", "Çok yuvarlak")[c.cornerLvl.intValue.coerceIn(0, 3)]) { c.cycle("cornerLvl", c.cornerLvl, 4) },
             SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
             SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) },
             SRow("Odak ışığı", "Odaktaki uygulamanın rengi arka planı aydınlatır", onOff(c.focusGlow.value)) { c.flip("focusGlow", c.focusGlow) },
@@ -641,7 +643,10 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
         )
         "Ana ekran" -> listOf(
             SRow("Widget Studio", "Widget'ları aç/kapat, şehir seç", "Aç") { ui.go("widgets") },
-            SRow("Orbit görünümü", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") }
+            SRow("Orbit görünümü", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") },
+            SRow("SİNEMA: sol menü", "SİNEMA stilinde sol gezinme menüsü", onOff(c.cinemaSide.value)) { c.flip("cinemaSide", c.cinemaSide) },
+            SRow("SİNEMA: kapak geçişi", "Büyük öneri alanının otomatik geçiş süresi", listOf("Kapalı", "5 sn", "8 sn", "15 sn")[c.heroSec.intValue.coerceIn(0, 3)]) { c.cycle("heroSec", c.heroSec, 4) },
+            SRow("SİNEMA: uygulama kartı boyutu", "Öne çıkan uygulamalar şeridi", listOf("Küçük", "Orta", "Büyük")[c.appCardSz.intValue.coerceIn(0, 2)]) { c.cycle("appCardSz", c.appCardSz, 3) }
         )
         "Uygulamalar" -> {
             val hiddenApps = all.filter { it.pkg in store.hidden }
