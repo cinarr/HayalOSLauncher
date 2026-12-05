@@ -740,6 +740,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Bildirim erişimi", "Bildirim merkezi ve medya için izin", "Aç") { ui.system("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") },
             SRow("Tüm Android ayarları", "Sistem ayarlarını aç", "Aç") { ui.system(Settings.ACTION_SETTINGS) },
             SRow("HayalOS ayarlarını sıfırla", "Tüm HayalOS tercihlerini varsayılana döndürür", "Sıfırla") { c.reset() },
+            SRow("Son hata kaydı", "Uygulama çökerse hata dökümü burada; paylaşmak sana kalır", if (Crash.last(ctx) != null) "Var" else "Yok") { ui.go("crash") },
             SRow("Yerel IP adresi", "Aynı ağdaki cihazlardan (telefon, adb) bağlanmak için", localIp()) {},
             SRow("Sürüm", deviceName() + " • Android " + Build.VERSION.RELEASE, "HayalOS " + BuildConfig.VERSION_NAME) {}
         )

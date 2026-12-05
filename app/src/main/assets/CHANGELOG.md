@@ -1,3 +1,7 @@
+## 8.2.0 — 2026-12-06
+### Yenilikler
+- Hata kaydı: uygulama beklenmedik biçimde kapanırsa hata dökümü cihazda saklanır; Ayarlar → Sistem → Son hata kaydı'ndan görüntüleyip paylaşabilir ya da temizleyebilirsin (hiçbir şey kendiliğinden gönderilmez)
+
 ## 8.1.0 — 2026-12-05
 ### Yenilikler
 - Uygulama klasörleri: bir uygulamaya uzun bas → Klasörler…; kendi klasörlerini oluştur, uygulama ekle/çıkar. Klasörler Uygulama merkezinde sekme olarak görünür, istersen silebilirsin

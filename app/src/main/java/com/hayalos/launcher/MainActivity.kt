@@ -62,6 +62,7 @@ class MainActivity : ComponentActivity() {
         window.navigationBarColor = android.graphics.Color.rgb(5, 6, 9)
         Remap.init(applicationContext)
         Idle.load(applicationContext)
+        Crash.install(applicationContext)
         if (savedInstanceState == null && bootLaunchOk(android.os.SystemClock.elapsedRealtime(), Idle.bootApp, Idle.bootDone)) {
             Idle.bootDone = true
             val pkg = Idle.bootApp
@@ -434,6 +435,7 @@ fun HayalApp(homeSignal: Int) {
                 "icons" -> IconStudioPage(ui) { page = "settings" }
                 "audio" -> AudioPage(ui) { page = "settings" }
                 "frame" -> FramePage(ui) { page = "settings" }
+                "crash" -> CrashPage { page = "settings" }
                 "iptv" -> IptvPage(ui) { page = "home" }
                 "content" -> ContentHubPage(ui) { page = "home" }
                 "games" -> GamesPage(ui) { page = "settings" }
