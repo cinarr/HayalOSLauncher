@@ -44,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Delete
@@ -206,7 +207,7 @@ fun onOff(b: Boolean) = if (b) "Açık" else "Kapalı"
 @Composable
 fun AppSheet(
     app: TvApp, store: Store, onDismiss: () -> Unit, onOpen: () -> Unit, onRename: () -> Unit,
-    onInfo: () -> Unit, onRemove: () -> Unit, onIcon: () -> Unit = {}, onIconReset: (() -> Unit)? = null
+    onInfo: () -> Unit, onRemove: () -> Unit, onIcon: () -> Unit = {}, onIconReset: (() -> Unit)? = null, onFolder: () -> Unit = {}
 ) {
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(80); try { fr.requestFocus() } catch (_: Exception) {} }
@@ -230,6 +231,7 @@ fun AppSheet(
                 GlassButton("Sağa taşı →", Icons.Rounded.Apps, Modifier.weight(1f)) { store.moveDock(app.pkg, 1) }
             }
             GlassButton("Yeniden adlandır", Icons.Rounded.Edit, Modifier.fillMaxWidth(), onClick = onRename)
+            GlassButton("Klasörler…", Icons.Rounded.Folder, Modifier.fillMaxWidth(), onClick = onFolder)
             GlassButton("Özel simge seç", Icons.Rounded.Apps, Modifier.fillMaxWidth(), onClick = onIcon)
             if (onIconReset != null) GlassButton("Varsayılan simge", Icons.Rounded.Home, Modifier.fillMaxWidth(), onClick = onIconReset)
             GlassButton(if (hidden) "Göster" else "Gizle", if (hidden) Icons.Rounded.Visibility else Icons.Rounded.VisibilityOff, Modifier.fillMaxWidth()) { store.toggleHidden(app.pkg); onDismiss() }
@@ -262,6 +264,7 @@ fun RenameDialog(app: TvApp, store: Store, original: String, onDismiss: () -> Un
 }
 
 // ───────────────────────── Uygulama merkezi ─────────────────────────
+const val FOLDER_PREFIX = "▣ "
 val AppTabs = listOf("Tümü", "Kullanıcı", "Sistem", "Oyun", "Medya", "Favoriler", "Son kullanılan", "Son yüklenen", "Gizli")
 
 @Composable
@@ -279,7 +282,7 @@ fun AppsPage(ui: UiCtx, all: List<TvApp>, initialTab: String, onBack: () -> Unit
         "Son kullanılan" -> visible.filter { (store.last[it.pkg] ?: 0L) > 0L }.sortedByDescending { store.last[it.pkg] ?: 0L }
         "Son yüklenen" -> visible.sortedByDescending { it.installed }
         "Gizli" -> orderApps(all.filter { it.pkg in store.hidden }, cfg, store)
-        else -> orderApps(visible, cfg, store)
+        else -> if (tab.startsWith(FOLDER_PREFIX)) (store.folders[tab.removePrefix(FOLDER_PREFIX)] ?: emptyList()).mapNotNull { p -> visible.firstOrNull { it.pkg == p } } else orderApps(visible, cfg, store)
     }
     val h = LocalTheme.current.hues
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
@@ -287,9 +290,10 @@ fun AppsPage(ui: UiCtx, all: List<TvApp>, initialTab: String, onBack: () -> Unit
             GlassButton("Sıralama: " + sortNames[cfg.sort.intValue.coerceIn(0, 2)], Icons.Rounded.Tune) { cfg.cycle("sort", cfg.sort, 3) }
             Spacer(Modifier.width(8.dp))
             GlassButton("Ara", Icons.Rounded.Search) { ui.go("search") }
+            if (tab.startsWith(FOLDER_PREFIX)) { Spacer(Modifier.width(8.dp)); GlassButton("Klasörü sil", Icons.Rounded.Delete) { store.deleteFolder(tab.removePrefix(FOLDER_PREFIX)); tab = "Tümü" } }
         }
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            items(AppTabs) { t -> GlassButton(t, Icons.Rounded.Apps, selected = tab == t) { tab = t } }
+            items(AppTabs + store.folders.keys.map { FOLDER_PREFIX + it }) { t -> GlassButton(t, if (t.startsWith(FOLDER_PREFIX)) Icons.Rounded.Folder else Icons.Rounded.Apps, selected = tab == t) { tab = t } }
         }
         if (list.isEmpty()) Text(
             when (tab) { "Favoriler" -> "Henüz favori yok."; "Son kullanılan" -> "Henüz uygulama açılmadı."; "Gizli" -> "Gizli uygulama yok."; else -> "Bu kategoride uygulama yok." },
@@ -736,6 +740,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Bildirim erişimi", "Bildirim merkezi ve medya için izin", "Aç") { ui.system("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS") },
             SRow("Tüm Android ayarları", "Sistem ayarlarını aç", "Aç") { ui.system(Settings.ACTION_SETTINGS) },
             SRow("HayalOS ayarlarını sıfırla", "Tüm HayalOS tercihlerini varsayılana döndürür", "Sıfırla") { c.reset() },
+            SRow("Yerel IP adresi", "Aynı ağdaki cihazlardan (telefon, adb) bağlanmak için", localIp()) {},
             SRow("Sürüm", deviceName() + " • Android " + Build.VERSION.RELEASE, "HayalOS " + BuildConfig.VERSION_NAME) {}
         )
     }

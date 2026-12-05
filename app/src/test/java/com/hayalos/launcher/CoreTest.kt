@@ -119,4 +119,13 @@ class CoreTest {
         assertEquals(listOf("u1"), filterChannels(chs, "*fav", setOf("u1"), emptyList(), "x").map { it.url })
         assertEquals(listOf("u2", "u1"), filterChannels(chs, "*recent", emptySet(), listOf("u2", "u1"), "").map { it.url })
     }
+
+    @org.junit.Test
+    fun foldersRoundTrip() {
+        val m = mapOf("Spor" to listOf("a.b", "c.d"), "Boş" to emptyList())
+        assertEquals(m, parseFolders(encodeFolders(m)))
+        assertEquals("Ad Soyad", cleanFolderName("  Ad\tSoyad \n"))
+        assertEquals(24, cleanFolderName("x".repeat(40)).length)
+        assertEquals(emptyMap<String, List<String>>(), parseFolders(""))
+    }
 }

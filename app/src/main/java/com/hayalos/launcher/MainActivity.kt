@@ -283,6 +283,7 @@ fun HayalApp(homeSignal: Int) {
     var sheet by remember { mutableStateOf<TvApp?>(null) }
     var renaming by remember { mutableStateOf<TvApp?>(null) }
     var quick by remember { mutableStateOf(false) }
+    var folderFor by remember { mutableStateOf<TvApp?>(null) }
     var noteEdit by remember { mutableStateOf(false) }
     var pinReq by remember { mutableStateOf<PinReq?>(null) }
     LaunchedEffect(Unit) {
@@ -448,9 +449,11 @@ fun HayalApp(homeSignal: Int) {
                     { appInfo(ctx, app.pkg); sheet = null },
                     { uninstall(ctx, app.pkg); sheet = null },
                     { sheet = null; IconOv.pick?.invoke(app.pkg) },
-                    if (IconOv.map.containsKey(app.pkg)) ({ IconOv.clear(ctx, profId, app.pkg); sheet = null }) else null
+                    if (IconOv.map.containsKey(app.pkg)) ({ IconOv.clear(ctx, profId, app.pkg); sheet = null }) else null,
+                    { sheet = null; folderFor = app }
                 )
             }
+            folderFor?.let { a -> FolderDialog(a, store) { folderFor = null } }
             if (quick) QuickSettingsDialog(ui) { quick = false }
             if (rssEdit) TextEditDialog("Özel RSS adresi", "Yalnızca https:// adresleri kabul edilir. Boş bırakırsan hazır kaynaklar kullanılır.", cfg.customRss.value, { v ->
                 if (v.isEmpty() || v.startsWith("https://")) { cfg.saveRss(v); if (v.isNotEmpty()) cfg.setInt("newsSrc", cfg.newsSrc, NewsSources.size) else cfg.setInt("newsSrc", cfg.newsSrc, 0) }

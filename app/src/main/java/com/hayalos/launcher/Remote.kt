@@ -132,7 +132,7 @@ private fun <T> onMain(f: () -> T): T? {
     return r
 }
 
-private fun localIp(): String = try {
+internal fun localIp(): String = try {
     NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.flatMap { it.inetAddresses.toList() }
         .filterIsInstance<Inet4Address>().firstOrNull { it.isSiteLocalAddress }?.hostAddress ?: "bulunamadı"
 } catch (_: Exception) { "bulunamadı" }

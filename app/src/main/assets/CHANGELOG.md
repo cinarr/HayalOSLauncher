@@ -1,3 +1,8 @@
+## 8.1.0 — 2026-12-05
+### Yenilikler
+- Uygulama klasörleri: bir uygulamaya uzun bas → Klasörler…; kendi klasörlerini oluştur, uygulama ekle/çıkar. Klasörler Uygulama merkezinde sekme olarak görünür, istersen silebilirsin
+- Ayarlar → Sistem: yerel IP adresi satırı
+
 ## 8.0.0 — 2026-12-05
 ### Yenilikler
 - Canlı TV (IPTV) oynatıcısı: kendi M3U/M3U8 listeni ekle (adres, dosya ya da telefondan), Media3 (ExoPlayer) ile tam ekran oynat; HLS, DASH ve TS akışları

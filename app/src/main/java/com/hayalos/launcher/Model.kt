@@ -248,6 +248,18 @@ class Store(private val p: SharedPreferences) {
         p.edit().putString("dock", dock.joinToString(",")).apply()
     }
 
+    /** Kullanıcı klasörleri: ad → uygulama paketleri (sıralı). */
+    var folders by mutableStateOf(parseFolders(p.getString("folders", "") ?: ""))
+        private set
+
+    private fun saveFolders() { p.edit().putString("folders", encodeFolders(folders)).apply() }
+    fun addFolder(name: String) { val n = cleanFolderName(name); if (n.isNotEmpty() && n !in folders) { folders = folders + (n to emptyList()); saveFolders() } }
+    fun deleteFolder(name: String) { folders = folders - name; saveFolders() }
+    fun toggleInFolder(name: String, pkg: String) {
+        val cur = folders[name] ?: return
+        folders = folders + (name to (if (pkg in cur) cur - pkg else cur + pkg)); saveFolders()
+    }
+
     fun clearDock() { dock = emptyList(); p.edit().putString("dock", "").apply() }
 
     fun rename(pkg: String, name: String) {
@@ -391,3 +403,18 @@ fun uninstall(ctx: Context, pkg: String) {
 }
 
 fun deviceName(): String = (Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL).trim()
+
+// ───────────────────────── Uygulama klasörleri ─────────────────────────
+fun cleanFolderName(s: String): String = s.replace('\t', ' ').replace('\n', ' ').trim().take(24)
+
+fun encodeFolders(m: Map<String, List<String>>): String = m.entries.joinToString("\n") { it.key + "\t" + it.value.joinToString(",") }
+
+fun parseFolders(s: String): Map<String, List<String>> {
+    val out = LinkedHashMap<String, List<String>>()
+    for (l in s.lines()) {
+        if (l.isBlank()) continue
+        val name = cleanFolderName(l.substringBefore('\t')); if (name.isEmpty()) continue
+        out[name] = l.substringAfter('\t', "").split(',').filter { it.isNotBlank() }
+    }
+    return out
+}
