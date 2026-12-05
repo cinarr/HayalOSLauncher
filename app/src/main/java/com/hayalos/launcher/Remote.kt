@@ -49,6 +49,8 @@ function next(){if(i>=fs.length){st.textContent=ok+" fotoğraf eklendi";return;}
 var img=new Image();img.onload=function(){var m=1600,w=img.width,h=img.height,k=Math.min(1,m/Math.max(w,h));var cv=document.createElement("canvas");cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
 cv.toBlob(function(b){fetch("/upload?c="+C,{method:"POST",body:b}).then(function(r){if(r.ok)ok++;}).catch(function(){}).then(function(){i++;next();});},"image/jpeg",0.85);};
 img.onerror=function(){i++;next();};img.src=URL.createObjectURL(fs[i]);}next();}));
+a.appendChild(el("h3","Canlı TV (IPTV)"));var iu=document.createElement("input");iu.placeholder="M3U / M3U8 adresi (http veya https)";iu.style.width="90%";a.appendChild(iu);var ie=document.createElement("input");ie.placeholder="Rehber XMLTV adresi (isteğe bağlı)";ie.style.width="90%";a.appendChild(ie);
+a.appendChild(el("button","Listeyi TV'ye gönder","",function(){if(!/^https?:\/\//i.test(iu.value)){alert("Adres http:// veya https:// ile başlamalı");return;}api("iptv",{u:iu.value,e:ie.value}).then(function(){alert("Gönderildi. TV'de Canlı TV sayfasını aç.");});}));
 a.appendChild(el("h3","Not"));var n=document.createElement("textarea");n.value=s.note;a.appendChild(n);
 a.appendChild(el("button","Notu kaydet","",function(){api("note",{v:n.value}).then(render);}));}
 </script></html>"""
@@ -152,6 +154,13 @@ fun PhoneEditPage(ui: UiCtx, onBack: () -> Unit) {
                     "theme" -> q["v"]?.toIntOrNull()?.let { if (it in Themes.indices) c.setInt("theme", c.theme, it) }
                     "toggle" -> state[q["k"]]?.let { s -> c.flip(q["k"]!!, s) }
                     "note" -> q["v"]?.let { c.saveNote(it.take(500)) }
+                    "iptv" -> {
+                        val u = (q["u"] ?: "").trim(); val e = (q["e"] ?: "").trim()
+                        if ((u.startsWith("http://", true) || u.startsWith("https://", true)) && (e.isEmpty() || e.startsWith("http://", true) || e.startsWith("https://", true))) {
+                            Iptv.init(ctx); Iptv.setSource(ctx, u, e)
+                            kotlin.concurrent.thread { kotlinx.coroutines.runBlocking { Iptv.load(ctx, true) } }
+                        }
+                    }
                 }
                 "{\"theme\":" + c.theme.intValue + ",\"themes\":[" + Themes.joinToString(",") { esc(it.title) } + "],\"widgets\":[" +
                     widgets.joinToString(",") { (k, t) -> "{\"k\":" + esc(k) + ",\"t\":" + esc(t) + ",\"on\":" + (state[k]?.value == true) + "}" } + "],\"note\":" + esc(c.note.value) + "}"

@@ -1,3 +1,14 @@
+## 8.0.0 — 2026-12-05
+### Yenilikler
+- Canlı TV (IPTV) oynatıcısı: kendi M3U/M3U8 listeni ekle (adres, dosya ya da telefondan), Media3 (ExoPlayer) ile tam ekran oynat; HLS, DASH ve TS akışları
+- Kanal grupları, arama, favoriler (uzun bas), son izlenenler; ↑/↓ ve CH+/CH− ile kanal değiştirme, 0-9 ile kanal numarası, OK ile kanal listesi
+- XMLTV program rehberi (.xml / .xml.gz): listede ve bilgi bandında "şimdi / sıradaki"
+- Ses dili, altyazı ve görüntü oranı seçimi; hata olursa yeniden yükleme
+- Telefonla düzenle sayfasından liste adresi gönderme
+- SİNEMA menüsünde ve dock'ta "Canlı TV"; çocuk profilinde ebeveyn PIN'i ister
+### Notlar
+- HayalOS kanal listesi sağlamaz; yalnızca senin eklediğin listeyi oynatır. Http (şifresiz) yayınların açılabilmesi için uygulama artık şifresiz bağlantıya izin verir; HayalOS'un kendi verileri yine yalnızca https ile çekilir
+
 ## 7.9.0 — 2026-12-04
 ### Yenilikler
 - Görünüm ayarları: Yazı boyutu (küçük → çok büyük) ve Köşe yuvarlaklığı (keskin → çok yuvarlak); tüm arayüze uygulanır

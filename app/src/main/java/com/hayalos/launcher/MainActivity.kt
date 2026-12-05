@@ -98,7 +98,7 @@ class MainActivity : ComponentActivity() {
 internal val FONT_SCALE = floatArrayOf(0.9f, 1f, 1.15f, 1.3f)
 internal val CORNER_SCALE = floatArrayOf(0.4f, 1f, 1.5f, 2f)
 
-private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame", "phone")
+private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame", "phone", "iptv")
 
 @Composable
 fun HayalApp(homeSignal: Int) {
@@ -433,6 +433,7 @@ fun HayalApp(homeSignal: Int) {
                 "icons" -> IconStudioPage(ui) { page = "settings" }
                 "audio" -> AudioPage(ui) { page = "settings" }
                 "frame" -> FramePage(ui) { page = "settings" }
+                "iptv" -> IptvPage(ui) { page = "home" }
                 "content" -> ContentHubPage(ui) { page = "home" }
                 "games" -> GamesPage(ui) { page = "settings" }
                 "phone" -> PhoneEditPage(ui) { page = "settings" }

@@ -95,4 +95,28 @@ class CoreTest {
         assertEquals("Netflix • Sıradaki", shelfTitle(a, "Netflix"))
         assertEquals("Popüler Dizi", shelfTitle(TvItem("X", "", null, null, "p", false, channel = "Popüler Dizi"), "Popüler Dizi"))
     }
+
+    @org.junit.Test
+    fun m3uParsing() {
+        val txt = "#EXTM3U\n#EXTINF:-1 tvg-id=\"trt1.tr\" tvg-logo=\"http://x/l.png\" group-title=\"Ulusal\",TRT 1\nhttp://h/a.m3u8\n#EXTINF:-1 group-title=\"Spor, Canlı\",Spor 1\nhttps://h/b.ts\n#EXTINF:-1,RTMP\nrtmp://h/c\n#EXTGRP:Film\n#EXTINF:-1,Sinema\nhttp://h/d\n"
+        val l = parseM3u(txt)
+        assertEquals(3, l.size)
+        assertEquals("TRT 1", l[0].name); assertEquals("trt1.tr", l[0].tvgId); assertEquals("Ulusal", l[0].group); assertEquals("http://x/l.png", l[0].logo)
+        assertEquals("Spor 1", l[1].name); assertEquals("Spor, Canlı", l[1].group)
+        assertEquals("Film", l[2].group)
+    }
+
+    @org.junit.Test
+    fun epgHelpers() {
+        val a = xmltvTime("20261204120000 +0000"); val b = xmltvTime("20261204123000 +0000")
+        assertEquals(1800_000L, b - a)
+        val p = listOf(Programme(a, b, "A", ""), Programme(b, b + 3600_000L, "B", ""))
+        val (cur, nxt) = nowNext(p, a + 1000)
+        assertEquals("A", cur?.title); assertEquals("B", nxt?.title)
+        assertEquals(null to null, nowNext(emptyList(), a))
+        val chs = listOf(Channel("X", "u1", "", "G1", ""), Channel("Y", "u2", "", "G2", ""))
+        assertEquals(listOf("u2"), filterChannels(chs, "G2", emptySet(), emptyList(), "").map { it.url })
+        assertEquals(listOf("u1"), filterChannels(chs, "*fav", setOf("u1"), emptyList(), "x").map { it.url })
+        assertEquals(listOf("u2", "u1"), filterChannels(chs, "*recent", emptySet(), listOf("u2", "u1"), "").map { it.url })
+    }
 }
