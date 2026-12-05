@@ -51,4 +51,3 @@ fun FolderDialog(app: TvApp, store: Store, onDismiss: () -> Unit) {
     }
 }
 
-private fun Modifier.fillMaxWidth(): Modifier = this.then(androidx.compose.foundation.layout.fillMaxWidth().let { Modifier.then(it) })
