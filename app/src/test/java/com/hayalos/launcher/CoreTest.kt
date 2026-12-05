@@ -128,4 +128,14 @@ class CoreTest {
         assertEquals(24, cleanFolderName("x".repeat(40)).length)
         assertEquals(emptyMap<String, List<String>>(), parseFolders(""))
     }
+
+    @org.junit.Test
+    fun dimRules() {
+        assertEquals(0f, dimAlpha(0, false, 12), 0.001f)
+        assertEquals(0.45f, dimAlpha(3, false, 12), 0.001f)
+        assertEquals(0.30f, dimAlpha(0, true, 23), 0.001f)
+        assertEquals(0.30f, dimAlpha(0, true, 3), 0.001f)
+        assertEquals(0f, dimAlpha(0, true, 12), 0.001f)
+        assertEquals(0.45f, dimAlpha(3, true, 2), 0.001f)
+    }
 }

@@ -609,12 +609,12 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Update Center", if (Updates.hasNew()) "Yeni sürüm: " + (Updates.latest?.tag ?: "") else "Yeni sürüm denetimi", if (Updates.hasNew()) "Güncelle" else "Aç") { ui.go("update") }
         )
         "Akıllı sahneler" -> listOf(
-            SRow("Sinema modu", "Kızıl tema, sade widget'lar", "Uygula") { c.applyPreset("cinema") },
-            SRow("Oyun modu", "Cyber tema, büyük odak", "Uygula") { c.applyPreset("game") },
-            SRow("Gece modu", "Obsidian, animasyonsuz", "Uygula") { c.applyPreset("night") },
-            SRow("Minimal mod", "Obsidian, yalnızca saat ve dock", "Uygula") { c.applyPreset("minimal") },
+            SRow("Sinema modu", "SİNEMA stili + Obsidyen, hafif karartma, sade widget'lar", "Uygula") { c.applyPreset("cinema") },
+            SRow("Oyun modu", "SAHNE stili + Aurora, büyük odak", "Uygula") { c.applyPreset("game") },
+            SRow("Gece modu", "VİTRİN + Obsidyen, animasyonsuz, orta karartma, otomatik gece", "Uygula") { c.applyPreset("night") },
+            SRow("Minimal mod", "VİTRİN stili, yalnızca saat ve dock", "Uygula") { c.applyPreset("minimal") },
             SRow("Tasarruf modu", "Animasyon ve cam efekti kapalı, hızlı başlatma", "Uygula") { c.applyPreset("saver") },
-            SRow("Varsayılan görünüm", "Cosmic Infinity ve tüm widget'lar açık", "Uygula") { c.applyPreset("default") }
+            SRow("Varsayılan görünüm", "SİNEMA + Cosmic ve tüm widget'lar açık", "Uygula") { c.applyPreset("default") }
         )
         "Genel" -> listOf(
             SRow("Ekran koruyucu", "Boşta kalınca fotoğraf çerçevesi tam ekran açılır; herhangi bir tuş kapatır (çerçevede fotoğraf gerekir)",
@@ -637,6 +637,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Cam şeffaflığı", "Panel yüzey yoğunluğu", glassN[c.glass.intValue.coerceIn(0, 2)]) { c.cycle("glass", c.glass, 3) },
             SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
             SRow("Yazı boyutu", "Tüm arayüz yazıları (uzaktan okunurluk için)", listOf("Küçük", "Normal", "Büyük", "Çok büyük")[c.fontLvl.intValue.coerceIn(0, 3)]) { c.cycle("fontLvl", c.fontLvl, 4) },
+            SRow("Gece karartma", "Launcher arayüzünü karartır (diğer uygulamaları etkilemez)", listOf("Kapalı", "Hafif", "Orta", "Güçlü")[c.dimLvl.intValue.coerceIn(0, 3)]) { c.cycle("dimLvl", c.dimLvl, 4) },
+            SRow("Otomatik gece", "23:00-07:00 arası en az orta karartma uygular", onOff(c.autoNight.value)) { c.flip("autoNight", c.autoNight) },
             SRow("Köşe yuvarlaklığı", "Kartların ve panellerin köşeleri", listOf("Keskin", "Tema", "Yuvarlak", "Çok yuvarlak")[c.cornerLvl.intValue.coerceIn(0, 3)]) { c.cycle("cornerLvl", c.cornerLvl, 4) },
             SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
             SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) },

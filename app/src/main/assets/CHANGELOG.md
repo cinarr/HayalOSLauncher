@@ -1,3 +1,11 @@
+## 8.3.0 — 2026-12-06
+### Yenilikler
+- Gece karartma (kapalı / hafif / orta / güçlü) ve Otomatik gece (23:00-07:00 arası en az orta); yalnızca HayalOS arayüzünü karartır
+- Modlar yeniden düzenlendi: Sinema, Oyun, Gece ve Minimal modları artık yeni stil + renk temasıyla çalışır; Sinema hafif, Gece orta karartma uygular
+### Düzeltmeler
+- Mod açıklamaları güncel stil ve tema adlarını gösteriyor
+- Sinema modu eski stile geçiyordu; artık SİNEMA stilini kullanıyor
+
 ## 8.2.0 — 2026-12-06
 ### Yenilikler
 - Hata kaydı: uygulama beklenmedik biçimde kapanırsa hata dökümü cihazda saklanır; Ayarlar → Sistem → Son hata kaydı'ndan görüntüleyip paylaşabilir ya da temizleyebilirsin (hiçbir şey kendiliğinden gönderilmez)

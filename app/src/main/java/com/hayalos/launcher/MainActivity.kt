@@ -479,6 +479,9 @@ fun HayalApp(homeSignal: Int) {
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
             }
             if (Idle.saverOn) ScreenSaver()
+            val dimHour = rememberNow(60_000).let { java.util.Calendar.getInstance().apply { timeInMillis = it }.get(java.util.Calendar.HOUR_OF_DAY) }
+            val dim = dimAlpha(cfg.dimLvl.intValue, cfg.autoNight.value, dimHour)
+            if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
             whatsNew?.let { n -> WhatsNewDialog(baseVersion(), n) { whatsNew = null } }
             pinReq?.let { r -> PinDialog(r) { if (pinReq === r) pinReq = null } }
         }
