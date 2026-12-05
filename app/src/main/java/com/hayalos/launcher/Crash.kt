@@ -42,8 +42,8 @@ object Crash {
 }
 
 /** Çökme metni: sürüm/cihaz başlığı + yığın izi (en çok 6000 karakter). */
-fun format(at: Date, ver: String, model: String, android: String, thread: String, e: Throwable): String {
-    val head = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(at) + "\nHayalOS " + ver + " • " + model + " • Android " + android + " • iş parçacığı: " + thread + "\n\n"
+fun format(at: Date, ver: String, model: String, osVer: String, thread: String, e: Throwable): String {
+    val head = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(at) + "\nHayalOS " + ver + " • " + model + " • Android " + osVer + " • iş parçacığı: " + thread + "\n\n"
     return (head + android.util.Log.getStackTraceString(e)).take(6000)
 }
 
