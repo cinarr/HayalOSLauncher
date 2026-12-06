@@ -1,3 +1,7 @@
+## 8.7.0 — 2026-12-06
+### Yenilikler
+- Cihaz bilgisi sayfası (Ayarlar → Sistem): model, Android sürümü, mimari, ekran çözünürlüğü, RAM, depolama, çalışma süresi; tek tuşla paylaşılabilir
+
 ## 8.6.0 — 2026-12-06
 ### Yenilikler
 - Saniyeli saat: ana ekran saatinde saniyeyi gösterme seçeneği (Ayarlar → Görünüm, kapalı gelir)

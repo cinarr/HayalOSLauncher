@@ -439,6 +439,7 @@ fun HayalApp(homeSignal: Int) {
                 "audio" -> AudioPage(ui) { page = "settings" }
                 "frame" -> FramePage(ui) { page = "settings" }
                 "crash" -> CrashPage { page = "settings" }
+                "devinfo" -> DeviceInfoPage { page = "settings" }
                 "iptv" -> IptvPage(ui) { page = "home" }
                 "content" -> ContentHubPage(ui) { page = "home" }
                 "games" -> GamesPage(ui) { page = "settings" }

@@ -145,4 +145,12 @@ class CoreTest {
         assertEquals(true, keyHintFor("iptv").contains("favori"))
         assertEquals(true, keyHintFor("settings").contains("Geri"))
     }
+
+    @Test fun deviceInfoHelpers() {
+        assertEquals("1.0 GB", humanBytes(1L shl 30))
+        assertEquals("512 MB", humanBytes(512L shl 20))
+        assertEquals("45 dk", uptimeText(45 * 60_000L))
+        assertEquals("3 sa 12 dk", uptimeText((3 * 60 + 12) * 60_000L))
+        assertEquals("2 gün 4 sa", uptimeText((2 * 24 + 4) * 3_600_000L))
+    }
 }
