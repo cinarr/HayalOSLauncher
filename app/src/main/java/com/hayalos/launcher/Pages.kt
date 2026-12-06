@@ -576,7 +576,7 @@ fun KeyTestPage(onBack: () -> Unit) {
 fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = ui.cfg; val store = ui.store
-    val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Profiller", "Çocuk uygulamaları", "Performans", "Yedekleme", "Kumanda", "Güvenlik (ADB)", "Sistem")
+    val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Okunurluk ve erişim", "Saat ve selam", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Profiller", "Çocuk uygulamaları", "Performans", "Yedekleme", "Kumanda", "Güvenlik (ADB)", "Sistem")
     val childStore = remember { Store(ctx.getSharedPreferences(ProfileIds.prefsName(ProfileIds.CHILD), android.content.Context.MODE_PRIVATE)) }
     val dockRowsN = listOf("Tek sıra", "Çift sıra", "Üç sıra"); val dockStyleN = listOf("Tema", "Cam hap", "Yüzen", "Minimal", "Klasik", "Keskin"); val safeN = listOf("Kapalı", "Küçük", "TV (%5)", "Geniş"); val dockIconN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare"); val dockBgN = listOf("Tema", "Şeffaf", "Koyu")
     val prof = ui.prof
@@ -628,33 +628,39 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
                 val cand = listOf("") + (ui.dock + ui.favorites).map { it.pkg }.distinct()
                 Idle.setBootApp(ctx, cand[(cand.indexOf(Idle.bootApp) + 1) % cand.size])
             },
-            SRow("Ana ekran stili", LayoutStyles.first { it.id == LocalTheme.current.layout }.tagline, layoutTitle(LocalTheme.current)) { c.nextLayout() },
-            SRow("Renk teması", "Renkler, cam yüzey ve arka plan", paletteTitle(LocalTheme.current)) { c.nextPalette() },
-            SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) },
-            SRow("24 saat biçimi", "Kapalıyken 12 saat", onOff(c.clock24.value)) { c.flip("clock24", c.clock24) },
-            SRow("Karşılama adı", "Ana ekran selamında adın görünür", if (c.userName.value.isBlank()) "Ayarlanmadı" else c.userName.value) { nameEdit = true },
-            SRow("Saniyeli saat", "Ana ekran saatinde saniyeyi de gösterir", onOff(c.clockSec.value)) { c.flip("clockSec", c.clockSec) },
-            SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
-            SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) }
+            SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) },
+            SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) }
         )
         "Görünüm" -> listOf(
+            SRow("Ana ekran stili", LayoutStyles.first { it.id == LocalTheme.current.layout }.tagline, layoutTitle(LocalTheme.current)) { c.nextLayout() },
+            SRow("Renk teması", "Renkler, cam yüzey ve arka plan", paletteTitle(LocalTheme.current)) { c.nextPalette() },
             SRow("Cam şeffaflığı", "Panel yüzey yoğunluğu", glassN[c.glass.intValue.coerceIn(0, 2)]) { c.cycle("glass", c.glass, 3) },
-            SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
-            SRow("Yazı boyutu", "Tüm arayüz yazıları (uzaktan okunurluk için)", listOf("Küçük", "Normal", "Büyük", "Çok büyük")[c.fontLvl.intValue.coerceIn(0, 3)]) { c.cycle("fontLvl", c.fontLvl, 4) },
-            SRow("Arayüz ölçeği", "720p / 4K TV'lerde her şeyi küçültür veya büyütür • " + ctx.resources.displayMetrics.let { it.widthPixels.toString() + "×" + it.heightPixels + ", " + it.densityDpi + " dpi" }, listOf("%85", "%100", "%115", "%130")[c.uiScale.intValue.coerceIn(0, 3)]) { c.cycle("uiScale", c.uiScale, 4) },
+            SRow("Köşe yuvarlaklığı", "Kartların ve panellerin köşeleri", listOf("Keskin", "Tema", "Yuvarlak", "Çok yuvarlak")[c.cornerLvl.intValue.coerceIn(0, 3)]) { c.cycle("cornerLvl", c.cornerLvl, 4) },
+            SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) },
             SRow("Animasyon hızı", "Odak, kart geçişleri ve hareketli afişler", listOf("Hızlı", "Normal", "Yavaş", "Kapalı")[c.animSpeed.intValue.coerceIn(0, 3)]) { c.cycle("animSpeed", c.animSpeed, 4) },
+            SRow("Canlı hava sahnesi", "Yağmur, kar, sis, güneş ve yıldızlı gece; seçili şehrin gerçek havasına göre", onOff(c.wxScene.value)) { c.flip("wxScene", c.wxScene) },
+            SRow("Odak ışığı", "Odaktaki uygulamanın rengi arka planı aydınlatır", onOff(c.focusGlow.value)) { c.flip("focusGlow", c.focusGlow) },
+            SRow("Tema belleği", "Her tema kendi simge, odak ve dock ayarını hatırlar", onOff(c.themeMem.value)) { c.flip("themeMem", c.themeMem) },
+            SRow("Uygulama adları", "Simgelerin altındaki yazılar", listOf("Hep göster", "Yalnızca odakta", "Gizle")[c.labelMode.intValue.coerceIn(0, 2)]) { c.cycle("labelMode", c.labelMode, 3) }
+        )
+        "Okunurluk ve erişim" -> listOf(
+            SRow("Yazı boyutu", "Tüm arayüz yazıları (uzaktan okunurluk için)", listOf("Küçük", "Normal", "Büyük", "Çok büyük")[c.fontLvl.intValue.coerceIn(0, 3)]) { c.cycle("fontLvl", c.fontLvl, 4) },
+            SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
+            SRow("Arayüz ölçeği", "720p / 4K TV'lerde her şeyi küçültür veya büyütür • " + ctx.resources.displayMetrics.let { it.widthPixels.toString() + "×" + it.heightPixels + ", " + it.densityDpi + " dpi" }, listOf("%85", "%100", "%115", "%130")[c.uiScale.intValue.coerceIn(0, 3)]) { c.cycle("uiScale", c.uiScale, 4) },
+            SRow("TV güvenli alanı", "Eski TV'lerde kenarlardan kırpılmayı önler", safeN[c.safe.intValue.coerceIn(0, 3)]) { c.cycle("safe", c.safe, 4) },
             SRow("Odak çerçevesi", "Kumandayla seçili öğenin çerçevesi", listOf("Standart", "Kalın", "Parlak", "Beyaz (yüksek karşıtlık)")[c.focusRing.intValue.coerceIn(0, 3)]) { c.cycle("focusRing", c.focusRing, 4) },
+            SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
             SRow("Tuş ipuçları", "Ekranın köşesinde kumanda ipucu gösterir", onOff(c.keyHints.value)) { c.flip("keyHints", c.keyHints) },
             SRow("Gece karartma", "Launcher arayüzünü karartır (diğer uygulamaları etkilemez)", listOf("Kapalı", "Hafif", "Orta", "Güçlü")[c.dimLvl.intValue.coerceIn(0, 3)]) { c.cycle("dimLvl", c.dimLvl, 4) },
-            SRow("Otomatik gece", "23:00-07:00 arası en az orta karartma uygular", onOff(c.autoNight.value)) { c.flip("autoNight", c.autoNight) },
-            SRow("Köşe yuvarlaklığı", "Kartların ve panellerin köşeleri", listOf("Keskin", "Tema", "Yuvarlak", "Çok yuvarlak")[c.cornerLvl.intValue.coerceIn(0, 3)]) { c.cycle("cornerLvl", c.cornerLvl, 4) },
-            SRow("Büyük yazı", "Tüm yazıları %20 büyütür", onOff(c.bigText.value)) { c.flip("bigText", c.bigText) },
-            SRow("Animasyonlar", "Arka plan ve geçiş hareketleri (kapatınca düşük donanımda akıcı)", onOff(c.anim.value)) { c.flip("anim", c.anim) },
-            SRow("Odak ışığı", "Odaktaki uygulamanın rengi arka planı aydınlatır", onOff(c.focusGlow.value)) { c.flip("focusGlow", c.focusGlow) },
-            SRow("Canlı hava sahnesi", "Yağmur, kar, sis, güneş ve yıldızlı gece; seçili şehrin gerçek havasına göre", onOff(c.wxScene.value)) { c.flip("wxScene", c.wxScene) },
-            SRow("Tema belleği", "Her tema kendi simge, odak ve dock ayarını hatırlar", onOff(c.themeMem.value)) { c.flip("themeMem", c.themeMem) },
-            SRow("Kanal tuşları", "CH+ / CH- (veya Sayfa yukarı/aşağı) ana ekranda temayı değiştirir", "Açık") {},
-            SRow("TV güvenli alanı", "Eski TV'lerde kenarlardan kırpılmayı önler", safeN[c.safe.intValue.coerceIn(0, 3)]) { c.cycle("safe", c.safe, 4) }
+            SRow("Otomatik gece", "23:00-07:00 arası en az orta karartma uygular", onOff(c.autoNight.value)) { c.flip("autoNight", c.autoNight) }
+        )
+        "Saat ve selam" -> listOf(
+            SRow("24 saat biçimi", "Kapalıyken 12 saat", onOff(c.clock24.value)) { c.flip("clock24", c.clock24) },
+            SRow("Saniyeli saat", "Ana ekran saatinde saniyeyi de gösterir", onOff(c.clockSec.value)) { c.flip("clockSec", c.clockSec) },
+            SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
+            SRow("Karşılama adı", "Ana ekran selamında adın görünür", if (c.userName.value.isBlank()) "Ayarlanmadı" else c.userName.value) { nameEdit = true },
+            SRow("Saat boyutu", "Ana ekran saatinin büyüklüğü", listOf("Küçük", "Normal", "Büyük")[c.clockSize.intValue.coerceIn(0, 2)]) { c.cycle("clockSize", c.clockSize, 3) },
+            SRow("Tarih biçimi", "Saatin altındaki tarih", listOf("Uzun", "Kısa", "Sayısal")[c.dateFmt.intValue.coerceIn(0, 2)]) { c.cycle("dateFmt", c.dateFmt, 3) }
         )
         "Ana ekran" -> listOf(
             SRow("Widget Studio", "Widget'ları aç/kapat, şehir seç", "Aç") { ui.go("widgets") },
@@ -742,6 +748,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Kumanda eşleştirici", "Renkli, medya ve rakam tuşlarına eylem ata (yalnızca HayalOS öndeyken)", "Aç") { ui.go("remap") },
             SRow("Tuş test ekranı", "Kumanda tuş kodu ve scancode değerlerini gösterir", "Aç") { ui.go("keytest") },
             SRow("Uzun basma", "Uygulamada OK/ENTER/A tuşunu basılı tut veya Menü/Info tuşuna bas: seçenekler menüsü", "Sabit") {},
+            SRow("Kanal tuşları", "CH+ / CH- (veya Sayfa yukarı/aşağı) ana ekranda temayı değiştirir", "Açık") {},
             SRow("Menü tuşu", "Her yerden kontrol merkezini açar; uygulamada seçenekleri açar", "Sabit") {}
         )
         "Güvenlik (ADB)" -> adbRows(ctx, ui)

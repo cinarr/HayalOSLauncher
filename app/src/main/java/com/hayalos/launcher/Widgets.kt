@@ -142,7 +142,8 @@ fun AppTile(app: TvApp, ui: UiCtx, size: Dp = 48.dp, label: Boolean = true, kind
             Box(Modifier.size(sz).then(fxMod).clip(iconShape).background(bgc)) {
                 Image(IconOv.map[app.pkg] ?: app.icon, app.label, Modifier.fillMaxSize().padding(if (ui.cfg.iconBg.intValue == 0 && fx == 0) 0.dp else 3.dp))
             }
-            if (label) Text(app.label, color = if (f) Ink.text else Ink.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+            val lm = ui.cfg.labelMode.intValue
+            if (label && lm != 2) Text(app.label, color = if (f) Ink.text else if (lm == 1) Color.Transparent else Ink.muted, fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
     }
 }
@@ -156,13 +157,24 @@ fun AppRowPanel(ui: UiCtx, title: String, list: List<TvApp>, empty: String, modi
 }
 
 // ───────────────────────── Saat ─────────────────────────
+/** Saat boyutu çarpanı: 0 küçük, 1 normal, 2 büyük. */
+fun clockFactor(level: Int): Float = when (level) { 0 -> 0.8f; 2 -> 1.25f; else -> 1f }
+
+/** Tarih biçimi: 0 uzun ("6 Aralık 2026  Pazar"), 1 kısa ("6 Ara Paz"), 2 sayısal ("06.12.2026"). */
+fun dateText(d: Date, fmt: Int): String = when (fmt) {
+    1 -> SimpleDateFormat("d MMM EEE", trLocale).format(d)
+    2 -> SimpleDateFormat("dd.MM.yyyy", trLocale).format(d)
+    else -> SimpleDateFormat("d MMMM yyyy", trLocale).format(d) + "  " + SimpleDateFormat("EEEE", trLocale).format(d)
+}
+
 @Composable
-fun ClockBlock(ui: UiCtx, size: TextUnit, modifier: Modifier = Modifier, dateSize: TextUnit = 12.sp, shadow: Boolean = false) {
+fun ClockBlock(ui: UiCtx, size0: TextUnit, modifier: Modifier = Modifier, dateSize: TextUnit = 12.sp, shadow: Boolean = false) {
+    val size = size0 * clockFactor(ui.cfg.clockSize.intValue)
     val t = LocalTheme.current
     val now = rememberNow(if (ui.cfg.clockSec.value) 1_000 else 10_000)
     val d = Date(now)
     val time = SimpleDateFormat((if (ui.cfg.clock24.value) "HH:mm" else "h:mm") + (if (ui.cfg.clockSec.value) ":ss" else ""), trLocale).format(d)
-    val date = SimpleDateFormat("d MMMM yyyy", trLocale).format(d) + "  " + SimpleDateFormat("EEEE", trLocale).format(d)
+    val date = dateText(d, ui.cfg.dateFmt.intValue)
     val st = if (shadow) TextStyle(shadow = Shadow(Color(0x99000000), Offset(0f, 2f), 8f)) else TextStyle.Default
     Column(modifier) {
         Text(time, color = Ink.text, fontSize = size, fontWeight = t.clockWeight, style = st, lineHeight = size)

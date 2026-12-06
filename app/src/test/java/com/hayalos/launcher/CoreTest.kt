@@ -185,4 +185,9 @@ class CoreTest {
         val none = buildShelves(emptyList(), emptyList(), emptyList(), emptyList())
         assertEquals(0, none.size)
     }
+
+    @Test fun clockFactors() {
+        assertEquals(0.8f, clockFactor(0), 0f); assertEquals(1f, clockFactor(1), 0f); assertEquals(1.25f, clockFactor(2), 0f)
+        assertEquals(1f, clockFactor(9), 0f)
+    }
 }

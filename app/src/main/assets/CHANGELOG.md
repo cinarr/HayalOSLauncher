@@ -1,3 +1,11 @@
+## 8.13.0 — 2026-12-06
+### Yenilikler
+- Ayarlar yeniden düzenlendi: Görünüm ayrıldı → Görünüm (stil, renk, cam, animasyon), Okunurluk ve erişim (yazı, ölçek, odak, karartma) ve Saat ve selam (saat, tarih, karşılama adı)
+- Yeni ayarlar: Saat boyutu (küçük / normal / büyük), Tarih biçimi (uzun / kısa / sayısal), Uygulama adları (hep / yalnızca odakta / gizle)
+### Düzeltmeler
+- "Kanal tuşları" bilgisi Kumanda ayarlarına taşındı
+- Şehir ayarı Genel sekmesinde toplandı
+
 ## 8.12.0 — 2026-12-06
 ### Yenilikler
 - 2 yeni ana ekran stili: RAFLAR (klasik Android TV raf düzeni: Favoriler, Son kullanılanlar, En çok kullanılanlar, Sinema, Oyunlar, Müzik, Araçlar; boş raflar gizlenir) ve ODAK (ortada büyük saat, altta tek sıra büyük simgeler)
