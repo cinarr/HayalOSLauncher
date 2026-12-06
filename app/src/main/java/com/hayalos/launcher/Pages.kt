@@ -630,6 +630,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Renk teması", "Renkler, cam yüzey ve arka plan", paletteTitle(LocalTheme.current)) { c.nextPalette() },
             SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) },
             SRow("24 saat biçimi", "Kapalıyken 12 saat", onOff(c.clock24.value)) { c.flip("clock24", c.clock24) },
+            SRow("Saniyeli saat", "Ana ekran saatinde saniyeyi de gösterir", onOff(c.clockSec.value)) { c.flip("clockSec", c.clockSec) },
             SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
             SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) }
         )

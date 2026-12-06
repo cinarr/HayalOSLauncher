@@ -1,3 +1,7 @@
+## 8.6.0 — 2026-12-06
+### Yenilikler
+- Saniyeli saat: ana ekran saatinde saniyeyi gösterme seçeneği (Ayarlar → Görünüm, kapalı gelir)
+
 ## 8.5.0 — 2026-12-06
 ### Yenilikler
 - Hızlı ayarlara Sesli asistan kısayolu (cihazın asistanını açar)
