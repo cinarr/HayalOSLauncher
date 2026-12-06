@@ -158,7 +158,7 @@ private fun TizenHome(ui: UiCtx) {
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xFF0D2A66), Color(0xFF16102E)))).padding(22.dp)) {
                 Column(Modifier.align(Alignment.CenterStart)) {
                     if (c.wClock.value) ClockBlock(ui, 76.sp, Modifier, 12.sp)
-                    Text(greeting() + " • " + heroSub(ui), color = h.c, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(greetWith(greeting(), ui.cfg.userName.value) + " • " + heroSub(ui), color = h.c, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (next != null) Text(next.name + " " + Prayer.fmt(next.millis) + " • kalan " + Prayer.remaining(next.millis, System.currentTimeMillis()), color = Ink.muted, fontSize = 10.sp)
                 }
             }
@@ -197,7 +197,7 @@ private fun WebosHome(ui: UiCtx) {
             if (c.wClock.value) ClockBlock(ui, 20.sp, Modifier, 8.sp)
             Spacer(Modifier.width(10.dp)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
         }
-        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFFB0124F), Color(0xFF5B2BB8), Color(0xFF241046))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.goApps("Tümü") }
+        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFFB0124F), Color(0xFF5B2BB8), Color(0xFF241046))), greetWith(greeting(), ui.cfg.userName.value), heroSub(ui), "ÖNE ÇIKAN") { ui.goApps("Tümü") }
         Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             if (c.wWeather.value) WeatherPanel(ui, Modifier.weight(1f).fillMaxHeight())
             if (c.wPrayer.value) PrayerPanel(ui, Modifier.weight(1f).fillMaxHeight())
@@ -224,7 +224,7 @@ private fun TvosHome(ui: UiCtx) {
         LazyRow(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             items(appList(ui), key = { it.pkg }) { WideAppCard(it, ui, 132.dp, 80.dp) }
         }
-        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFF48484A), Color(0xFF2C2C2E), Color(0xFF111113))), greeting(), heroSub(ui), "ÖNE ÇIKAN") { ui.go("cards") }
+        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.linearGradient(listOf(Color(0xFF48484A), Color(0xFF2C2C2E), Color(0xFF111113))), greetWith(greeting(), ui.cfg.userName.value), heroSub(ui), "ÖNE ÇIKAN") { ui.go("cards") }
         if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp), rememberTvItems())
         Row(Modifier.fillMaxWidth().height(84.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (c.wFav.value) AppRowPanel(ui, "Favoriler", ui.favorites, noFav, Modifier.weight(1f).fillMaxHeight(), 34.dp)
@@ -246,7 +246,7 @@ private fun FireHome(ui: UiCtx) {
             if (c.wClock.value) ClockBlock(ui, 20.sp, Modifier, 8.sp)
             Spacer(Modifier.width(10.dp)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
         }
-        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.horizontalGradient(listOf(Color(0xFF0B3C5D), Color(0xFF0A6FA0), Color(0xFF0F171E))), greeting(), heroSub(ui), "HAYALOS") { ui.goApps("Tümü") }
+        StyleHero(ui, Modifier.fillMaxWidth().weight(1f), Brush.horizontalGradient(listOf(Color(0xFF0B3C5D), Color(0xFF0A6FA0), Color(0xFF0F171E))), greetWith(greeting(), ui.cfg.userName.value), heroSub(ui), "HAYALOS") { ui.goApps("Tümü") }
         Text("Sıradaki", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         if (c.wContent.value) ContentRail(ui, Modifier.fillMaxWidth().height(96.dp), rememberTvItems())
         Row(Modifier.fillMaxWidth().height(88.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {

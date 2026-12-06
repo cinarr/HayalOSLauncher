@@ -581,6 +581,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
     val dockRowsN = listOf("Tek sıra", "Çift sıra", "Üç sıra"); val dockStyleN = listOf("Tema", "Cam hap", "Yüzen", "Minimal", "Klasik", "Keskin"); val safeN = listOf("Kapalı", "Küçük", "TV (%5)", "Geniş"); val dockIconN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare"); val dockBgN = listOf("Tema", "Şeffaf", "Koyu")
     val prof = ui.prof
     var tab by remember { mutableStateOf(0) }
+    var nameEdit by remember { mutableStateOf(false) }
+    if (nameEdit) TextEditDialog("Karşılama adı", "Selamda görünür (en çok 20 karakter). Boş bırakırsan yalnızca selam gösterilir. Yalnızca bu cihazda saklanır.", c.userName.value, { v -> c.saveName(v); nameEdit = false }) { nameEdit = false }
     val glassN = listOf("Düşük", "Orta", "Yüksek"); val growN = listOf("Düşük", "Orta", "Yüksek")
     val countN = listOf("5 uygulama", "7 uygulama", "9 uygulama"); val curveN = listOf("Düz", "Orta", "Derin"); val sizeN = listOf("Küçük", "Orta", "Büyük")
     val sortN = listOf("Alfabetik", "En çok kullanılan", "Son kullanılan")
@@ -630,6 +632,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Renk teması", "Renkler, cam yüzey ve arka plan", paletteTitle(LocalTheme.current)) { c.nextPalette() },
             SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) },
             SRow("24 saat biçimi", "Kapalıyken 12 saat", onOff(c.clock24.value)) { c.flip("clock24", c.clock24) },
+            SRow("Karşılama adı", "Ana ekran selamında adın görünür", if (c.userName.value.isBlank()) "Ayarlanmadı" else c.userName.value) { nameEdit = true },
             SRow("Saniyeli saat", "Ana ekran saatinde saniyeyi de gösterir", onOff(c.clockSec.value)) { c.flip("clockSec", c.clockSec) },
             SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
             SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) }

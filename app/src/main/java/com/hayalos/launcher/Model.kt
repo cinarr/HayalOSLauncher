@@ -48,6 +48,8 @@ class Cfg(private val p: SharedPreferences) {
     val boot = mutableStateOf(p.getBoolean("boot", true))
     val clock24 = mutableStateOf(p.getBoolean("clock24", true))
     val clockSec = mutableStateOf(p.getBoolean("clockSec", false))
+    val userName = mutableStateOf(p.getString("userName", "") ?: "")
+    fun saveName(v: String) { val n = cleanName(v); userName.value = n; p.edit().putString("userName", n).apply() }
     val showDate = mutableStateOf(p.getBoolean("showDate", true))
     val showStats = mutableStateOf(p.getBoolean("showStats", true))
     val favFirst = mutableStateOf(p.getBoolean("favFirst", true))
@@ -412,6 +414,12 @@ fun uninstall(ctx: Context, pkg: String) {
 fun deviceName(): String = (Build.MANUFACTURER.replaceFirstChar { it.uppercase() } + " " + Build.MODEL).trim()
 
 // ───────────────────────── Uygulama klasörleri ─────────────────────────
+/** Karşılama adı: satır sonu/sekme temizlenir, en çok 20 karakter. */
+fun cleanName(s: String): String = s.replace('\t', ' ').replace('\n', ' ').trim().take(20)
+
+/** Selamı adla birleştirir: "Günaydın, Ahmet"; ad boşsa selam aynen kalır. */
+fun greetWith(greet: String, name: String): String = if (name.isBlank()) greet else greet + ", " + name.trim()
+
 fun cleanFolderName(s: String): String = s.replace('\t', ' ').replace('\n', ' ').trim().take(24)
 
 fun encodeFolders(m: Map<String, List<String>>): String = m.entries.joinToString("\n") { it.key + "\t" + it.value.joinToString(",") }

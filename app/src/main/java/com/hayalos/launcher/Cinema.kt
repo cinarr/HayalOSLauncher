@@ -75,7 +75,7 @@ internal fun Hero(items: List<TvItem>?, ui: UiCtx, modifier: Modifier) {
     Box(modifier.clip(shape).background(Brush.linearGradient(listOf(Color(0xFF14203A), Color(0xFF2A1B4D), Color(0xFF0E1626))))) {
         if (list.isEmpty()) {
             Column(Modifier.align(Alignment.CenterStart).padding(26.dp)) {
-                Text(cinemaGreeting(), color = Ink.text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+                Text(greetWith(cinemaGreeting(), ui.cfg.userName.value), color = Ink.text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
                 Text(
                     when {
                         items == null -> "Öneriler yükleniyor…"
@@ -191,7 +191,7 @@ fun CinemaHome(ui: UiCtx) {
             Spacer(Modifier.width(22.dp))
             if (c.wClock.value) ClockBlock(ui, 26.sp, Modifier, 10.sp)
             Spacer(Modifier.width(10.dp))
-            Text(cinemaGreeting(), color = Ink.muted, fontSize = 11.sp, maxLines = 1)
+            Text(greetWith(cinemaGreeting(), ui.cfg.userName.value), color = Ink.muted, fontSize = 11.sp, maxLines = 1)
             Spacer(Modifier.weight(1f)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
         }
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(14.dp)) {

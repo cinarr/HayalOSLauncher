@@ -1,3 +1,7 @@
+## 8.8.0 — 2026-12-06
+### Yenilikler
+- Karşılama adı (Ayarlar → Görünüm): ana ekran selamı "Günaydın, Ahmet" gibi kişiselleşir; boş bırakırsan eskisi gibi kalır
+
 ## 8.7.0 — 2026-12-06
 ### Yenilikler
 - Cihaz bilgisi sayfası (Ayarlar → Sistem): model, Android sürümü, mimari, ekran çözünürlüğü, RAM, depolama, çalışma süresi; tek tuşla paylaşılabilir

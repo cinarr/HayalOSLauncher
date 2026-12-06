@@ -153,4 +153,11 @@ class CoreTest {
         assertEquals("3 sa 12 dk", uptimeText((3 * 60 + 12) * 60_000L))
         assertEquals("2 gün 4 sa", uptimeText((2 * 24 + 4) * 3_600_000L))
     }
+
+    @Test fun greetingName() {
+        assertEquals("Günaydın", greetWith("Günaydın", "  "))
+        assertEquals("Günaydın, Ali", greetWith("Günaydın", " Ali "))
+        assertEquals("Ali Veli", cleanName("\tAli\nVeli "))
+        assertEquals(20, cleanName("a".repeat(40)).length)
+    }
 }
