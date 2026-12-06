@@ -171,7 +171,7 @@ class Cfg(private val p: SharedPreferences) {
 
     private fun themeIdx(id: String) = Themes.indexOfFirst { it.layout == id }.coerceAtLeast(0)
     fun nextPalette() { val n = PALETTE_COUNT; val t = theme.intValue; setInt("theme", theme, (t / n) * n + (t % n + 1) % n) }
-    fun nextLayout() { val n = PALETTE_COUNT; val t = theme.intValue; setInt("theme", theme, ((t / n + 1) % 5) * n + t % n) }
+    fun nextLayout() { val n = PALETTE_COUNT; val t = theme.intValue; setInt("theme", theme, ((t / n + 1) % LayoutStyles.size) * n + t % n) }
 
     /** Akıllı sahne: tema, animasyon ve widget görünürlüğünü birlikte ayarlar. */
     fun applyPreset(id: String) {

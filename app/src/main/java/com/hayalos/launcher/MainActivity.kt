@@ -403,7 +403,7 @@ fun HayalApp(homeSignal: Int) {
                 else if (e.type == KeyEventType.KeyDown && page == "home" && sheet == null && !quick &&
                     (kc == android.view.KeyEvent.KEYCODE_CHANNEL_UP || kc == android.view.KeyEvent.KEYCODE_CHANNEL_DOWN || kc == android.view.KeyEvent.KEYCODE_PAGE_UP || kc == android.view.KeyEvent.KEYCODE_PAGE_DOWN)) {
                     val up = kc == android.view.KeyEvent.KEYCODE_CHANNEL_UP || kc == android.view.KeyEvent.KEYCODE_PAGE_UP
-                    if (up) cfg.nextLayout() else repeat(4) { cfg.nextLayout() }
+                    if (up) cfg.nextLayout() else repeat(LayoutStyles.size - 1) { cfg.nextLayout() }
                     Toast.makeText(ctx, Themes[cfg.theme.intValue.coerceIn(0, Themes.size - 1)].title, Toast.LENGTH_SHORT).show(); true
                 } else false
             }

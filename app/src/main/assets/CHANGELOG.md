@@ -1,3 +1,8 @@
+## 8.12.0 — 2026-12-06
+### Yenilikler
+- 2 yeni ana ekran stili: RAFLAR (klasik Android TV raf düzeni: Favoriler, Son kullanılanlar, En çok kullanılanlar, Sinema, Oyunlar, Müzik, Araçlar; boş raflar gizlenir) ve ODAK (ortada büyük saat, altta tek sıra büyük simgeler)
+- Stiller ve renkler birlikte 7 × 8 = 56 tema oluşturur; hepsi mevcut animasyonlu arka planları kullanır
+
 ## 8.11.0 — 2026-12-06
 ### Yenilikler
 - 3 yeni renk teması: ZÜMRÜT (derin yeşil + altın), SAKURA (düşen taç yapraklı pembe-mor) ve BUZUL (buz mavisi); her biri kendi animasyonlu arka planıyla 5 stilin hepsinde çalışır (toplam 40 tema)

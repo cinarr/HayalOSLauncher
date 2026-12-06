@@ -44,6 +44,8 @@ fun HomeLayout(ui: UiCtx, theme: AppTheme) {
         "webos" -> WebosHome(ui)
         "tvos" -> TvosHome(ui)
         "firetv" -> FireHome(ui)
+        "shelves" -> ShelvesHome(ui)
+        "focus" -> FocusHome(ui)
         else -> CinemaHome(ui)
     }
 }
