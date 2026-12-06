@@ -394,7 +394,7 @@ fun HayalApp(homeSignal: Int) {
 
     CompositionLocalProvider(
         LocalDensity provides density, LocalTheme provides theme, LocalHues provides theme.hues,
-        LocalGlass provides glass, LocalFocusGrow provides grow, LocalFocusRing provides cfg.focusRing.intValue
+        LocalGlass provides glass, LocalFocusGrow provides grow, LocalFocusRing provides cfg.focusRing.intValue, LocalAnimSpeed provides cfg.animSpeed.intValue
     ) {
         Box(
             Modifier.fillMaxSize().onKeyEvent { e ->

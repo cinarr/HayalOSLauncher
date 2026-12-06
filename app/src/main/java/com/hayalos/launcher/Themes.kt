@@ -113,6 +113,11 @@ val LocalGlass = compositionLocalOf { 1f }
 val LocalFocusGrow = compositionLocalOf { 1.05f }
 /** Odak çerçevesi: 0 standart, 1 kalın, 2 parlak, 3 beyaz (yüksek karşıtlık). */
 val LocalFocusRing = compositionLocalOf { 0 }
+/** Animasyon hızı: 0 hızlı, 1 normal, 2 yavaş, 3 kapalı (hareketsiz). */
+val LocalAnimSpeed = compositionLocalOf { 1 }
+
+/** Taban süreyi (ms) hız seçimine göre ölçekler; "kapalı"da en az 1 ms. */
+fun animMs(base: Int, level: Int): Int = when (level) { 0 -> base / 2; 2 -> base * 9 / 5; 3 -> 1; else -> base }.coerceAtLeast(1)
 
 /** Odaktaki öğenin çerçeve kalınlığı (dp). */
 fun ringWidth(level: Int, focused: Boolean): Float = if (!focused) 1f else when (level) { 1 -> 4f; 2 -> 3f; 3 -> 3f; else -> 2f }

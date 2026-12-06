@@ -1,3 +1,7 @@
+## 8.10.0 — 2026-12-06
+### Yenilikler
+- Animasyon hızı (Ayarlar → Görünüm): Hızlı, Normal, Yavaş veya Kapalı; odak büyümesini, afiş geçişlerini ve yavaş yakınlaşan afişleri etkiler. Zayıf TV'lerde Kapalı akıcılığı artırır
+
 ## 8.9.0 — 2026-12-06
 ### Yenilikler
 - Odak çerçevesi (Ayarlar → Görünüm): Standart, Kalın, Parlak ve Beyaz (yüksek karşıtlık) — uzaktan veya zayıf görüşte seçili öğeyi bulmayı kolaylaştırır

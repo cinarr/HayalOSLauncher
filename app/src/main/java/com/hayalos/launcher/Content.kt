@@ -165,7 +165,8 @@ private fun MotionCard(item: TvItem, ui: UiCtx, idx: Int) {
     LaunchedEffect(item.poster) { bmp = withContext(Dispatchers.IO) { TvContent.poster(ctx, item.poster) } }
     // Yavaş yakınlaşma/uzaklaşma: her kart farklı hızda, hepsi aynı anda kıpırdamaz
     val tr = rememberInfiniteTransition(label = "kb")
-    val z by tr.animateFloat(1f, 1.12f, infiniteRepeatable(tween(7000 + (idx % 4) * 900, easing = LinearEasing), RepeatMode.Reverse), label = "z")
+    val spd = LocalAnimSpeed.current
+    val z by tr.animateFloat(1f, if (spd == 3) 1f else 1.12f, infiniteRepeatable(tween(animMs(7000 + (idx % 4) * 900, spd), easing = LinearEasing), RepeatMode.Reverse), label = "z")
     FocusBox(Modifier.width(150.dp).fillMaxSize(), RoundedCornerShape(14.dp), onClick = {
         if (!TvContent.open(ctx, item)) Toast.makeText(ctx, "İçerik açılamadı", Toast.LENGTH_SHORT).show()
     }) { f ->

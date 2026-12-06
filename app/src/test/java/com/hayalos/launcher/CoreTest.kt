@@ -167,4 +167,9 @@ class CoreTest {
         assertEquals(4f, ringWidth(1, true), 0f)
         assertEquals(3f, ringWidth(2, true), 0f)
     }
+
+    @Test fun animSpeedScale() {
+        assertEquals(60, animMs(120, 0)); assertEquals(120, animMs(120, 1))
+        assertEquals(216, animMs(120, 2)); assertEquals(1, animMs(120, 3))
+    }
 }

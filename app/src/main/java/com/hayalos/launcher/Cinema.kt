@@ -88,8 +88,9 @@ internal fun Hero(items: List<TvItem>?, ui: UiCtx, modifier: Modifier) {
             }
         } else {
             val tr = rememberInfiniteTransition(label = "hero")
-            val z by tr.animateFloat(1f, 1.09f, infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Reverse), label = "z")
-            Crossfade(idx, Modifier.fillMaxSize(), animationSpec = tween(900), label = "heroFade") { i ->
+            val spd = LocalAnimSpeed.current
+            val z by tr.animateFloat(1f, if (spd == 3) 1f else 1.09f, infiniteRepeatable(tween(animMs(14000, spd), easing = LinearEasing), RepeatMode.Reverse), label = "z")
+            Crossfade(idx, Modifier.fillMaxSize(), animationSpec = tween(animMs(900, spd)), label = "heroFade") { i ->
                 val it = list[i.coerceIn(0, list.lastIndex)]
                 var bmp by remember(it.poster) { mutableStateOf<ImageBitmap?>(null) }
                 LaunchedEffect(it.poster) { bmp = withContext(Dispatchers.IO) { TvContent.poster(ctx, it.poster) } }

@@ -47,6 +47,7 @@ class Cfg(private val p: SharedPreferences) {
     val anim = mutableStateOf(p.getBoolean("anim", true))
     val boot = mutableStateOf(p.getBoolean("boot", true))
     val clock24 = mutableStateOf(p.getBoolean("clock24", true))
+    val animSpeed = mutableIntStateOf(p.getInt("animSpeed", 1))
     val focusRing = mutableIntStateOf(p.getInt("focusRing", 0))
     val clockSec = mutableStateOf(p.getBoolean("clockSec", false))
     val userName = mutableStateOf(p.getString("userName", "") ?: "")

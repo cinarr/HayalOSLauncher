@@ -112,7 +112,8 @@ fun FocusBox(
     val h = LocalHues.current
     val grow = LocalFocusGrow.current
     val ring = LocalFocusRing.current
-    val scale by animateFloatAsState(if (focused) grow else 1f, tween(120), label = "focusScale")
+    val spd = LocalAnimSpeed.current
+    val scale by animateFloatAsState(if (focused) grow else 1f, tween(animMs(120, spd)), label = "focusScale")
     val fill = when {
         focused -> Ink.glassHi
         selected -> h.a.copy(alpha = 0.16f)
