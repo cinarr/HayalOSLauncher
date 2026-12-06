@@ -34,6 +34,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.draw.shadow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -110,6 +111,7 @@ fun FocusBox(
     var longFired by remember { mutableStateOf(false) }
     val h = LocalHues.current
     val grow = LocalFocusGrow.current
+    val ring = LocalFocusRing.current
     val scale by animateFloatAsState(if (focused) grow else 1f, tween(120), label = "focusScale")
     val fill = when {
         focused -> Ink.glassHi
@@ -119,9 +121,10 @@ fun FocusBox(
     Box(
         modifier
             .graphicsLayer { scaleX = scale; scaleY = scale }
+            .then(if (focused && ring == 2) Modifier.shadow(14.dp, shape, ambientColor = h.a, spotColor = h.a) else Modifier)
             .clip(shape)
             .background(fill)
-            .border(if (focused) 2.dp else 1.dp, if (focused) h.a else if (selected) h.a.copy(alpha = 0.5f) else Ink.line, shape)
+            .border(ringWidth(ring, focused).dp, if (focused) (if (ring == 3) Color.White else h.a) else if (selected) h.a.copy(alpha = 0.5f) else Ink.line, shape)
             .onPreviewKeyEvent { e ->
                 if (onLongClick == null) return@onPreviewKeyEvent false
                 val k = e.key

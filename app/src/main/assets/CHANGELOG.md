@@ -1,3 +1,7 @@
+## 8.9.0 — 2026-12-06
+### Yenilikler
+- Odak çerçevesi (Ayarlar → Görünüm): Standart, Kalın, Parlak ve Beyaz (yüksek karşıtlık) — uzaktan veya zayıf görüşte seçili öğeyi bulmayı kolaylaştırır
+
 ## 8.8.0 — 2026-12-06
 ### Yenilikler
 - Karşılama adı (Ayarlar → Görünüm): ana ekran selamı "Günaydın, Ahmet" gibi kişiselleşir; boş bırakırsan eskisi gibi kalır

@@ -642,6 +642,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Odak büyümesi", "Seçili öğenin büyüme miktarı", growN[c.focusGrow.intValue.coerceIn(0, 2)]) { c.cycle("focusGrow", c.focusGrow, 3) },
             SRow("Yazı boyutu", "Tüm arayüz yazıları (uzaktan okunurluk için)", listOf("Küçük", "Normal", "Büyük", "Çok büyük")[c.fontLvl.intValue.coerceIn(0, 3)]) { c.cycle("fontLvl", c.fontLvl, 4) },
             SRow("Arayüz ölçeği", "720p / 4K TV'lerde her şeyi küçültür veya büyütür • " + ctx.resources.displayMetrics.let { it.widthPixels.toString() + "×" + it.heightPixels + ", " + it.densityDpi + " dpi" }, listOf("%85", "%100", "%115", "%130")[c.uiScale.intValue.coerceIn(0, 3)]) { c.cycle("uiScale", c.uiScale, 4) },
+            SRow("Odak çerçevesi", "Kumandayla seçili öğenin çerçevesi", listOf("Standart", "Kalın", "Parlak", "Beyaz (yüksek karşıtlık)")[c.focusRing.intValue.coerceIn(0, 3)]) { c.cycle("focusRing", c.focusRing, 4) },
             SRow("Tuş ipuçları", "Ekranın köşesinde kumanda ipucu gösterir", onOff(c.keyHints.value)) { c.flip("keyHints", c.keyHints) },
             SRow("Gece karartma", "Launcher arayüzünü karartır (diğer uygulamaları etkilemez)", listOf("Kapalı", "Hafif", "Orta", "Güçlü")[c.dimLvl.intValue.coerceIn(0, 3)]) { c.cycle("dimLvl", c.dimLvl, 4) },
             SRow("Otomatik gece", "23:00-07:00 arası en az orta karartma uygular", onOff(c.autoNight.value)) { c.flip("autoNight", c.autoNight) },

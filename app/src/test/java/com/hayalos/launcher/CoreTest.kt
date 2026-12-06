@@ -160,4 +160,11 @@ class CoreTest {
         assertEquals("Ali Veli", cleanName("\tAli\nVeli "))
         assertEquals(20, cleanName("a".repeat(40)).length)
     }
+
+    @Test fun focusRingWidths() {
+        assertEquals(1f, ringWidth(3, false), 0f)
+        assertEquals(2f, ringWidth(0, true), 0f)
+        assertEquals(4f, ringWidth(1, true), 0f)
+        assertEquals(3f, ringWidth(2, true), 0f)
+    }
 }

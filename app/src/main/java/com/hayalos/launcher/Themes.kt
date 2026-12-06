@@ -111,6 +111,11 @@ fun layoutTitle(t: AppTheme) = LayoutStyles.firstOrNull { it.id == t.layout }?.t
 val LocalTheme = compositionLocalOf { Themes[0] }
 val LocalGlass = compositionLocalOf { 1f }
 val LocalFocusGrow = compositionLocalOf { 1.05f }
+/** Odak çerçevesi: 0 standart, 1 kalın, 2 parlak, 3 beyaz (yüksek karşıtlık). */
+val LocalFocusRing = compositionLocalOf { 0 }
+
+/** Odaktaki öğenin çerçeve kalınlığı (dp). */
+fun ringWidth(level: Int, focused: Boolean): Float = if (!focused) 1f else when (level) { 1 -> 4f; 2 -> 3f; 3 -> 3f; else -> 2f }
 
 /** Temaya ait cam yüzey. */
 @Composable
