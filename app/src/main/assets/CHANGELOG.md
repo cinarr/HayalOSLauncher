@@ -1,3 +1,9 @@
+## 8.11.0 — 2026-12-06
+### Yenilikler
+- 3 yeni renk teması: ZÜMRÜT (derin yeşil + altın), SAKURA (düşen taç yapraklı pembe-mor) ve BUZUL (buz mavisi); her biri kendi animasyonlu arka planıyla 5 stilin hepsinde çalışır (toplam 40 tema)
+### Düzeltmeler
+- Mevcut seçili tema ve stil korunur; kayıtlı tema otomatik yeni düzene taşınır
+
 ## 8.10.0 — 2026-12-06
 ### Yenilikler
 - Animasyon hızı (Ayarlar → Görünüm): Hızlı, Normal, Yavaş veya Kapalı; odak büyümesini, afiş geçişlerini ve yavaş yakınlaşan afişleri etkiler. Zayıf TV'lerde Kapalı akıcılığı artırır

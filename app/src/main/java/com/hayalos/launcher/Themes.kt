@@ -96,10 +96,19 @@ val ColorSets = listOf(
     ColorSet("aurora", "AURORA", Hues("Aurora", Color(0xFF4DFFB0), Color(0xFF3AD1FF), Color(0xFFA97BFF)), Color(0x99082028), Color(0x884DFFB0), Color(0x443AD1FF)),
     ColorSet("ocean", "OKYANUS", Hues("Ocean", Color(0xFF3DDCFF), Color(0xFF2F7BFF), Color(0xFF35F2C2)), Color(0x99082246), Color(0x883DDCFF), Color(0x442F7BFF)),
     ColorSet("obsidian", "OBSİDYEN", Hues("Obsidian", Color(0xFFE6C068), Color(0xFFB8860B), Color(0xFFFFE9A8)), Color(0xCC0A0A0A), Color(0x66E6C068), Color(0x22E6C068)),
-    ColorSet("sunset", "GÜN BATIMI", Hues("Sunset", Color(0xFFFF8A5B), Color(0xFFFF4D8D), Color(0xFFFFC857)), Color(0xAA2A1028), Color(0x66FF8A5B), Color(0x22FF4D8D))
+    ColorSet("sunset", "GÜN BATIMI", Hues("Sunset", Color(0xFFFF8A5B), Color(0xFFFF4D8D), Color(0xFFFFC857)), Color(0xAA2A1028), Color(0x66FF8A5B), Color(0x22FF4D8D)),
+    ColorSet("emerald", "ZÜMRÜT", Hues("Emerald", Color(0xFF3DDC97), Color(0xFF0E9F6E), Color(0xFFE9C46A)), Color(0xAA06201A), Color(0x773DDC97), Color(0x33E9C46A)),
+    ColorSet("sakura", "SAKURA", Hues("Sakura", Color(0xFFFF9EC7), Color(0xFFB388FF), Color(0xFFFFD6E8)), Color(0xAA2A1230), Color(0x77FF9EC7), Color(0x33B388FF)),
+    ColorSet("glacier", "BUZUL", Hues("Glacier", Color(0xFFA8E6FF), Color(0xFF7C9CBF), Color(0xFFE8F6FF)), Color(0xAA101A26), Color(0x77A8E6FF), Color(0x337C9CBF))
 )
 
-/** 5 stil × 5 renk = 25 birleşim. Dizin = stil * 5 + renk. */
+/** Renk teması sayısı; tema dizini = stil * PALETTE_COUNT + renk. */
+val PALETTE_COUNT: Int get() = ColorSets.size
+
+/** Eski (5 renkli) tema dizinini yeni düzene çevirir. */
+fun migrateThemeIndex(old: Int, oldPalettes: Int, newPalettes: Int): Int = (old / oldPalettes) * newPalettes + old % oldPalettes
+
+/** 5 stil × 8 renk = 40 birleşim. Dizin = stil * 8 + renk. */
 val Themes: List<AppTheme> = LayoutStyles.flatMap { l ->
     ColorSets.map { p ->
         AppTheme(l.id + "_" + p.id, l.title + " • " + p.title, l.tagline, p.hues, p.panelFill, p.border1, p.border2, l.corner, false, l.clockWeight, true, false, 0, l.dockStyle, l.id, p.id)
@@ -270,6 +279,30 @@ fun ThemeBackground(theme: AppTheme, animate: Boolean) {
                     drawPath(p, h.b.copy(alpha = 0.14f + 0.06f * i))
                 }
                 stars(t, 0.25f, h.a)
+            }
+            "emerald" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF020E0B), Color(0xFF06241C), Color(0xFF03130F))))
+                blob(h.b, w * (0.2f + 0.05f * sin(t)), hh * 0.15f, w * 0.5f, 0.20f)
+                blob(h.c, w * 0.95f, hh * (0.95f + 0.03f * cos(t)), w * 0.45f, 0.12f)
+                blob(h.a, w * 0.6f, hh * 0.5f, w * 0.35f, 0.06f)
+                stars(t, 0.35f, h.c)
+            }
+            "sakura" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF1A0B24), Color(0xFF3A1445), Color(0xFF220E30))))
+                blob(h.a, w * (0.8f + 0.04f * sin(t)), hh * 0.2f, w * 0.5f, 0.20f)
+                blob(h.b, w * 0.1f, hh * 0.9f, w * 0.5f, 0.18f)
+                for (i in 0..13) {
+                    // yavaşça düşen taç yaprakları
+                    val px = ((i * 71) % 100) / 100f * w + sin(t * 3f + i) * 18f
+                    val py = (((i * 37) % 100) / 100f + t / (2f * PI.toFloat()) * (1f + (i % 3))) % 1f * hh
+                    drawCircle(h.c.copy(alpha = 0.22f), 4f + (i % 4) * 2f, Offset(px, py))
+                }
+            }
+            "glacier" -> {
+                drawRect(Brush.verticalGradient(listOf(Color(0xFF070D14), Color(0xFF122436), Color(0xFF0A1520))))
+                blob(h.a, w * (0.5f + 0.06f * cos(t)), -hh * 0.1f, w * 0.7f, 0.16f)
+                blob(h.b, w * 0.9f, hh * 0.9f, w * 0.5f, 0.12f)
+                stars(t, 0.5f, h.c)
             }
             else -> {
                 drawRect(Brush.verticalGradient(listOf(Color(0xFF040716), Color(0xFF0A1230), Color(0xFF080C20))))

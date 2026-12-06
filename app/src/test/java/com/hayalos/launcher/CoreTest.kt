@@ -172,4 +172,12 @@ class CoreTest {
         assertEquals(60, animMs(120, 0)); assertEquals(120, animMs(120, 1))
         assertEquals(216, animMs(120, 2)); assertEquals(1, animMs(120, 3))
     }
+
+    @Test fun themeMigration() {
+        assertEquals(0, migrateThemeIndex(0, 5, 8))
+        assertEquals(8 + 3, migrateThemeIndex(5 + 3, 5, 8))
+        assertEquals(4 * 8 + 4, migrateThemeIndex(24, 5, 8))
+        assertEquals(40, Themes.size)
+        assertEquals(8, ColorSets.map { it.id }.toSet().size)
+    }
 }

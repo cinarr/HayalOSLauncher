@@ -69,6 +69,10 @@ class Cfg(private val p: SharedPreferences) {
             val (l, c) = map[old.getOrNull(p.getInt("theme", 0)) ?: "cosmic"] ?: (0 to 0)
             p.edit().putInt("theme", l * 5 + c).putBoolean("themeMig3", true).apply()
         }
+        // v8.11: renk teması 5 → 8; kayıtlı tema dizini yeni düzene taşınır.
+        if (!p.contains("themeMig4")) {
+            p.edit().putInt("theme", migrateThemeIndex(p.getInt("theme", 0), 5, PALETTE_COUNT)).putBoolean("themeMig4", true).apply()
+        }
     }
 
     val theme = mutableIntStateOf(p.getInt("theme", 0))
@@ -166,8 +170,8 @@ class Cfg(private val p: SharedPreferences) {
     fun setBool(key: String, s: MutableState<Boolean>, v: Boolean) { s.value = v; p.edit().putBoolean(key, v).apply() }
 
     private fun themeIdx(id: String) = Themes.indexOfFirst { it.layout == id }.coerceAtLeast(0)
-    fun nextPalette() { val t = theme.intValue; setInt("theme", theme, (t / 5) * 5 + (t % 5 + 1) % 5) }
-    fun nextLayout() { val t = theme.intValue; setInt("theme", theme, ((t / 5 + 1) % 5) * 5 + t % 5) }
+    fun nextPalette() { val n = PALETTE_COUNT; val t = theme.intValue; setInt("theme", theme, (t / n) * n + (t % n + 1) % n) }
+    fun nextLayout() { val n = PALETTE_COUNT; val t = theme.intValue; setInt("theme", theme, ((t / n + 1) % 5) * n + t % n) }
 
     /** Akıllı sahne: tema, animasyon ve widget görünürlüğünü birlikte ayarlar. */
     fun applyPreset(id: String) {
