@@ -1,3 +1,10 @@
+## 8.5.0 — 2026-12-06
+### Yenilikler
+- Hızlı ayarlara Sesli asistan kısayolu (cihazın asistanını açar)
+- Hızlı ayarlara Ekran yansıtma kısayolu (Cast ayarları)
+### Düzeltmeler
+- Cihazda asistan ya da yansıtma ayarı yoksa uygulama çökmek yerine açıklayıcı uyarı gösterir
+
 ## 8.4.0 — 2026-12-06
 ### Yenilikler
 - Arayüz ölçeği (%85 / %100 / %115 / %130): 720p, 1080p ve 4K TV'lere göre tüm arayüzü büyütüp küçültür; satırda ekranın gerçek çözünürlüğü ve dpi değeri görünür

@@ -24,6 +24,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BluetoothDisabled
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Cast
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.Edit
@@ -176,6 +178,21 @@ fun QuickSettingsDialog(ui: UiCtx, onDismiss: () -> Unit) {
                 Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     QTile("Renk teması", paletteTitle(LocalTheme.current).lowercase().replaceFirstChar { it.uppercase() }, Icons.Rounded.Palette, false, Modifier.weight(1f).fillMaxSize()) { ui.cfg.nextPalette() }
                     QTile("Ayarlar", "Tüm HayalOS ayarları", Icons.Rounded.Settings, false, Modifier.weight(1f).fillMaxSize()) { go { ui.go("settings") } }
+                }
+                Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    QTile("Sesli asistan", "Google Asistan / sesli komut", Icons.Rounded.Mic, false, Modifier.weight(1f).fillMaxSize()) {
+                        go {
+                            val tries = listOf(android.content.Intent(android.content.Intent.ACTION_VOICE_COMMAND), android.content.Intent(android.content.Intent.ACTION_ASSIST))
+                            val ok = tries.any { i -> try { i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); true } catch (_: Exception) { false } }
+                            if (!ok) android.widget.Toast.makeText(ctx, "Bu cihazda sesli asistan bulunamadı", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    QTile("Ekran yansıtma", "Telefondan / TV'ye yansıt", Icons.Rounded.Cast, false, Modifier.weight(1f).fillMaxSize()) {
+                        go {
+                            val ok = listOf("android.settings.CAST_SETTINGS", Settings.ACTION_WIFI_SETTINGS).any { a -> try { ctx.startActivity(android.content.Intent(a).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: Exception) { false } }
+                            if (!ok) android.widget.Toast.makeText(ctx, "Bu cihazda ekran yansıtma ayarı yok", android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
                 }
                 GlassButton("Tüm kontrol merkezi", Icons.Rounded.Dashboard, Modifier.fillMaxWidth()) { go { ui.go("control") } }
             }
