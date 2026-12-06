@@ -73,6 +73,8 @@ class Cfg(private val p: SharedPreferences) {
     val bigText = mutableStateOf(p.getBoolean("bigText", false))
     val fontLvl = mutableIntStateOf(p.getInt("fontLvl", 1))
     val dimLvl = mutableIntStateOf(p.getInt("dimLvl", 0))
+    val uiScale = mutableIntStateOf(p.getInt("uiScale", 1))
+    val keyHints = mutableStateOf(p.getBoolean("keyHints", false))
     val autoNight = mutableStateOf(p.getBoolean("autoNight", false))
     val cornerLvl = mutableIntStateOf(p.getInt("cornerLvl", 1))
     val heroSec = mutableIntStateOf(p.getInt("heroSec", 2))
@@ -206,7 +208,7 @@ class Cfg(private val p: SharedPreferences) {
         sceneColors.value = true; anim.value = true; boot.value = true; clock24.value = true
         showDate.value = true; showStats.value = true; favFirst.value = true
         theme.intValue = 0; city.intValue = 0; glass.intValue = 1; focusGrow.intValue = 1; bigText.value = false
-        fontLvl.intValue = 1; dimLvl.intValue = 0; autoNight.value = false; cornerLvl.intValue = 1; heroSec.intValue = 2; cinemaSide.value = true; appCardSz.intValue = 1
+        fontLvl.intValue = 1; dimLvl.intValue = 0; uiScale.intValue = 1; keyHints.value = false; autoNight.value = false; cornerLvl.intValue = 1; heroSec.intValue = 2; cinemaSide.value = true; appCardSz.intValue = 1
         wClock.value = true; wWeather.value = true; wPrayer.value = true; wSystem.value = true
         wMedia.value = true; wRecent.value = true; wFav.value = true; wQuick.value = true; wDock.value = true
         wAnalog.value = true; wCalendar.value = true; wWorld.value = true; wNote.value = true; wTimer.value = true; note.value = ""

@@ -138,4 +138,11 @@ class CoreTest {
         assertEquals(0f, dimAlpha(0, true, 12), 0.001f)
         assertEquals(0.45f, dimAlpha(3, true, 2), 0.001f)
     }
+
+    @org.junit.Test
+    fun keyHints() {
+        assertEquals(true, keyHintFor("home").contains("Menü"))
+        assertEquals(true, keyHintFor("iptv").contains("favori"))
+        assertEquals(true, keyHintFor("settings").contains("Geri"))
+    }
 }

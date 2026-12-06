@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
 }
 
 internal val FONT_SCALE = floatArrayOf(0.9f, 1f, 1.15f, 1.3f)
+internal val UI_SCALE = floatArrayOf(0.85f, 1f, 1.15f, 1.3f)
 internal val CORNER_SCALE = floatArrayOf(0.4f, 1f, 1.5f, 2f)
 
 private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame", "phone", "iptv")
@@ -386,7 +387,8 @@ fun HayalApp(homeSignal: Int) {
 
     val dens = LocalDensity.current
     val fs = FONT_SCALE[cfg.fontLvl.intValue.coerceIn(0, 3)] * (if (cfg.bigText.value) 1.2f else 1f)
-    val density = if (fs != 1f) Density(dens.density, dens.fontScale * fs) else dens
+    val us = UI_SCALE[cfg.uiScale.intValue.coerceIn(0, 3)]
+    val density = if (fs != 1f || us != 1f) Density(dens.density * us, dens.fontScale * fs / us) else dens
     val glass = floatArrayOf(0.6f, 1f, 1.35f)[cfg.glass.intValue.coerceIn(0, 2)]
     val grow = floatArrayOf(1.03f, 1.06f, 1.10f)[cfg.focusGrow.intValue.coerceIn(0, 2)]
 
@@ -480,6 +482,10 @@ fun HayalApp(homeSignal: Int) {
                 RenameDialog(app, store, rawApps.firstOrNull { it.pkg == app.pkg }?.label ?: app.label) { renaming = null }
             }
             if (Idle.saverOn) ScreenSaver()
+            if (cfg.keyHints.value && booting.not()) androidx.compose.material3.Text(
+                keyHintFor(page), color = androidx.compose.ui.graphics.Color(0xCCFFFFFF), fontSize = 10.sp,
+                modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(14.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                    .background(androidx.compose.ui.graphics.Color(0x88000000)).padding(horizontal = 10.dp, vertical = 4.dp))
             val dimHour = rememberNow(60_000).let { java.util.Calendar.getInstance().apply { timeInMillis = it }.get(java.util.Calendar.HOUR_OF_DAY) }
             val dim = dimAlpha(cfg.dimLvl.intValue, cfg.autoNight.value, dimHour)
             if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
@@ -487,4 +493,11 @@ fun HayalApp(homeSignal: Int) {
             pinReq?.let { r -> PinDialog(r) { if (pinReq === r) pinReq = null } }
         }
     }
+}
+
+/** Kumanda tuş ipuçları (Ayarlar → Görünüm → Tuş ipuçları). */
+fun keyHintFor(page: String): String = when (page) {
+    "home" -> "OK: aç • OK'a uzun bas: seçenekler • Menü: kontrol merkezi • CH±: ana ekran stili"
+    "iptv" -> "OK: oynat • Uzun bas: favori • Geri: önceki ekran"
+    else -> "OK: seç • Geri: önceki ekran • Menü: kontrol merkezi"
 }

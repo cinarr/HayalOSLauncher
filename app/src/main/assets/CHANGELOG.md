@@ -1,3 +1,8 @@
+## 8.4.0 — 2026-12-06
+### Yenilikler
+- Arayüz ölçeği (%85 / %100 / %115 / %130): 720p, 1080p ve 4K TV'lere göre tüm arayüzü büyütüp küçültür; satırda ekranın gerçek çözünürlüğü ve dpi değeri görünür
+- Tuş ipuçları: ekranın köşesinde o sayfaya uygun kumanda ipucu (kapalı gelir)
+
 ## 8.3.0 — 2026-12-06
 ### Yenilikler
 - Gece karartma (kapalı / hafif / orta / güçlü) ve Otomatik gece (23:00-07:00 arası en az orta); yalnızca HayalOS arayüzünü karartır
