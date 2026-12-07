@@ -488,6 +488,11 @@ fun HayalApp(homeSignal: Int) {
                 modifier = Modifier.align(androidx.compose.ui.Alignment.BottomEnd).padding(14.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
                     .background(androidx.compose.ui.graphics.Color(0x88000000)).padding(horizontal = 10.dp, vertical = 4.dp))
             val dimHour = rememberNow(60_000).let { java.util.Calendar.getInstance().apply { timeInMillis = it }.get(java.util.Calendar.HOUR_OF_DAY) }
+            val keepOnNow = cfg.keepOn.value
+            SideEffect {
+                if (keepOnNow) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+            }
             val dim = dimAlpha(cfg.dimLvl.intValue, cfg.autoNight.value, dimHour)
             if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
             whatsNew?.let { n -> WhatsNewDialog(baseVersion(), n) { whatsNew = null } }
