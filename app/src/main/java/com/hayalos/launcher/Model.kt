@@ -283,7 +283,6 @@ class Store(private val p: SharedPreferences) {
         val e = p.edit(); counts.keys.forEach { e.remove("cnt.$it") }; last.keys.forEach { e.remove("last.$it") }; e.apply()
         counts.clear(); last.clear()
     }
-    fun clearFavorites() { favorites = emptySet(); p.edit().putStringSet("fav", emptySet()).apply() }
     fun showAllHidden() { hidden = emptySet(); p.edit().putStringSet("hidden", emptySet()).apply() }
     fun clearNames() { val e = p.edit(); names.keys.forEach { e.remove("name.$it") }; e.apply(); names.clear() }
     fun clearFolders() { folders = emptyMap(); saveFolders() }
