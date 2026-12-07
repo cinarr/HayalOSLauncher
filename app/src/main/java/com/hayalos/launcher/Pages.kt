@@ -632,6 +632,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
                 val cand = listOf("") + (ui.dock + ui.favorites).map { it.pkg }.distinct()
                 Idle.setBootApp(ctx, cand[(cand.indexOf(Idle.bootApp) + 1) % cand.size])
             },
+            SRow("Ekran hep açık", "HayalOS açıkken TV ekranı kendiliğinden kararmaz (sistem uykusunu engeller)", onOff(c.keepOn.value)) { c.flip("keepOn", c.keepOn) },
             SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) },
             SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) }
         )

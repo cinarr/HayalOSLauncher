@@ -1,3 +1,7 @@
+## 8.17.0 — 2026-12-07
+### Yenilikler
+- Ekran hep açık (Ayarlar → Genel): HayalOS açıkken ekranın kendiliğinden kararmasını engeller; kapalı gelir. Başka bir uygulamaya geçince sistemin kendi ayarı geçerli olur
+
 ## 8.16.0 — 2026-12-07
 ### Yenilikler
 - Ayarlar'da yeni "Veri ve gizlilik" sekmesi: kullanım geçmişini temizle, favorileri temizle, gizli uygulamaları göster, özel adları sıfırla, klasörleri sil; her işlem iki adımlı onayla yapılır, kaç kayıt olduğu satırda görünür
