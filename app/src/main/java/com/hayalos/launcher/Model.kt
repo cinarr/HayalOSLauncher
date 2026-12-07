@@ -278,6 +278,16 @@ class Store(private val p: SharedPreferences) {
         folders = folders + (name to (if (pkg in cur) cur - pkg else cur + pkg)); saveFolders()
     }
 
+    /** Açılış geçmişini (son kullanılan + sayaçlar) siler. */
+    fun clearHistory() {
+        val e = p.edit(); counts.keys.forEach { e.remove("cnt.$it") }; last.keys.forEach { e.remove("last.$it") }; e.apply()
+        counts.clear(); last.clear()
+    }
+    fun clearFavorites() { favorites = emptySet(); p.edit().putStringSet("fav", emptySet()).apply() }
+    fun showAllHidden() { hidden = emptySet(); p.edit().putStringSet("hidden", emptySet()).apply() }
+    fun clearNames() { val e = p.edit(); names.keys.forEach { e.remove("name.$it") }; e.apply(); names.clear() }
+    fun clearFolders() { folders = emptyMap(); saveFolders() }
+
     fun clearDock() { dock = emptyList(); p.edit().putString("dock", "").apply() }
 
     fun rename(pkg: String, name: String) {

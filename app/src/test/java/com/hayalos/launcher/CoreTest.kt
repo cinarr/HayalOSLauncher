@@ -195,4 +195,10 @@ class CoreTest {
         val tabs = gridTabs(emptyList(), emptyList(), emptyList())
         assertEquals(listOf("Tümü"), tabs.map { it.first })
     }
+
+    @Test fun confirmStepTwoTaps() {
+        val (a, g1) = confirmStep("", "hist"); assertEquals("hist", a); assertEquals(false, g1)
+        val (b, g2) = confirmStep(a, "hist"); assertEquals("", b); assertEquals(true, g2)
+        val (c, g3) = confirmStep("hist", "fav"); assertEquals("fav", c); assertEquals(false, g3)
+    }
 }

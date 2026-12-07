@@ -181,6 +181,9 @@ fun PageHeader(title: String, subtitle: String, onBack: () -> Unit, right: @Comp
     }
 }
 
+/** İki adımlı onay: aynı anahtara art arda basınca (yeni durum, işlemi yap). */
+fun confirmStep(armed: String, key: String): Pair<String, Boolean> = if (armed == key) "" to true else key to false
+
 data class SRow(val title: String, val desc: String, val value: String, val onClick: () -> Unit)
 
 @Composable
@@ -576,12 +579,13 @@ fun KeyTestPage(onBack: () -> Unit) {
 fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val c = ui.cfg; val store = ui.store
-    val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Okunurluk ve erişim", "Saat ve selam", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Profiller", "Çocuk uygulamaları", "Performans", "Yedekleme", "Kumanda", "Güvenlik (ADB)", "Sistem")
+    val tabs = listOf("Menü", "Akıllı sahneler", "Genel", "Görünüm", "Okunurluk ve erişim", "Saat ve selam", "Veri ve gizlilik", "Ana ekran", "Uygulamalar", "Dock", "Orbit", "Profiller", "Çocuk uygulamaları", "Performans", "Yedekleme", "Kumanda", "Güvenlik (ADB)", "Sistem")
     val childStore = remember { Store(ctx.getSharedPreferences(ProfileIds.prefsName(ProfileIds.CHILD), android.content.Context.MODE_PRIVATE)) }
     val dockRowsN = listOf("Tek sıra", "Çift sıra", "Üç sıra"); val dockStyleN = listOf("Tema", "Cam hap", "Yüzen", "Minimal", "Klasik", "Keskin"); val safeN = listOf("Kapalı", "Küçük", "TV (%5)", "Geniş"); val dockIconN = listOf("Tema", "Daire", "Yuvarlak kare", "Kare"); val dockBgN = listOf("Tema", "Şeffaf", "Koyu")
     val prof = ui.prof
     var tab by remember { mutableStateOf(0) }
     var nameEdit by remember { mutableStateOf(false) }
+    var armed by remember { mutableStateOf("") }
     if (nameEdit) TextEditDialog("Karşılama adı", "Selamda görünür (en çok 20 karakter). Boş bırakırsan yalnızca selam gösterilir. Yalnızca bu cihazda saklanır.", c.userName.value, { v -> c.saveName(v); nameEdit = false }) { nameEdit = false }
     val glassN = listOf("Düşük", "Orta", "Yüksek"); val growN = listOf("Düşük", "Orta", "Yüksek")
     val countN = listOf("5 uygulama", "7 uygulama", "9 uygulama"); val curveN = listOf("Düz", "Orta", "Derin"); val sizeN = listOf("Küçük", "Orta", "Büyük")
@@ -662,6 +666,22 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Saat boyutu", "Ana ekran saatinin büyüklüğü", listOf("Küçük", "Normal", "Büyük")[c.clockSize.intValue.coerceIn(0, 2)]) { c.cycle("clockSize", c.clockSize, 3) },
             SRow("Tarih biçimi", "Saatin altındaki tarih", listOf("Uzun", "Kısa", "Sayısal")[c.dateFmt.intValue.coerceIn(0, 2)]) { c.cycle("dateFmt", c.dateFmt, 3) }
         )
+        "Veri ve gizlilik" -> {
+            fun danger(key: String, title: String, desc: String, count: Int, act: () -> Unit) =
+                SRow(title, if (armed == key) "Emin misin? Onaylamak için tekrar bas, vazgeçmek için başka satıra geç." else desc,
+                    if (armed == key) "Onayla" else if (count == 0) "Boş" else count.toString()) {
+                    val (next, go) = confirmStep(armed, key); armed = next; if (go && count > 0) act()
+                }
+            listOf(
+                SRow("Verilerin nerede", "Tüm tercihler, geçmiş ve favoriler yalnızca bu cihazda saklanır; HayalOS bunları dışarı göndermez", "Cihazda") {},
+                danger("hist", "Kullanım geçmişini temizle", "Son kullanılanlar ve en çok kullanılanlar sıfırlanır", store.last.size, { store.clearHistory() }),
+                danger("fav", "Favorileri temizle", "Tüm favori işaretleri kaldırılır", store.favorites.size, { store.clearFavorites() }),
+                danger("hid", "Gizli uygulamaları göster", "Gizlediğin tüm uygulamalar yeniden görünür", store.hidden.size, { store.showAllHidden() }),
+                danger("names", "Özel adları sıfırla", "Yeniden adlandırılan uygulamalar özgün adına döner", store.names.size, { store.clearNames() }),
+                danger("fold", "Klasörleri sil", "Klasörler silinir; uygulamalar silinmez", store.folders.size, { store.clearFolders() }),
+                SRow("Son hata kaydı", "Çökme dökümü yalnızca bu cihazda", if (Crash.last(ctx) != null) "Var" else "Yok") { ui.go("crash") }
+            )
+        }
         "Ana ekran" -> listOf(
             SRow("Widget Studio", "Widget'ları aç/kapat, şehir seç", "Aç") { ui.go("widgets") },
             SRow("Orbit görünümü", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") },

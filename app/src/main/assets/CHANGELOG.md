@@ -1,3 +1,8 @@
+## 8.16.0 — 2026-12-07
+### Yenilikler
+- Ayarlar'da yeni "Veri ve gizlilik" sekmesi: kullanım geçmişini temizle, favorileri temizle, gizli uygulamaları göster, özel adları sıfırla, klasörleri sil; her işlem iki adımlı onayla yapılır, kaç kayıt olduğu satırda görünür
+- Verilerin yalnızca bu cihazda saklandığı bilgisi ve son hata kaydı kısayolu aynı yerde
+
 ## 8.15.0 — 2026-12-07
 ### Yenilikler
 - Yeni ana ekran stili İMMERSİF: kumandayla gezdiğin uygulama üstte büyük sahnede açılır ve arka plan uygulamanın simge rengini alır; altta tek sıra kart şeridi
