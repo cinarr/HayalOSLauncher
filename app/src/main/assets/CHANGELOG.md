@@ -1,3 +1,8 @@
+## 8.15.0 — 2026-12-07
+### Yenilikler
+- Yeni ana ekran stili İMMERSİF: kumandayla gezdiğin uygulama üstte büyük sahnede açılır ve arka plan uygulamanın simge rengini alır; altta tek sıra kart şeridi
+- Toplam 9 stil × 8 renk = 72 tema
+
 ## 8.14.0 — 2026-12-07
 ### Yenilikler
 - Yeni ana ekran stili IZGARA: üstte saat ve kategori sekmeleri (Tümü, Favoriler, Son, Sinema, Oyun, Müzik, Araç), altında tam ekran uygulama ızgarası; boş sekmeler gizlenir

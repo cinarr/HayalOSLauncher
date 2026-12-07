@@ -47,6 +47,7 @@ fun HomeLayout(ui: UiCtx, theme: AppTheme) {
         "shelves" -> ShelvesHome(ui)
         "focus" -> FocusHome(ui)
         "grid" -> GridHome(ui)
+        "immersive" -> ImmersiveHome(ui)
         else -> CinemaHome(ui)
     }
 }

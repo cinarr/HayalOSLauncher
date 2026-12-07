@@ -177,7 +177,7 @@ class CoreTest {
         assertEquals(0, migrateThemeIndex(0, 5, 8))
         assertEquals(8 + 3, migrateThemeIndex(5 + 3, 5, 8))
         assertEquals(4 * 8 + 4, migrateThemeIndex(24, 5, 8))
-        assertEquals(64, Themes.size)
+        assertEquals(72, Themes.size)
         assertEquals(8, ColorSets.map { it.id }.toSet().size)
     }
 

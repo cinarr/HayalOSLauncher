@@ -16,7 +16,18 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Text
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -141,6 +152,48 @@ fun GridHome(ui: UiCtx) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GlassButton("Ara", Icons.Rounded.Search) { ui.go("search") }
             GlassButton("Ayarlar", Icons.Rounded.Settings) { ui.go("settings") }
+        }
+    }
+}
+
+/** İMMERSİF: odaktaki uygulama üstte büyük sahnede açılır, arkaplan uygulamanın rengini alır; altta tek sıra kart şeridi.
+ *  Desen: Android TV "immersive list" yaklaşımı (android/tv-samples, Apache-2.0'dan esinlenildi; kod kopyalanmadı). */
+@Composable
+fun ImmersiveHome(ui: UiCtx) {
+    val c = ui.cfg
+    val list = (ui.favorites + ui.recents + ui.top + ui.apps).distinctBy { it.pkg }.take(24)
+    var sel by remember { mutableStateOf(0) }
+    val cur = list.getOrNull(sel.coerceIn(0, (list.size - 1).coerceAtLeast(0)))
+    var glow by remember { mutableStateOf(Color.Transparent) }
+    LaunchedEffect(cur?.pkg) { glow = if (cur == null) Color.Transparent else try { FocusGlow.of(cur) } catch (_: Exception) { Color.Transparent } }
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(glow.copy(alpha = 0.35f), Color.Transparent), 0f, 900f))) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (c.wClock.value) ClockBlock(ui, 24.sp, Modifier, 10.sp)
+                Spacer(Modifier.weight(1f)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
+            }
+            Box(Modifier.fillMaxWidth().weight(1f)) {
+                if (cur != null) Crossfade(cur, Modifier.align(Alignment.CenterStart), label = "immersive") { a ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        Image(IconOv.map[a.pkg] ?: a.icon, a.label, Modifier.size(110.dp).clip(RoundedCornerShape(24.dp)))
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(a.label, color = Ink.text, fontSize = 32.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                            Text(a.kind.label + if (a.pkg in ui.store.favorites) " • Favori" else "", color = Ink.muted, fontSize = 13.sp)
+                            GlassButton("Aç", Icons.Rounded.PlayArrow) { ui.open(a) }
+                        }
+                    }
+                }
+            }
+            LazyRow(Modifier.fillMaxWidth().height(104.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                items(list.size, key = { list[it].pkg }) { i ->
+                    Box(Modifier.onFocusChanged { if (it.hasFocus) sel = i }) { AppTile(list[i], ui, 64.dp) }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassButton("Uygulamalar", Icons.Rounded.Apps) { ui.goApps("Tümü") }
+                GlassButton("Ara", Icons.Rounded.Search) { ui.go("search") }
+                GlassButton("Ayarlar", Icons.Rounded.Settings) { ui.go("settings") }
+            }
         }
     }
 }

@@ -1,0 +1,6 @@
+HayalOS Launcher — kaynak ve atıf bilgisi
+
+İMMERSİF ana ekran stili, Android TV "immersive list" desenine (odaktaki öğenin üstte büyük sahnede gösterilmesi)
+dayanır. Desen android/tv-samples projesinden (https://github.com/android/tv-samples, Apache License 2.0,
+Copyright The Android Open Source Project) esinlenmiştir. Kod bu projeden kopyalanmamış, HayalOS içinde yeniden yazılmıştır.
+Apache License 2.0 metni: https://www.apache.org/licenses/LICENSE-2.0
