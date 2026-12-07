@@ -4,6 +4,13 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Search
@@ -97,6 +104,43 @@ fun FocusHome(ui: UiCtx) {
                 GlassButton("Ara", Icons.Rounded.Search) { ui.go("search") }
                 GlassButton("Ayarlar", Icons.Rounded.Settings) { ui.go("settings") }
             }
+        }
+    }
+}
+
+/** Izgara sekmeleri: ad → o sekmede görünecek uygulamalar. Boş sekmeler atlanır, "Tümü" her zaman vardır. */
+fun gridTabs(favorites: List<TvApp>, recents: List<TvApp>, all: List<TvApp>): List<Pair<String, List<TvApp>>> = listOf(
+    "Tümü" to all,
+    "Favoriler" to favorites,
+    "Son" to recents,
+    "Sinema" to all.filter { it.kind == Kind.VIDEO },
+    "Oyun" to all.filter { it.kind == Kind.GAME },
+    "Müzik" to all.filter { it.kind == Kind.MUSIC },
+    "Araç" to all.filter { it.kind == Kind.TOOLS }
+).filter { it.first == "Tümü" || it.second.isNotEmpty() }
+
+/** IZGARA: üst çubukta saat ve sekmeler, altta kaydırmalı uygulama ızgarası (ızgara tabanlı klasik düzen). */
+@Composable
+fun GridHome(ui: UiCtx) {
+    val c = ui.cfg
+    val tabs = gridTabs(ui.favorites, ui.recents, ui.apps)
+    var sel by remember { mutableStateOf(0) }
+    val cur = tabs[sel.coerceIn(0, tabs.size - 1)]
+    Column(Modifier.fillMaxSize().padding(horizontal = 36.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (c.wClock.value) ClockBlock(ui, 26.sp, Modifier, 10.sp)
+            Spacer(Modifier.width(16.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                tabs.forEachIndexed { i, t -> GlassButton(t.first, Icons.Rounded.Apps, Modifier, selected = i == sel) { sel = i } }
+            }
+            Spacer(Modifier.weight(1f)); StatusIcons(ui); Spacer(Modifier.width(8.dp)); ThemeChip(ui)
+        }
+        LazyVerticalGrid(GridCells.Adaptive(92.dp), Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            gridItems(cur.second, key = { it.pkg }) { AppTile(it, ui, 56.dp) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassButton("Ara", Icons.Rounded.Search) { ui.go("search") }
+            GlassButton("Ayarlar", Icons.Rounded.Settings) { ui.go("settings") }
         }
     }
 }

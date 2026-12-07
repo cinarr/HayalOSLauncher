@@ -1,3 +1,8 @@
+## 8.14.0 — 2026-12-07
+### Yenilikler
+- Yeni ana ekran stili IZGARA: üstte saat ve kategori sekmeleri (Tümü, Favoriler, Son, Sinema, Oyun, Müzik, Araç), altında tam ekran uygulama ızgarası; boş sekmeler gizlenir
+- Toplam 8 stil × 8 renk = 64 tema
+
 ## 8.13.0 — 2026-12-06
 ### Yenilikler
 - Ayarlar yeniden düzenlendi: Görünüm ayrıldı → Görünüm (stil, renk, cam, animasyon), Okunurluk ve erişim (yazı, ölçek, odak, karartma) ve Saat ve selam (saat, tarih, karşılama adı)

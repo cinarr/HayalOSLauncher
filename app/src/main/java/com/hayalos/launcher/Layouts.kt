@@ -46,6 +46,7 @@ fun HomeLayout(ui: UiCtx, theme: AppTheme) {
         "firetv" -> FireHome(ui)
         "shelves" -> ShelvesHome(ui)
         "focus" -> FocusHome(ui)
+        "grid" -> GridHome(ui)
         else -> CinemaHome(ui)
     }
 }

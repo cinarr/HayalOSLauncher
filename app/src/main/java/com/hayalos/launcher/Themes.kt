@@ -87,7 +87,8 @@ val LayoutStyles = listOf(
     LayoutStyle("tvos", "VİTRİN", "Üstte uygulama sırası, altta geniş raf", 26.dp, FontWeight.Medium, 0),
     LayoutStyle("firetv", "SAHNE", "Üst sekmeler, kapak ve içerik rafları", 12.dp, FontWeight.Bold, 4),
     LayoutStyle("shelves", "RAFLAR", "Kategori rafları: favoriler, son kullanılanlar, oyunlar, sinema", 16.dp, FontWeight.Medium, 0),
-    LayoutStyle("focus", "ODAK", "Ortada büyük saat, altta tek sıra büyük simgeler; sade ve dikkat dağıtmaz", 24.dp, FontWeight.Thin, 0)
+    LayoutStyle("focus", "ODAK", "Ortada büyük saat, altta tek sıra büyük simgeler; sade ve dikkat dağıtmaz", 24.dp, FontWeight.Thin, 0),
+    LayoutStyle("grid", "IZGARA", "Sekmeli kategoriler ve tam ekran uygulama ızgarası", 14.dp, FontWeight.Normal, 0)
 )
 
 /** Renk teması: renkler, cam yüzey ve arka plan. Yerleşimden bağımsızdır. */
@@ -110,7 +111,7 @@ val PALETTE_COUNT: Int get() = ColorSets.size
 /** Eski (5 renkli) tema dizinini yeni düzene çevirir. */
 fun migrateThemeIndex(old: Int, oldPalettes: Int, newPalettes: Int): Int = (old / oldPalettes) * newPalettes + old % oldPalettes
 
-/** 7 stil × 8 renk = 56 birleşim. Dizin = stil * 8 + renk. */
+/** 8 stil × 8 renk = 64 birleşim. Dizin = stil * 8 + renk. */
 val Themes: List<AppTheme> = LayoutStyles.flatMap { l ->
     ColorSets.map { p ->
         AppTheme(l.id + "_" + p.id, l.title + " • " + p.title, l.tagline, p.hues, p.panelFill, p.border1, p.border2, l.corner, false, l.clockWeight, true, false, 0, l.dockStyle, l.id, p.id)

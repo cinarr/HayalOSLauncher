@@ -177,7 +177,7 @@ class CoreTest {
         assertEquals(0, migrateThemeIndex(0, 5, 8))
         assertEquals(8 + 3, migrateThemeIndex(5 + 3, 5, 8))
         assertEquals(4 * 8 + 4, migrateThemeIndex(24, 5, 8))
-        assertEquals(56, Themes.size)
+        assertEquals(64, Themes.size)
         assertEquals(8, ColorSets.map { it.id }.toSet().size)
     }
 
@@ -189,5 +189,10 @@ class CoreTest {
     @Test fun clockFactors() {
         assertEquals(0.8f, clockFactor(0), 0f); assertEquals(1f, clockFactor(1), 0f); assertEquals(1.25f, clockFactor(2), 0f)
         assertEquals(1f, clockFactor(9), 0f)
+    }
+
+    @Test fun gridTabsAlwaysHaveAll() {
+        val tabs = gridTabs(emptyList(), emptyList(), emptyList())
+        assertEquals(listOf("Tümü"), tabs.map { it.first })
     }
 }
