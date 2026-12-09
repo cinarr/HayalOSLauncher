@@ -113,6 +113,8 @@ fun HubHome(ui: UiCtx) {
     }
     var hi by remember { mutableStateOf(0) }
     val hero = slides[hi.coerceIn(0, slides.size - 1)]
+    val hs = intArrayOf(0, 5, 8, 15)[ui.cfg.heroSec.intValue.coerceIn(0, 3)]
+    LaunchedEffect(hs, slides.size, hi) { if (hs > 0 && slides.size > 1) { kotlinx.coroutines.delay(hs * 1000L); hi = (hi + 1) % slides.size } }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Üst menü

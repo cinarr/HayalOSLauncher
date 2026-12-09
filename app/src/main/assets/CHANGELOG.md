@@ -1,3 +1,7 @@
+## 8.19.0 — 2026-12-09
+### Yenilikler
+- VİTRİN PRO kapak kartı artık seçilen sürede (5 / 8 / 15 sn) kendiliğinden bir sonraki öneriye geçer; ayar SİNEMA ile ortaktır, Kapalı seçilirse yalnızca ‹ › ile geçilir
+
 ## 8.18.0 — 2026-12-09
 ### Yenilikler
 - Yeni ana ekran stili VİTRİN PRO (Ayarlar → Görünüm → Ana ekran stili): üstte menü çubuğu (ANA, TV, UYG., İÇERİK, OYUN, AYAR, ARA) ve saat, kapak kartı (‹ › ve noktalarla), "İzlemeye devam et", eğik çipli FİL / DİZİ / KAN rafları ve alt dock

@@ -12,8 +12,8 @@ android {
         applicationId = "com.hayalos.launcher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 50
-        versionName = "8.18.0"
+        versionCode = 51
+        versionName = "8.19.0"
         vectorDrawables { useSupportLibrary = true }
     }
 

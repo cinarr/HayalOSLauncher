@@ -687,7 +687,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Widget Studio", "Widget'ları aç/kapat, şehir seç", "Aç") { ui.go("widgets") },
             SRow("Orbit görünümü", "Dairesel uygulama gezintisi", "Aç") { ui.go("orbit") },
             SRow("SİNEMA: sol menü", "SİNEMA stilinde sol gezinme menüsü", onOff(c.cinemaSide.value)) { c.flip("cinemaSide", c.cinemaSide) },
-            SRow("SİNEMA: kapak geçişi", "Büyük öneri alanının otomatik geçiş süresi", listOf("Kapalı", "5 sn", "8 sn", "15 sn")[c.heroSec.intValue.coerceIn(0, 3)]) { c.cycle("heroSec", c.heroSec, 4) },
+            SRow("Kapak geçişi (SİNEMA, VİTRİN PRO)", "Büyük öneri alanının otomatik geçiş süresi", listOf("Kapalı", "5 sn", "8 sn", "15 sn")[c.heroSec.intValue.coerceIn(0, 3)]) { c.cycle("heroSec", c.heroSec, 4) },
             SRow("SİNEMA: uygulama kartı boyutu", "Öne çıkan uygulamalar şeridi", listOf("Küçük", "Orta", "Büyük")[c.appCardSz.intValue.coerceIn(0, 2)]) { c.cycle("appCardSz", c.appCardSz, 3) }
         )
         "Uygulamalar" -> {
