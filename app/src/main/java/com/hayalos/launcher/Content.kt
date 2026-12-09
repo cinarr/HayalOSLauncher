@@ -184,7 +184,7 @@ private fun MotionCard(item: TvItem, ui: UiCtx, idx: Int) {
 
 /** Ana ekranda film, dizi ve kanal önerilerini hareketli kartlarla gösterir; sistem vermezse bunu açıkça söyler. */
 @Composable
-fun ContentRail(ui: UiCtx, modifier: Modifier = Modifier, all: List<TvItem>?, onAll: (() -> Unit)? = null, title: String = "Sıradaki öneriler") {
+fun ContentRail(ui: UiCtx, modifier: Modifier = Modifier, all: List<TvItem>?, title: String = "Sıradaki öneriler", onAll: (() -> Unit)? = null) {
     val list = all?.take(16)
     Panel(modifier, title, if (onAll != null) "Tümü ›" else null, onAll) {
         when {

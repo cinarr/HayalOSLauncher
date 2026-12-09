@@ -152,7 +152,7 @@ fun HubHome(ui: UiCtx) {
                     LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(rec, key = { it.url }) { c -> ChannelCard(c, "KANAL") { play(c) } } }
                 }
             } else {
-                ContentRail(ui, Modifier.weight(0.68f).fillMaxHeight(), cont, null, "İzlemeye devam et")
+                ContentRail(ui, Modifier.weight(0.68f).fillMaxHeight(), cont, title = "İzlemeye devam et")
             }
         }
         // Raflar
