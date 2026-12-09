@@ -107,6 +107,8 @@ object Iptv {
     val epg = mutableStateMapOf<String, List<Programme>>()
     var url by mutableStateOf("")
     var epgUrl by mutableStateOf("")
+    /** Ana ekrandan açılan kanalın adresi; IptvPage açılınca oynatır ve temizler. */
+    var pendingPlay: String? = null
     val favs = mutableStateListOf<String>()
     val recents = mutableStateListOf<String>()
     private var loaded = false

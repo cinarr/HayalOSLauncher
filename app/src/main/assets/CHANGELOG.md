@@ -1,3 +1,11 @@
+## 8.18.0 — 2026-12-09
+### Yenilikler
+- Yeni ana ekran stili VİTRİN PRO (Ayarlar → Görünüm → Ana ekran stili): üstte menü çubuğu (ANA, TV, UYG., İÇERİK, OYUN, AYAR, ARA) ve saat, kapak kartı (‹ › ve noktalarla), "İzlemeye devam et", eğik çipli FİL / DİZİ / KAN rafları ve alt dock
+- Raflar IPTV listenden dolar: film ve dizi kanalları grup adlarına göre ayrılır, çipler gerçek grup adlarıdır; KAN rafı favori kanallarındır. Kanala basınca doğrudan oynatılır
+- Toplam 10 stil × 8 renk = 80 tema
+### Düzeltmeler
+- Kapak kartında yazı ile kontrollerin üst üste binmesi önlendi (metin ve kontroller ayrı satırlarda)
+
 ## 8.17.0 — 2026-12-07
 ### Yenilikler
 - Ekran hep açık (Ayarlar → Genel): HayalOS açıkken ekranın kendiliğinden kararmasını engeller; kapalı gelir. Başka bir uygulamaya geçince sistemin kendi ayarı geçerli olur

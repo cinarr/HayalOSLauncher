@@ -177,7 +177,7 @@ class CoreTest {
         assertEquals(0, migrateThemeIndex(0, 5, 8))
         assertEquals(8 + 3, migrateThemeIndex(5 + 3, 5, 8))
         assertEquals(4 * 8 + 4, migrateThemeIndex(24, 5, 8))
-        assertEquals(72, Themes.size)
+        assertEquals(80, Themes.size)
         assertEquals(8, ColorSets.map { it.id }.toSet().size)
     }
 
@@ -200,5 +200,18 @@ class CoreTest {
         val (a, g1) = confirmStep("", "hist"); assertEquals("hist", a); assertEquals(false, g1)
         val (b, g2) = confirmStep(a, "hist"); assertEquals("", b); assertEquals(true, g2)
         val (c, g3) = confirmStep("hist", "fav"); assertEquals("fav", c); assertEquals(false, g3)
+    }
+
+    @Test fun hubShelvesAndChips() {
+        val a = Channel("Grand Cinema", "u1", "", "Movies", "")
+        val b = Channel("GEM Series +", "u2", "", "Series", "")
+        val c = Channel("Haber TV", "u3", "", "News", "")
+        assertEquals(0, hubCategory(a)); assertEquals(1, hubCategory(b)); assertEquals(-1, hubCategory(c))
+        val s = hubShelves(listOf(a, b, c), setOf("u3"))
+        assertEquals(listOf("FİL", "DİZİ", "KAN"), s.map { it.label })
+        assertEquals(listOf("Haber TV"), s[2].channels.map { it.name })
+        assertEquals(listOf("KAN"), hubShelves(emptyList(), emptySet()).map { it.label })
+        assertEquals(listOf("Tümü", "Movies"), hubChips(listOf(a)))
+        assertEquals(listOf("Grand Cinema"), hubFilter(listOf(a, b), "Movies").map { it.name })
     }
 }

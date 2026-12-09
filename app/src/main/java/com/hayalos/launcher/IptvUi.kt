@@ -105,6 +105,10 @@ fun IptvPage(ui: UiCtx, onBack: () -> Unit) {
     val list = remember(Iptv.channels, group, q, favs, rec) { filterChannels(Iptv.channels, group, favs.toSet(), rec, q) }
     val groups = remember(Iptv.channels) { Iptv.channels.groupingBy { it.group }.eachCount().toList().sortedBy { it.first.lowercase() } }
 
+    LaunchedEffect(Iptv.channels.size) {
+        val u = Iptv.pendingPlay
+        if (u != null) Iptv.channels.firstOrNull { it.url == u }?.let { playing = it; Iptv.pendingPlay = null }
+    }
     val p = playing
     if (p != null) { IptvPlayer(list.ifEmpty { Iptv.channels }, p) { playing = null }; return }
 
