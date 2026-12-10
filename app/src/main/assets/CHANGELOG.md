@@ -1,3 +1,13 @@
+## 8.20.0 — 2026-12-10
+### Yenilikler
+- VİTRİN PRO hedef tasarıma yaklaştırıldı: üst çubukta logo, CANLI TV / UYGULAMALAR / İÇERİK / OYUN / AYARLAR, arama kutusu, Asistan düğmesi, 5 günlük hava, sıradaki namaz, saat ve durum simgeleri (geniş ekranlarda)
+- Kapak kartı afişli: Android TV önerisinin afişi, "İzle" düğmesi, "1 / N" sayacı ve noktalar
+- "İzlemeye Devam Et" 3×2 ızgara: afişli kartlar ve altın ilerleme çubuğu (izleme süresi bilinen içeriklerde), ayrıca son izlenen IPTV kanalları
+- FİLMLER ve DİZİLER rafları Android TV önerilerinden (afişli) ve IPTV film/dizi kanallarından dolar; KANALLAR rafı favori kanallarla başlar ve "DÜZENLE" kartı içerir
+- Alt dock eğik simge karolarına geçti
+### Düzeltmeler
+- Raflarda veri yoksa boş sahte kart yerine açıklayıcı mesaj gösterilir
+
 ## 8.19.0 — 2026-12-09
 ### Yenilikler
 - VİTRİN PRO kapak kartı artık seçilen sürede (5 / 8 / 15 sn) kendiliğinden bir sonraki öneriye geçer; ayar SİNEMA ile ortaktır, Kapalı seçilirse yalnızca ‹ › ile geçilir

@@ -214,4 +214,12 @@ class CoreTest {
         assertEquals(listOf("Tümü", "Movies"), hubChips(listOf(a)))
         assertEquals(listOf("Grand Cinema"), hubFilter(listOf(a, b), "Movies").map { it.name })
     }
+
+    @Test fun hubEntries() {
+        assertEquals(0f, watchProgress(0, 100), 0f); assertEquals(0f, watchProgress(50, 0), 0f)
+        assertEquals(0.5f, watchProgress(50, 100), 0f); assertEquals(1f, watchProgress(500, 100), 0f)
+        val a = chEntry(Channel("A", "u1", "", "Haber", ""), "KANAL"); val b = chEntry(Channel("B", "u2", "", "Spor", ""), "KANAL")
+        assertEquals(listOf("Tümü", "Haber", "Spor"), entryChips(listOf(a, b)))
+        assertEquals(listOf("B"), entryFilter(listOf(a, b), "Spor").map { it.title })
+    }
 }
