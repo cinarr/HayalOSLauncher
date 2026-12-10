@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Raf: FİL (filmler), DİZİ (diziler), KAN (favori kanallar). */
@@ -73,9 +74,9 @@ private val ChipColors = listOf(Color(0xFFD9A400), Color(0xFF1E7FD1), Color(0xFF
 @Composable
 private fun HubTab(label: String, icon: ImageVector, active: Boolean, onClick: () -> Unit) {
     FocusBox(Modifier.widthIn(min = 64.dp).height(52.dp), RoundedCornerShape(12.dp), selected = active, onClick = onClick) {
-        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Icon(icon, label, tint = if (active) Color(0xFFFFC21A) else Ink.text, modifier = Modifier.size(20.dp))
-            Text(label, color = if (active) Color(0xFFFFC21A) else Ink.text, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(horizontal = 4.dp))
+        Column(Modifier.fillMaxSize().background(if (active) Color(0xFF2F5BFF) else Color.Transparent), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, label, tint = if (active) Color.White else Ink.text, modifier = Modifier.size(20.dp))
+            Text(label, color = if (active) Color.White else Ink.text, fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(horizontal = 4.dp))
         }
     }
 }
@@ -110,7 +111,10 @@ private fun EntryCard(e: HubEntry, wide: Boolean, modifier: Modifier = Modifier,
             if (isPoster) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDD000000)))))
             Column(Modifier.align(Alignment.BottomStart).padding(8.dp)) {
                 Text(e.title, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (e.sub.isNotBlank()) Text(e.sub, color = Color(0xCCFFFFFF), fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (e.sub.isNotBlank() || e.progress > 0f) Row(Modifier.fillMaxWidth()) {
+                    Text(e.sub, color = Color(0xCCFFFFFF), fontSize = 8.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    if (e.progress > 0f) Text("%" + (e.progress * 100).toInt(), color = Color.White, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                }
                 if (e.progress > 0f) Box(Modifier.padding(top = 3.dp).fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x55FFFFFF))) {
                     Box(Modifier.fillMaxWidth(e.progress).fillMaxHeight().background(Color(0xFFFFC21A)))
                 }
@@ -176,61 +180,67 @@ fun HubHome(ui: UiCtx) {
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Üst menü
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Color(0x22FFFFFF)).padding(horizontal = 8.dp, vertical = 4.dp)
-            .horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(0xFF1E7FD1), Color(0xFF8A3FD1)))), Alignment.Center) { Text("H", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black) }
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color(0x2A101A40)).padding(horizontal = 10.dp, vertical = 4.dp)
+            .horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(0xFF1E7FD1), Color(0xFF8A3FD1)))), Alignment.Center) { Text("H", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black) }
+                Column { Text("HAYALOS", color = Ink.text, fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1); Text("L A U N C H E R", color = Ink.muted, fontSize = 7.sp, maxLines = 1) }
+            }
             HubTab("ANA", Icons.Rounded.Home, true) {}
             HubTab("CANLI TV", Icons.Rounded.Tv, false) { openLiveTv(ui) }
             HubTab("UYGULAMALAR", Icons.Rounded.Apps, false) { ui.goApps("Tümü") }
             HubTab("İÇERİK", Icons.Rounded.Movie, false) { ui.go("content") }
             HubTab("OYUN", Icons.Rounded.SportsEsports, false) { ui.go("games") }
             HubTab("AYARLAR", Icons.Rounded.Settings, false) { ui.go("settings") }
-            FocusBox(Modifier.width(120.dp).height(36.dp), RoundedCornerShape(18.dp), onClick = { ui.go("search") }) {
+            FocusBox(Modifier.width(130.dp).height(38.dp), RoundedCornerShape(19.dp), onClick = { ui.go("search") }) {
                 Row(Modifier.fillMaxSize().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.Search, "Ara", tint = Ink.muted, modifier = Modifier.size(16.dp)); Text("Arama…", color = Ink.muted, fontSize = 11.sp)
+                    Icon(Icons.Rounded.Search, "Ara", tint = Ink.muted, modifier = Modifier.size(16.dp)); Text("Ara…", color = Ink.muted, fontSize = 11.sp)
                 }
             }
-            FocusBox(Modifier.height(36.dp), RoundedCornerShape(18.dp), onClick = { assistant(ctx) }) {
-                Row(Modifier.padding(horizontal = 12.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Icon(Icons.Rounded.Mic, "Asistan", tint = Ink.text, modifier = Modifier.size(16.dp)); Text("Asistan", color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                }
+            FocusBox(Modifier.size(40.dp), androidx.compose.foundation.shape.CircleShape, onClick = { assistant(ctx) }) {
+                Box(Modifier.fillMaxSize().background(Color(0xFF3B3FD9)), Alignment.Center) { Icon(Icons.Rounded.Mic, "Sesli asistan", tint = Color.White, modifier = Modifier.size(20.dp)) }
             }
-            if (wide && wx != null) Row(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 8.dp, vertical = 3.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                wx.days.take(5).forEach { d ->
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(d.label, color = Ink.muted, fontSize = 8.sp, maxLines = 1)
-                        Icon(wxIcon(d.code), wxText(d.code), tint = Ink.text, modifier = Modifier.size(16.dp))
-                        Text(d.max.toString() + "°", color = Ink.text, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
+            if (wide && wx != null) Row(Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(wxIcon(wx.code), wxText(wx.code), tint = Ink.text, modifier = Modifier.size(24.dp))
+                Column { Text(wx.temp.toString() + "°C", color = Ink.text, fontSize = 14.sp, fontWeight = FontWeight.Bold); Text(ui.city.name, color = Ink.muted, fontSize = 8.sp, maxLines = 1) }
             }
-            if (wide && fxOn && fx != null) Column(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                Text("DÖVİZ", color = Ink.muted, fontSize = 8.sp)
-                Text("$ " + fxText(fx.usd) + "  € " + fxText(fx.eur), color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            if (wide && fxOn && fx != null) Column(Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 10.dp, vertical = 4.dp)) {
+                Text("$ " + fxText(fx.usd), color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text("€ " + fxText(fx.eur), color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
-            if (wide && next != null) Column(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                Text("NAMAZ", color = Ink.muted, fontSize = 8.sp)
-                Text(next.name + " " + Prayer.fmt(next.millis), color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            if (wide && next != null) Row(Modifier.clip(RoundedCornerShape(14.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(Icons.Rounded.Schedule, "Namaz", tint = Color(0xFFFFC21A), modifier = Modifier.size(20.dp))
+                Column { Text(next.name, color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1); Text(Prayer.fmt(next.millis), color = Ink.text, fontSize = 11.sp, maxLines = 1) }
             }
-            ClockBlock(ui, 20.sp, Modifier, 8.sp)
+            ClockBlock(ui, 22.sp, Modifier, 8.sp)
             StatusIcons(ui)
         }
         // Kapak + izlemeye devam et
-        Row(Modifier.fillMaxWidth().height(if (wide) 170.dp else 150.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FocusBox(Modifier.weight(0.34f).fillMaxHeight(), RoundedCornerShape(18.dp), onClick = hero.onClick) {
+        Row(Modifier.fillMaxWidth().height(if (wide) 190.dp else 150.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FocusBox(Modifier.weight(0.42f).fillMaxHeight(), RoundedCornerShape(20.dp), onClick = hero.onClick) {
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF14264A), Color(0xFF0A1020))))) {
                     heroBmp?.let { Image(it, hero.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xDD000000), Color.Transparent))))
-                    Column(Modifier.fillMaxSize().padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
-                        Column {
-                            Text(hero.title, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(hero.sub, color = Color(0xCCFFFFFF), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Row(Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x66000000)).padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Rounded.PlayArrow, "İzle", tint = Color.White, modifier = Modifier.size(14.dp)); Text("İzle", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xE6000000), Color.Transparent))))
+                    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Icon(Icons.Rounded.WorkspacePremium, null, tint = Color(0xFFFFC21A), modifier = Modifier.size(16.dp)); Text("ÖNE ÇIKAN", color = Color(0xFFFFC21A), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                            Text(hero.title.uppercase(java.util.Locale("tr", "TR")), color = Color.White, fontSize = if (wide) 26.sp else 20.sp, fontWeight = FontWeight.Black, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(hero.sub, color = Color(0xCCFFFFFF), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF2F5BFF)).padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Rounded.PlayArrow, "İzle", tint = Color.White, modifier = Modifier.size(16.dp)); Text("İzle", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                }
+                                FocusBox(Modifier.height(30.dp), RoundedCornerShape(10.dp), onClick = { ui.go("content") }) {
+                                    Row(Modifier.padding(horizontal = 12.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Icon(Icons.Rounded.Info, null, tint = Ink.text, modifier = Modifier.size(14.dp)); Text("Detaylar", color = Ink.text, fontSize = 11.sp)
+                                    }
+                                }
                             }
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            slides.indices.take(14).forEach { i -> Box(Modifier.size(if (i == hi) 8.dp else 5.dp).clip(RoundedCornerShape(4.dp)).background(if (i == hi) Color(0xFFFFC21A) else Color(0x66FFFFFF))) }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            slides.indices.take(14).forEach { i -> Box(Modifier.size(if (i == hi) 14.dp else 6.dp, 6.dp).clip(RoundedCornerShape(3.dp)).background(if (i == hi) Color.White else Color(0x66FFFFFF))) }
                             Spacer(Modifier.weight(1f))
                             FocusBox(Modifier.size(28.dp), RoundedCornerShape(14.dp), onClick = { hi = (hi - 1 + slides.size) % slides.size }) { Box(Modifier.fillMaxSize(), Alignment.Center) { Icon(Icons.Rounded.ChevronLeft, "Önceki", tint = Ink.text) } }
                             Text((hi + 1).toString() + " / " + slides.size, color = Ink.text, fontSize = 10.sp)
@@ -239,8 +249,11 @@ fun HubHome(ui: UiCtx) {
                     }
                 }
             }
-            Column(Modifier.weight(0.66f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("İzlemeye Devam Et", color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Column(Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Icon(Icons.Rounded.History, null, tint = Color(0xFFFFC21A), modifier = Modifier.size(18.dp))
+                    Text("İzlemeye Devam Et", color = Ink.text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                }
                 if (cont.isEmpty()) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color(0x14FFFFFF)).padding(14.dp)) {
                     Text(if (TvContent.denied) "Android bu uygulamaya içerik önerilerini okuma izni vermedi; sistem bunu yalnızca varsayılan ana ekrana açar. İzlediğin IPTV kanalları burada görünür."
                          else "Henüz izlenen içerik yok. IPTV kanalı izledikçe ve uygulamalar öneri paylaştıkça burada görünür.", color = Ink.muted, fontSize = 11.sp)
@@ -263,27 +276,36 @@ fun HubHome(ui: UiCtx) {
                 var chip by remember(label) { mutableStateOf("Tümü") }
                 val chips = entryChips(list)
                 val shown = entryFilter(list, chip)
+                val chipState = androidx.compose.foundation.lazy.rememberLazyListState()
+                val rowState = androidx.compose.foundation.lazy.rememberLazyListState()
+                val scope = androidx.compose.runtime.rememberCoroutineScope()
                 Row(Modifier.fillMaxWidth().height(if (wide) 150.dp else 138.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.width(34.dp).fillMaxHeight().clip(RoundedCornerShape(10.dp)).background(Color(0x22FFFFFF)), Alignment.Center) {
-                        Text(label, color = when (label) { "FİLMLER" -> Color(0xFFFFC21A); "DİZİLER" -> Color(0xFF3DD6C6); else -> Color(0xFFFF8A4D) }, fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false,
-                            modifier = Modifier.wrapContentSize(unbounded = true).rotate(-90f))
+                    val accent = when (label) { "FİLMLER" -> Color(0xFFFFC21A); "DİZİLER" -> Color(0xFF3DD6C6); else -> Color(0xFFFF8A4D) }
+                    Column(Modifier.width(74.dp).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(Color(0x22FFFFFF)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        Icon(when (label) { "FİLMLER" -> Icons.Rounded.Movie; "DİZİLER" -> Icons.Rounded.LiveTv; else -> Icons.Rounded.Tv }, label, tint = accent, modifier = Modifier.size(26.dp))
+                        Text(label, color = Ink.text, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (chips.size > 1) LazyRow(Modifier.fillMaxWidth().height(30.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            items(chips.size) { i ->
-                                FocusBox(Modifier.height(28.dp).widthIn(min = 70.dp), SkewShape, selected = chips[i] == chip, onClick = { chip = chips[i] }) {
-                                    Box(Modifier.fillMaxSize().background(ChipColors[i % ChipColors.size]).padding(horizontal = 14.dp), Alignment.Center) {
-                                        Text(chips[i], color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        if (chips.size > 1) Row(Modifier.fillMaxWidth().height(30.dp), verticalAlignment = Alignment.CenterVertically) {
+                            LazyRow(Modifier.weight(1f), state = chipState, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                items(chips.size) { i ->
+                                    FocusBox(Modifier.height(28.dp).widthIn(min = 70.dp), SkewShape, selected = chips[i] == chip, onClick = { chip = chips[i] }) {
+                                        Box(Modifier.fillMaxSize().background(ChipColors[i % ChipColors.size]).padding(horizontal = 14.dp), Alignment.Center) {
+                                            Text(chips[i], color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                        }
                                     }
                                 }
                             }
+                            FocusBox(Modifier.size(28.dp), RoundedCornerShape(14.dp), onClick = { scope.launch { chipState.animateScrollBy(420f) } }) { Box(Modifier.fillMaxSize(), Alignment.Center) { Icon(Icons.Rounded.ChevronRight, "Daha fazla tür", tint = Ink.text) } }
                         }
                         if (list.isEmpty()) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color(0x14FFFFFF)).padding(14.dp)) {
                             Text("Kanal yok. TV sayfasından IPTV listesi ekle; kanal listesini HayalOS sağlamaz.", color = Ink.muted, fontSize = 11.sp)
-                        } else LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        } else LazyRow(Modifier.fillMaxSize(), state = rowState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (label == "KANALLAR") item(key = "edit") {
                                 FocusBox(Modifier.width(110.dp).fillMaxHeight(), RoundedCornerShape(12.dp), onClick = { ui.go("iptv") }) {
-                                    Box(Modifier.fillMaxSize().background(Color(0x22FFFFFF)), Alignment.Center) { Text("DÜZENLE", color = Ink.text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                                    Column(Modifier.fillMaxSize().background(Color(0x22FFFFFF)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                        Icon(Icons.Rounded.Tune, "Düzenle", tint = Ink.text, modifier = Modifier.size(22.dp)); Text("DÜZENLE", color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    }
                                 }
                             }
                             items(shown, key = { it.key }) { e ->
@@ -295,19 +317,32 @@ fun HubHome(ui: UiCtx) {
                 }
             }
         }
-        // Eğik dock
-        Row(Modifier.fillMaxWidth().height(46.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Alt dock: Hızlı Erişim | uygulama grubu | Uygulamalar | Tüm Uygulamalar
+        Row(Modifier.fillMaxWidth().height(50.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            FocusBox(Modifier.height(42.dp), RoundedCornerShape(21.dp), onClick = { ui.quick() }) {
+                Row(Modifier.padding(horizontal = 16.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.RocketLaunch, null, tint = Color(0xFF6FB3FF), modifier = Modifier.size(20.dp)); Text("Hızlı Erişim", color = Ink.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            }
+            LazyRow(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(Color(0x22101A40)).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 items(ui.dock, key = { it.pkg }) { a ->
-                    FocusBox(Modifier.width(74.dp).height(40.dp), SkewShape, onClick = { ui.open(a) }) {
-                        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x44FFFFFF), Color(0x22000000)))), Alignment.Center) {
-                            Image(IconOv.map[a.pkg] ?: a.icon, a.label, Modifier.size(28.dp))
+                    FocusBox(Modifier.height(38.dp).widthIn(min = 84.dp), RoundedCornerShape(19.dp), onClick = { ui.open(a) }) {
+                        Row(Modifier.padding(horizontal = 10.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Image(IconOv.map[a.pkg] ?: a.icon, a.label, Modifier.size(24.dp))
+                            Text(a.label, color = Ink.text, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 70.dp))
                         }
                     }
                 }
             }
-            FocusBox(Modifier.width(74.dp).height(40.dp), SkewShape, onClick = { ui.goApps("Tümü") }) {
-                Box(Modifier.fillMaxSize().background(Color(0xFFD9A400)), Alignment.Center) { Text("TÜMÜ", color = Color.Black, fontSize = 11.sp, fontWeight = FontWeight.Black) }
+            if (wide) FocusBox(Modifier.height(42.dp), RoundedCornerShape(21.dp), onClick = { ui.goApps("Tümü") }) {
+                Row(Modifier.padding(horizontal = 16.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.Apps, null, tint = Ink.text, modifier = Modifier.size(18.dp)); Text("Uygulamalar", color = Ink.text, fontSize = 12.sp, maxLines = 1)
+                }
+            }
+            FocusBox(Modifier.height(42.dp), RoundedCornerShape(21.dp), onClick = { ui.goApps("Tümü") }) {
+                Row(Modifier.background(Color(0x553B3FD9)).padding(horizontal = 16.dp).fillMaxHeight(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.Apps, null, tint = Color(0xFFB39DFF), modifier = Modifier.size(18.dp)); Text("Tüm Uygulamalar ›", color = Ink.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
             }
         }
     }

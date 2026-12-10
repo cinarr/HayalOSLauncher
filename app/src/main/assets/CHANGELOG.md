@@ -1,3 +1,13 @@
+## 8.24.0 — 2026-12-10
+### Yenilikler
+- VİTRİN PRO yeni hedef tasarıma göre yenilendi: logo ve marka yazısı, mavi seçili ANA sekmesi, yuvarlak mikrofon düğmesi, tek kutuda hava durumu (sıcaklık + şehir), döviz, namaz vakti kutusu, saat ve bildirim rozeti
+- Kapak: "ÖNE ÇIKAN" etiketi, büyük başlık, mavi İzle ve Detaylar düğmeleri, uzun nokta göstergesi
+- İzlemeye Devam Et: saat simgeli başlık, kartlarda yüzde ve ilerleme çubuğu
+- FİLMLER / DİZİLER / KANALLAR: simgeli etiket kartı, eğik renkli çipler ve çipleri kaydıran ok; KANALLAR'da DÜZENLE kartı
+- Alt dock: Hızlı Erişim (hızlı ayarlar), uygulama grubu, Uygulamalar ve Tüm Uygulamalar düğmeleri
+### Düzeltmeler
+- Kısa ekranlarda uygulamalar düğmesi ikiye çıkmaz (yalnızca geniş ekranda)
+
 ## 8.23.0 — 2026-12-10
 ### Yenilikler
 - Canlı TV: son kanalla aç (Ayarlar, kapalı gelir): açıkken SİNEMA ve VİTRİN PRO'daki Canlı TV düğmeleri kanal listesi yerine en son izlediğin kanalı doğrudan oynatır; geri tuşuyla listeye dönülür
