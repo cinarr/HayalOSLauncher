@@ -1,3 +1,7 @@
+## 8.22.0 — 2026-12-10
+### Yenilikler
+- VİTRİN PRO ana ekranında bir kanala uzun basınca favoriye eklenir / çıkarılır (KANALLAR rafında favoriler başa gelir)
+
 ## 8.21.0 — 2026-12-10
 ### Yenilikler
 - Döviz kuru kutusu (Ayarlar → Saat ve selam → Döviz kuru, kapalı gelir): VİTRİN PRO üst çubuğunda USD ve EUR karşılığı TL; açınca yalnızca open.er-api.com'a kişisel veri içermeyen bir istek gider, 30 dakikada bir tazelenir

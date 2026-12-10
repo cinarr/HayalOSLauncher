@@ -93,12 +93,12 @@ fun tvEntry(t: TvItem): HubEntry = HubEntry(t.title, t.desc.ifBlank { if (t.watc
 fun chEntry(c: Channel, badge: String): HubEntry = HubEntry(c.name, badge, c.group, null, c.logo, 0f, "ch:" + c.url)
 
 @Composable
-private fun EntryCard(e: HubEntry, wide: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun EntryCard(e: HubEntry, wide: Boolean, modifier: Modifier = Modifier, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     val ctx = LocalContext.current
     var bmp by remember(e.poster, e.logo) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(e.poster, e.logo) { bmp = withContext(Dispatchers.IO) { if (e.poster != null) TvContent.poster(ctx, e.poster) else Iptv.logo(e.logo) } }
     val isPoster = e.poster != null
-    FocusBox(modifier.then(if (wide) Modifier.width(190.dp).fillMaxHeight() else Modifier), RoundedCornerShape(12.dp), onClick = onClick) {
+    FocusBox(modifier.then(if (wide) Modifier.width(190.dp).fillMaxHeight() else Modifier), RoundedCornerShape(12.dp), onLongClick = onLong, onClick = onClick) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0xCC000000))))) {
             bmp?.let { Image(it, e.title, if (isPoster) Modifier.fillMaxSize() else Modifier.align(Alignment.Center).size(52.dp), contentScale = if (isPoster) ContentScale.Crop else ContentScale.Fit) }
             if (isPoster) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDD000000)))))
@@ -275,12 +275,15 @@ fun HubHome(ui: UiCtx) {
                         if (list.isEmpty()) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color(0x14FFFFFF)).padding(14.dp)) {
                             Text("Kanal yok. TV sayfasından IPTV listesi ekle; kanal listesini HayalOS sağlamaz.", color = Ink.muted, fontSize = 11.sp)
                         } else LazyRow(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            if (label == "KANALLAR") item {
+                            if (label == "KANALLAR") item(key = "edit") {
                                 FocusBox(Modifier.width(110.dp).fillMaxHeight(), RoundedCornerShape(12.dp), onClick = { ui.go("iptv") }) {
                                     Box(Modifier.fillMaxSize().background(Color(0x22FFFFFF)), Alignment.Center) { Text("DÜZENLE", color = Ink.text, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                                 }
                             }
-                            items(shown, key = { it.key }) { e -> EntryCard(e, true) { openKey(e.key, tv) } }
+                            items(shown, key = { it.key }) { e ->
+                                val isCh = e.key.startsWith("ch:")
+                                EntryCard(e, true, onLong = if (isCh) ({ Iptv.toggleFav(ctx, e.key.removePrefix("ch:")); Toast.makeText(ctx, if (e.key.removePrefix("ch:") in Iptv.favs) "Favoriye eklendi" else "Favoriden çıkarıldı", Toast.LENGTH_SHORT).show() }) else null) { openKey(e.key, tv) }
+                            }
                         }
                     }
                 }
