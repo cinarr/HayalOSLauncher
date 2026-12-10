@@ -664,6 +664,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Saniyeli saat", "Ana ekran saatinde saniyeyi de gösterir", onOff(c.clockSec.value)) { c.flip("clockSec", c.clockSec) },
             SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
             SRow("Karşılama adı", "Ana ekran selamında adın görünür", if (c.userName.value.isBlank()) "Ayarlanmadı" else c.userName.value) { nameEdit = true },
+            SRow("Döviz kuru (VİTRİN PRO)", "Üst çubukta USD / EUR; açınca open.er-api.com'dan kur çekilir (kişisel veri gitmez)", onOff(c.showFx.value)) { c.flip("showFx", c.showFx) },
             SRow("Saat boyutu", "Ana ekran saatinin büyüklüğü", listOf("Küçük", "Normal", "Büyük")[c.clockSize.intValue.coerceIn(0, 2)]) { c.cycle("clockSize", c.clockSize, 3) },
             SRow("Tarih biçimi", "Saatin altındaki tarih", listOf("Uzun", "Kısa", "Sayısal")[c.dateFmt.intValue.coerceIn(0, 2)]) { c.cycle("dateFmt", c.dateFmt, 3) }
         )

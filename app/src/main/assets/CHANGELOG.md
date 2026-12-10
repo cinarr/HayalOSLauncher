@@ -1,3 +1,8 @@
+## 8.21.0 — 2026-12-10
+### Yenilikler
+- Döviz kuru kutusu (Ayarlar → Saat ve selam → Döviz kuru, kapalı gelir): VİTRİN PRO üst çubuğunda USD ve EUR karşılığı TL; açınca yalnızca open.er-api.com'a kişisel veri içermeyen bir istek gider, 30 dakikada bir tazelenir
+- Altın fiyatı eklenmedi: güvenilir ücretsiz bir kaynak olmadan sahte rakam göstermiyoruz
+
 ## 8.20.0 — 2026-12-10
 ### Yenilikler
 - VİTRİN PRO hedef tasarıma yaklaştırıldı: üst çubukta logo, CANLI TV / UYGULAMALAR / İÇERİK / OYUN / AYARLAR, arama kutusu, Asistan düğmesi, 5 günlük hava, sıradaki namaz, saat ve durum simgeleri (geniş ekranlarda)

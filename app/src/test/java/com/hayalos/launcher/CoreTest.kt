@@ -222,4 +222,11 @@ class CoreTest {
         assertEquals(listOf("Tümü", "Haber", "Spor"), entryChips(listOf(a, b)))
         assertEquals(listOf("B"), entryFilter(listOf(a, b), "Spor").map { it.title })
     }
+
+    @Test fun fxParse() {
+        val r = parseFx("{\"result\":\"success\",\"rates\":{\"TRY\":40.0,\"EUR\":0.8}}", 1L)!!
+        assertEquals(40.0, r.usd, 1e-9); assertEquals(50.0, r.eur, 1e-9)
+        assertEquals(null, parseFx("{}", 1L)); assertEquals(null, parseFx("x", 1L))
+        assertEquals(null, parseFx("{\"rates\":{\"TRY\":0,\"EUR\":0.8}}", 1L))
+    }
 }

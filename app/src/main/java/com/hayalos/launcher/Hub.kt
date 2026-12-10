@@ -164,6 +164,9 @@ fun HubHome(ui: UiCtx) {
     val now = rememberNow(30_000)
     val next = Prayer.next(ui.city, now)
     val wx = ui.live.weather
+    val fxOn = ui.cfg.showFx.value
+    LaunchedEffect(fxOn, now / 600_000L) { if (fxOn) Fx.refresh(System.currentTimeMillis()) }
+    val fx = Fx.rates
 
     Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         // Üst menü
@@ -194,6 +197,10 @@ fun HubHome(ui: UiCtx) {
                         Text(d.max.toString() + "°", color = Ink.text, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                     }
                 }
+            }
+            if (wide && fxOn && fx != null) Column(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 10.dp, vertical = 3.dp)) {
+                Text("DÖVİZ", color = Ink.muted, fontSize = 8.sp)
+                Text("$ " + fxText(fx.usd) + "  € " + fxText(fx.eur), color = Ink.text, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             if (wide && next != null) Column(Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0x1AFFFFFF)).padding(horizontal = 10.dp, vertical = 3.dp)) {
                 Text("NAMAZ", color = Ink.muted, fontSize = 8.sp)
