@@ -200,7 +200,7 @@ fun CinemaHome(ui: UiCtx) {
                 SideItem("Ana ekran", Icons.Rounded.Home, true) {}
                 SideItem("Uygulamalar", Icons.Rounded.Apps, false) { ui.goApps("Tümü") }
                 SideItem("Favoriler", Icons.Rounded.Star, false) { ui.goApps("Favoriler") }
-                SideItem("Canlı TV", Icons.Rounded.Tv, false) { ui.go("iptv") }
+                SideItem("Canlı TV", Icons.Rounded.Tv, false) { openLiveTv(ui) }
                 SideItem("İçerik", Icons.Rounded.Movie, false) { ui.go("content") }
                 SideItem("Oyun odası", Icons.Rounded.SportsEsports, false) { ui.go("games") }
                 SideItem("Ara", Icons.Rounded.Search, false) { ui.go("search") }
@@ -232,7 +232,7 @@ fun CinemaHome(ui: UiCtx) {
                 DockBtn(Icons.Rounded.MusicNote, "Müzik") { ui.goApps("Müzik") }
                 DockBtn(Icons.Rounded.SportsEsports, "Oyunlar") { ui.goApps("Oyun") }
                 DockBtn(Icons.Rounded.PhotoLibrary, "Fotoğraf çerçevesi") { ui.go("frame") }
-                DockBtn(Icons.Rounded.Tv, "Canlı TV") { ui.go("iptv") }
+                DockBtn(Icons.Rounded.Tv, "Canlı TV") { openLiveTv(ui) }
                 DockBtn(Icons.Rounded.Dashboard, "Kartlar") { ui.go("cards") }
                 DockBtn(Icons.Rounded.Tune, "Hızlı ayarlar") { ui.quick() }
             }

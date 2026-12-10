@@ -80,6 +80,12 @@ private fun HubTab(label: String, icon: ImageVector, active: Boolean, onClick: (
     }
 }
 
+/** Canlı TV'yi açar; "Son kanalla aç" açıksa ve son izlenen kanal varsa doğrudan onu oynatır. */
+fun openLiveTv(ui: UiCtx) {
+    if (ui.cfg.tvResume.value) Iptv.recents.firstOrNull()?.let { Iptv.pendingPlay = it }
+    ui.go("iptv")
+}
+
 /** Rafta ve "devam et" alanında gösterilen tek içerik: Android TV önerisi (afişli) ya da IPTV kanalı (logolu). */
 data class HubEntry(val title: String, val sub: String, val group: String, val poster: String?, val logo: String, val progress: Float, val key: String)
 
@@ -174,7 +180,7 @@ fun HubHome(ui: UiCtx) {
             .horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(0xFF1E7FD1), Color(0xFF8A3FD1)))), Alignment.Center) { Text("H", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black) }
             HubTab("ANA", Icons.Rounded.Home, true) {}
-            HubTab("CANLI TV", Icons.Rounded.Tv, false) { ui.go("iptv") }
+            HubTab("CANLI TV", Icons.Rounded.Tv, false) { openLiveTv(ui) }
             HubTab("UYGULAMALAR", Icons.Rounded.Apps, false) { ui.goApps("Tümü") }
             HubTab("İÇERİK", Icons.Rounded.Movie, false) { ui.go("content") }
             HubTab("OYUN", Icons.Rounded.SportsEsports, false) { ui.go("games") }

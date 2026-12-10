@@ -605,6 +605,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Kart merkezi", "Hava, namaz, döviz, haber", "Aç") { ui.go("cards") },
             SRow("TV Input Manager", "HDMI ve harici girişler", "Aç") { ui.go("tvinput") },
             SRow("Icon Studio", "Simge biçimi, arka planı, boyutu", "Aç") { ui.go("icons") },
+            SRow("Canlı TV: son kanalla aç", "Ana ekrandaki Canlı TV düğmesi listeye değil, en son izlediğin kanala gider", onOff(c.tvResume.value)) { c.flip("tvResume", c.tvResume) },
             SRow("Canlı TV (IPTV)", "Kendi M3U listen ve XMLTV rehberinle tam ekran oynatıcı (Media3)", "Aç") { ui.go("iptv") },
             SRow("Oyun odası", "XOX, Dört Taş, Hafıza ve Mangala (Kalaha kuralları)", "Aç") { ui.go("games") },
             SRow("Telefonla düzenle", "Telefondan tema, widget ve not ayarla (yerel ağ, kodlu)", "Aç") { ui.go("phone") },

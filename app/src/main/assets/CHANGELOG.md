@@ -1,3 +1,7 @@
+## 8.23.0 — 2026-12-10
+### Yenilikler
+- Canlı TV: son kanalla aç (Ayarlar, kapalı gelir): açıkken SİNEMA ve VİTRİN PRO'daki Canlı TV düğmeleri kanal listesi yerine en son izlediğin kanalı doğrudan oynatır; geri tuşuyla listeye dönülür
+
 ## 8.22.0 — 2026-12-10
 ### Yenilikler
 - VİTRİN PRO ana ekranında bir kanala uzun basınca favoriye eklenir / çıkarılır (KANALLAR rafında favoriler başa gelir)
