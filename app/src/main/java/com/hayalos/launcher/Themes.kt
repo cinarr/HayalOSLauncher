@@ -185,20 +185,7 @@ fun Panel(
 // ───────────────────────── Logo ─────────────────────────
 @Composable
 fun HLogo(size: Dp, modifier: Modifier = Modifier) {
-    val h = LocalTheme.current.hues
-    Canvas(modifier.size(size)) {
-        val s = this.size.minDimension
-        val br = Brush.linearGradient(listOf(h.a, h.b, h.c), Offset(0f, 0f), Offset(s, s))
-        rotate(-16f, Offset(s / 2, s / 2)) {
-            drawOval(h.b.copy(alpha = 0.75f), Offset(s * 0.02f, s * 0.22f), Size(s * 0.96f, s * 0.56f), style = Stroke(s * 0.035f))
-            drawOval(h.a.copy(alpha = 0.45f), Offset(s * 0.08f, s * 0.28f), Size(s * 0.84f, s * 0.44f), style = Stroke(s * 0.018f))
-        }
-        val bar = s * 0.15f
-        drawRoundRect(br, Offset(s * 0.24f, s * 0.17f), Size(bar, s * 0.66f), androidx.compose.ui.geometry.CornerRadius(s * 0.03f))
-        drawRoundRect(br, Offset(s * 0.61f, s * 0.17f), Size(bar, s * 0.66f), androidx.compose.ui.geometry.CornerRadius(s * 0.03f))
-        drawRoundRect(Brush.linearGradient(listOf(h.b, h.a), Offset(0f, 0f), Offset(s, 0f)), Offset(s * 0.36f, s * 0.44f), Size(s * 0.28f, s * 0.13f))
-        drawCircle(Color.White.copy(alpha = 0.9f), s * 0.02f, Offset(s * 0.5f, s * 0.12f))
-    }
+    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.hayalos_mark), null, modifier.size(size))
 }
 
 // ───────────────────────── Gezegen çizimi ─────────────────────────

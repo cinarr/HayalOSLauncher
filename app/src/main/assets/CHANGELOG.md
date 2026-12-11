@@ -1,3 +1,10 @@
+## 8.25.0 — 2026-12-12
+### Yenilikler
+- Yeni HayalOS Launcher markası: H + oynat düğmeli altın yörüngeli logo uygulama simgesi, TV afişi (banner), sayfa başlıklarındaki logo ve VİTRİN PRO üst çubuğundaki yazılı logo olarak kullanıldı
+- Yeni açılış animasyonu: marka görseli yumuşakça belirir, yavaşça yakınlaşır ve görseldeki halka altın renkte dolar; herhangi bir tuşla atlanır, Ayarlar → Açılış animasyonu ile kapatılabilir
+### Düzeltmeler
+- Eski çizim logo tamamen yeni marka görseliyle değiştirildi
+
 ## 8.24.0 — 2026-12-10
 ### Yenilikler
 - VİTRİN PRO yeni hedef tasarıma göre yenilendi: logo ve marka yazısı, mavi seçili ANA sekmesi, yuvarlak mikrofon düğmesi, tek kutuda hava durumu (sıcaklık + şehir), döviz, namaz vakti kutusu, saat ve bildirim rozeti

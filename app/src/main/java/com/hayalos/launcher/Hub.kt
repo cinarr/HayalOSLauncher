@@ -183,9 +183,9 @@ fun HubHome(ui: UiCtx) {
         // Üst menü
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(30.dp)).background(Color(0x2A101A40)).padding(horizontal = 10.dp, vertical = 4.dp)
             .horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(0xFF1E7FD1), Color(0xFF8A3FD1)))), Alignment.Center) { Text("H", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black) }
-                Column { Text("HAYALOS", color = Ink.text, fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1); Text("L A U N C H E R", color = Ink.muted, fontSize = 7.sp, maxLines = 1) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Image(androidx.compose.ui.res.painterResource(R.drawable.hayalos_mark), null, Modifier.size(44.dp))
+                Image(androidx.compose.ui.res.painterResource(R.drawable.hayalos_wordmark), "HayalOS Launcher", Modifier.height(30.dp).widthIn(max = 160.dp), contentScale = ContentScale.Fit)
             }
             HubTab("ANA", Icons.Rounded.Home, true) {}
             HubTab("CANLI TV", Icons.Rounded.Tv, false) { openLiveTv(ui) }

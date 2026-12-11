@@ -95,6 +95,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -122,45 +123,23 @@ fun orderApps(list: List<TvApp>, cfg: Cfg, store: Store): List<TvApp> {
 }
 
 // ───────────────────────── Açılış animasyonu ─────────────────────────
-private val bootParticles: List<FloatArray> by lazy {
-    val r = kotlin.random.Random(5)
-    List(90) { floatArrayOf(r.nextFloat() * 6.2832f, 0.35f + r.nextFloat() * 0.65f, 0.8f + r.nextFloat() * 2f) }
-}
-
+/** Açılış animasyonu: marka görseli yumuşakça belirir, yavaşça yakınlaşır; halka altın renkte dolar. Herhangi bir tuşla atlanır. */
 @Composable
 fun BootScreen() {
-    val h = LocalTheme.current.hues
+    val img = androidx.compose.ui.res.ImageBitmap.imageResource(R.drawable.hayalos_splash)
     val p = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { p.animateTo(1f, tween(2500, easing = LinearEasing)) }
-    Box(Modifier.fillMaxSize().background(Color(0xFF050609))) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val hh = size.height
-            val cx = w / 2; val cy = hh / 2
-            val v = p.value
-            val conv = (v / 0.5f).coerceIn(0f, 1f)
-            val ease = 1f - (1f - conv) * (1f - conv)
-            val maxR = maxOf(w, hh) * 0.55f
-            bootParticles.forEach { s ->
-                val d = s[1] * maxR * (1f - ease)
-                val col = if (s[2] > 1.6f) h.a else h.b
-                drawCircle(col.copy(alpha = 0.9f * (1f - 0.6f * ease)), s[2].dp.toPx(), Offset(cx + cos(s[0]) * d, cy + sin(s[0]) * d))
-            }
-            if (v > 0.55f) {
-                val k = (v - 0.55f) / 0.45f
-                val r = k * maxR * 1.4f
-                drawCircle(h.a.copy(alpha = (1f - k).coerceIn(0f, 1f)), r, Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(3.dp.toPx()))
-                drawCircle(h.b.copy(alpha = (0.7f - k).coerceIn(0f, 1f)), r * 0.7f, Offset(cx, cy), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
-            }
-        }
-        Column(
-            Modifier.align(Alignment.Center).graphicsLayer { alpha = ((p.value - 0.4f) / 0.25f).coerceIn(0f, 1f) },
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            HLogo(120.dp)
-            Spacer(Modifier.height(10.dp))
-            Text("HAYALOS", color = Ink.text, fontSize = 26.sp, letterSpacing = 9.sp, fontWeight = FontWeight.Bold)
-            Text("BEYOND THE SCREEN", color = h.a, fontSize = 10.sp, letterSpacing = 5.sp)
-        }
+    LaunchedEffect(Unit) { p.animateTo(1f, tween(3200, easing = LinearEasing)) }
+    Canvas(Modifier.fillMaxSize().background(Color.Black)) {
+        val v = p.value
+        val fade = minOf((v / 0.18f).coerceIn(0f, 1f), ((1f - v) / 0.1f).coerceIn(0f, 1f))
+        val s = maxOf(size.width / img.width, size.height / img.height) * (1f + 0.06f * v)
+        val dw = img.width * s; val dh = img.height * s
+        val ox = (size.width - dw) / 2f; val oy = (size.height - dh) / 2f
+        drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(ox.toInt(), oy.toInt()), dstSize = androidx.compose.ui.unit.IntSize(dw.toInt(), dh.toInt()), alpha = fade)
+        // Görseldeki halkanın üstünde ilerleyen altın yay (halka görselde ~ (0.499, 0.726), yarıçap ~0.0215 genişlik)
+        val c = Offset(ox + 0.499f * dw, oy + 0.726f * dh); val r = 0.0215f * dw
+        drawArc(Color(0xFFFFC21A), -90f, 360f * ((v - 0.12f) / 0.8f).coerceIn(0f, 1f), false, Offset(c.x - r, c.y - r), androidx.compose.ui.geometry.Size(2 * r, 2 * r),
+            alpha = fade, style = androidx.compose.ui.graphics.drawscope.Stroke(0.0045f * dw, cap = androidx.compose.ui.graphics.StrokeCap.Round))
     }
 }
 
