@@ -89,7 +89,7 @@ fun openLiveTv(ui: UiCtx) {
 }
 
 /** Rafta ve "devam et" alanında gösterilen tek içerik: Android TV önerisi (afişli) ya da IPTV kanalı (logolu). */
-data class HubEntry(val title: String, val sub: String, val group: String, val poster: String?, val logo: String, val progress: Float, val key: String)
+data class HubEntry(val title: String, val sub: String, val group: String, val poster: String?, val logo: String, val progress: Float, val key: String, val appPkg: String = "")
 
 /** İzleme ilerlemesi 0..1; süre bilinmiyorsa 0. */
 fun watchProgress(pos: Long, dur: Long): Float = if (dur <= 0L || pos <= 0L) 0f else (pos.toFloat() / dur).coerceIn(0f, 1f)
@@ -97,17 +97,20 @@ fun watchProgress(pos: Long, dur: Long): Float = if (dur <= 0L || pos <= 0L) 0f 
 fun entryChips(l: List<HubEntry>): List<String> = listOf("Tümü") + l.map { it.group }.filter { it.isNotBlank() }.distinct().take(10)
 fun entryFilter(l: List<HubEntry>, chip: String): List<HubEntry> = if (chip == "Tümü") l else l.filter { it.group == chip }
 
-fun tvEntry(t: TvItem): HubEntry = HubEntry(t.title, t.desc.ifBlank { if (t.watchNext) "Devam et" else t.channel }, "", t.poster, "", watchProgress(t.posMs, t.durMs), "tv:" + t.pkg + ":" + t.title)
+fun tvEntry(t: TvItem, provider: String = ""): HubEntry = HubEntry(t.title, t.desc.ifBlank { if (t.watchNext) "Devam et" else t.channel }, provider, t.poster, "", watchProgress(t.posMs, t.durMs), "tv:" + t.pkg + ":" + t.title)
 fun chEntry(c: Channel, badge: String): HubEntry = HubEntry(c.name, badge, c.group, null, c.logo, 0f, "ch:" + c.url)
+fun cmEntry(c: CmItem): HubEntry = HubEntry(c.name, listOf(c.year, if (c.rating.isNotBlank()) "★" + c.rating else "").filter { it.isNotBlank() }.joinToString(" • "), c.genre, c.poster, "", 0f, "cm:" + c.type + ":" + c.id)
+fun appEntry(a: TvApp, caption: String, shelf: String): HubEntry = HubEntry(a.label, caption, "Uygulamalar", null, "", 0f, "app:" + shelf + ":" + a.pkg, a.pkg)
 
 @Composable
-private fun EntryCard(e: HubEntry, wide: Boolean, modifier: Modifier = Modifier, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
+private fun EntryCard(e: HubEntry, wide: Boolean, modifier: Modifier = Modifier, icons: Map<String, ImageBitmap> = emptyMap(), onLong: (() -> Unit)? = null, onClick: () -> Unit) {
     val ctx = LocalContext.current
     var bmp by remember(e.poster, e.logo) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(e.poster, e.logo) { bmp = withContext(Dispatchers.IO) { if (e.poster != null) TvContent.poster(ctx, e.poster) else Iptv.logo(e.logo) } }
     val isPoster = e.poster != null
     FocusBox(modifier.then(if (wide) Modifier.width(190.dp).fillMaxHeight() else Modifier), RoundedCornerShape(12.dp), onLongClick = onLong, onClick = onClick) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x33FFFFFF), Color(0xCC000000))))) {
+            icons[e.appPkg]?.let { Image(it, e.title, Modifier.align(Alignment.Center).size(if (wide) 58.dp else 40.dp)) }
             bmp?.let { Image(it, e.title, if (isPoster) Modifier.fillMaxSize() else Modifier.align(Alignment.Center).size(52.dp), contentScale = if (isPoster) ContentScale.Crop else ContentScale.Fit) }
             if (isPoster) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xDD000000)))))
             Column(Modifier.align(Alignment.BottomStart).padding(8.dp)) {
@@ -143,6 +146,14 @@ fun HubHome(ui: UiCtx) {
     fun play(c: Channel) { Iptv.pendingPlay = c.url; ui.go("iptv") }
     fun openKey(key: String, tv: List<TvItem>) {
         if (key.startsWith("ch:")) Iptv.channels.firstOrNull { "ch:" + it.url == key }?.let { play(it) }
+        else if (key.startsWith("app:")) ui.apps.firstOrNull { it.pkg == key.substringAfterLast(":") }?.let { ui.open(it) }
+        else if (key.startsWith("cm:")) {
+            val (type, id) = key.removePrefix("cm:").split(":", limit = 2)
+            val stremio = ui.apps.firstOrNull { it.pkg.contains("stremio", true) }
+            val uri = if (stremio != null) "stremio:///detail/$type/$id/$id" else "https://www.imdb.com/title/$id/"
+            try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(uri)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            catch (_: Exception) { Toast.makeText(ctx, "Açılamadı", Toast.LENGTH_SHORT).show() }
+        }
         else tv.firstOrNull { "tv:" + it.pkg + ":" + it.title == key }?.let { if (!TvContent.open(ctx, it)) Toast.makeText(ctx, "İçerik açılamadı", Toast.LENGTH_SHORT).show() }
     }
     val tv = items ?: emptyList()
@@ -150,14 +161,20 @@ fun HubHome(ui: UiCtx) {
     val recCh = Iptv.recents.mapNotNull { u -> Iptv.channels.firstOrNull { it.url == u } }
     // İzlemeye devam et: önce ilerlemesi olan öneriler, sonra son izlenen kanallar
     val cont = (tv.filter { it.posMs > 0 && it.durMs > 0 }.map { tvEntry(it) } + recCh.map { chEntry(it, "Son izlenen kanal") }).take(6)
-    val movies = tv.filter { it.type == TvType.MOVIE }.map { tvEntry(it) } + Iptv.channels.filter { hubCategory(it) == 0 }.map { chEntry(it, "FİLMLER") }
-    val series = tv.filter { it.type == TvType.SERIES || it.type == TvType.SEASON || it.type == TvType.EPISODE }.map { tvEntry(it) } + Iptv.channels.filter { hubCategory(it) == 1 }.map { chEntry(it, "DİZİLER") }
-    val chans = (Iptv.channels.filter { it.url in favSet } + Iptv.channels.filter { it.url !in favSet }).take(80).map { chEntry(it, if (it.url in favSet) "FAVORİ" else "KANAL") }
-    val shelves = buildList {
-        if (movies.isNotEmpty()) add("FİLMLER" to movies)
-        if (series.isNotEmpty()) add("DİZİLER" to series)
-        add("KANALLAR" to chans)
-    }
+    fun prov(pkg: String) = ui.apps.firstOrNull { it.pkg == pkg }?.label ?: ""
+    val onlineOn = ui.cfg.onlineRec.value
+    LaunchedEffect(onlineOn) { if (onlineOn) Cinemeta.refresh(System.currentTimeMillis()) }
+    val (vodApps, liveApps) = remember(ui.apps) { providerApps(ui.apps, ctx.packageName) }
+    val icons = remember(ui.apps) { ui.apps.associate { it.pkg to it.icon } }
+    val movies = tv.filter { it.type == TvType.MOVIE }.map { tvEntry(it, prov(it.pkg)) } +
+        (if (onlineOn) Cinemeta.movies.map { cmEntry(it) } else emptyList()) +
+        Iptv.channels.filter { hubCategory(it) == 0 }.map { chEntry(it, "FİLMLER") } + vodApps.map { appEntry(it, "Filmleri aç", "m") }
+    val series = tv.filter { it.type == TvType.SERIES || it.type == TvType.SEASON || it.type == TvType.EPISODE }.map { tvEntry(it, prov(it.pkg)) } +
+        (if (onlineOn) Cinemeta.series.map { cmEntry(it) } else emptyList()) +
+        Iptv.channels.filter { hubCategory(it) == 1 }.map { chEntry(it, "DİZİLER") } + vodApps.map { appEntry(it, "Dizileri aç", "s") }
+    val chans = (Iptv.channels.filter { it.url in favSet } + Iptv.channels.filter { it.url !in favSet }).take(80).map { chEntry(it, if (it.url in favSet) "FAVORİ" else "KANAL") } +
+        liveApps.map { appEntry(it, "Canlı TV", "l") }
+    val shelves = listOf("FİLMLER" to movies, "DİZİLER" to series, "KANALLAR" to chans)
     val slides = remember(tv, Iptv.channels, Iptv.recents.size) {
         buildList {
             tv.take(10).forEach { t -> add(HeroSlide(t.title, t.desc.ifBlank { "Android TV önerisi" }, t.poster) { if (!TvContent.open(ctx, t)) Toast.makeText(ctx, "İçerik açılamadı", Toast.LENGTH_SHORT).show() }) }
@@ -261,7 +278,7 @@ fun HubHome(ui: UiCtx) {
                 } else Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     cont.chunked(3).forEach { row ->
                         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            row.forEach { e -> EntryCard(e, false, Modifier.weight(1f).fillMaxHeight()) { openKey(e.key, tv) } }
+                            row.forEach { e -> EntryCard(e, false, Modifier.weight(1f).fillMaxHeight(), icons) { openKey(e.key, tv) } }
                             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
@@ -270,8 +287,8 @@ fun HubHome(ui: UiCtx) {
         }
         // Raflar
         LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (Iptv.channels.isEmpty() && tv.isEmpty()) item {
-                Text("Raflar IPTV listenden ve uygulama önerilerinden dolar. TV sayfasından M3U adresi ekleyebilirsin; HayalOS kanal listesi sağlamaz.", color = Ink.muted, fontSize = 11.sp)
+            if (tv.isEmpty() && TvContent.denied) item {
+                Text("Android, uygulamaların içerik kataloğunu yalnızca varsayılan ana ekrana verir; Netflix gibi uygulamaların içeriği bu yüzden listelenemez. Raflarda yüklü uygulamaların kartları ve (açıksa) çevrimiçi öneriler görünür.", color = Ink.muted, fontSize = 11.sp)
             }
             items(shelves, key = { it.first }) { (label, list) ->
                 var chip by remember(label) { mutableStateOf("Tümü") }
@@ -300,7 +317,7 @@ fun HubHome(ui: UiCtx) {
                             FocusBox(Modifier.size(28.dp), RoundedCornerShape(14.dp), onClick = { scope.launch { chipState.animateScrollBy(420f) } }) { Box(Modifier.fillMaxSize(), Alignment.Center) { Icon(Icons.Rounded.ChevronRight, "Daha fazla tür", tint = Ink.text) } }
                         }
                         if (list.isEmpty()) Box(Modifier.fillMaxSize().clip(RoundedCornerShape(12.dp)).background(Color(0x14FFFFFF)).padding(14.dp)) {
-                            Text("Kanal yok. TV sayfasından IPTV listesi ekle; kanal listesini HayalOS sağlamaz.", color = Ink.muted, fontSize = 11.sp)
+                            Text(when (label) { "KANALLAR" -> "Canlı TV uygulaması ya da IPTV listesi yok. TV sayfasından M3U adresi ekleyebilirsin; HayalOS kanal listesi sağlamaz."; else -> "Cihazda film/dizi uygulaması bulunamadı. Uygulamalar öneri paylaştığında ya da Ayarlar → Genel → Çevrimiçi film/dizi önerileri açıldığında burada görünür." }, color = Ink.muted, fontSize = 11.sp)
                         } else LazyRow(Modifier.fillMaxSize(), state = rowState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (label == "KANALLAR") item(key = "edit") {
                                 FocusBox(Modifier.width(110.dp).fillMaxHeight(), RoundedCornerShape(12.dp), onClick = { ui.go("iptv") }) {
@@ -311,7 +328,7 @@ fun HubHome(ui: UiCtx) {
                             }
                             items(shown, key = { it.key }) { e ->
                                 val isCh = e.key.startsWith("ch:")
-                                EntryCard(e, true, onLong = if (isCh) ({ Iptv.toggleFav(ctx, e.key.removePrefix("ch:")); Toast.makeText(ctx, if (e.key.removePrefix("ch:") in Iptv.favs) "Favoriye eklendi" else "Favoriden çıkarıldı", Toast.LENGTH_SHORT).show() }) else null) { openKey(e.key, tv) }
+                                EntryCard(e, true, icons = icons, onLong = if (isCh) ({ Iptv.toggleFav(ctx, e.key.removePrefix("ch:")); Toast.makeText(ctx, if (e.key.removePrefix("ch:") in Iptv.favs) "Favoriye eklendi" else "Favoriden çıkarıldı", Toast.LENGTH_SHORT).show() }) else null) { openKey(e.key, tv) }
                             }
                         }
                     }

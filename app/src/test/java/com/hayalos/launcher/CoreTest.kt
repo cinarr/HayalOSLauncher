@@ -229,4 +229,17 @@ class CoreTest {
         assertEquals(null, parseFx("{}", 1L)); assertEquals(null, parseFx("x", 1L))
         assertEquals(null, parseFx("{\"rates\":{\"TRY\":0,\"EUR\":0.8}}", 1L))
     }
+
+    @Test fun providerDetection() {
+        assertEquals(true, isVodApp("Netflix", "com.netflix.ninja")); assertEquals(true, isVodApp("Prime Video", "com.amazon.amazonvideo.livingroom"))
+        assertEquals(true, isVodApp("Stremio", "com.stremio.one")); assertEquals(true, isVodApp("Nuvio", "x"))
+        assertEquals(false, isVodApp("Hesap Makinesi", "com.calc")); assertEquals(true, isLiveApp("TV Heryerde", "tr.heryerde"))
+        assertEquals(false, isLiveApp("Dosya Yöneticisi", "com.files"))
+    }
+    @Test fun cinemetaParse() {
+        val j = "{\"metas\":[{\"id\":\"tt1\",\"name\":\"A\",\"poster\":\"https://x/p.jpg\",\"releaseInfo\":\"2024\",\"imdbRating\":\"8.1\",\"genres\":[\"Action\",\"Drama\"]},{\"id\":\"tt2\",\"name\":\"B\",\"poster\":\"http://x/q.jpg\"},{\"name\":\"C\"}]}"
+        val l = parseCinemeta(j, "movie")
+        assertEquals(1, l.size); assertEquals("Action", l[0].genre); assertEquals("2024", l[0].year); assertEquals(0, parseCinemeta("x", "movie").size)
+        assertEquals("2024 • ★8.1", cmEntry(l[0]).sub)
+    }
 }

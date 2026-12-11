@@ -12,8 +12,8 @@ android {
         applicationId = "com.hayalos.launcher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 58
-        versionName = "8.26.0"
+        versionCode = 59
+        versionName = "8.27.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -61,4 +61,5 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer-dash:1.6.1")
     implementation("androidx.media3:media3-ui:1.6.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20231013")
 }

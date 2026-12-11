@@ -1,3 +1,11 @@
+## 8.27.0 — 2026-12-12
+### Yenilikler
+- VİTRİN PRO rafları artık boş kalmaz: FİLMLER, DİZİLER ve KANALLAR her zaman görünür ve cihazda kurulu film/dizi/canlı TV uygulamalarının (Netflix, Prime Video, Disney+, Hulu, Exxen, BluTV, Tabii, Stremio, Nuvio, Cloudstream, İnat TV / İnatbox, BelesTV, TV Heryerde, YouTube vb.) kartlarını gösterir; karta basınca uygulama açılır
+- Uygulamaların Android TV'ye paylaştığı öneriler varsa afişli kartlar olarak bu uygulamaların adıyla çiplenir (Android bunu çoğu zaman yalnızca varsayılan ana ekrana verir)
+- Çevrimiçi film/dizi önerileri (Ayarlar → Genel, kapalı gelir): Stremio Cinemeta kataloğundan afişli, puanlı, türlü popüler film ve diziler; karta basınca Stremio kuruluysa orada, değilse IMDb sayfasında açılır
+### Düzeltmeler
+- Raflar boşken artık nedenini açıklayan mesaj gösterilir
+
 ## 8.26.0 — 2026-12-12
 ### Yenilikler
 - HayalOS Launcher logosu sıfırdan, temiz vektör çizimle yeniden oluşturuldu (H + oynat düğmesi, altın yörünge, gümüş HAYALOS yazısı, altın O içinde oynat simgesi, LAUNCHER); uygulama simgesi, TV afişi, sayfa başlıkları ve VİTRİN PRO üst çubuğu yeni, net ve şeffaf arka planlı logoyu kullanır
