@@ -126,7 +126,7 @@ fun orderApps(list: List<TvApp>, cfg: Cfg, store: Store): List<TvApp> {
 /** Açılış animasyonu: marka görseli yumuşakça belirir, yavaşça yakınlaşır; halka altın renkte dolar. Herhangi bir tuşla atlanır. */
 @Composable
 fun BootScreen() {
-    val img = androidx.compose.ui.res.ImageBitmap.imageResource(R.drawable.hayalos_splash)
+    val img = androidx.compose.ui.graphics.ImageBitmap.imageResource(R.drawable.hayalos_splash)
     val p = remember { Animatable(0f) }
     LaunchedEffect(Unit) { p.animateTo(1f, tween(3200, easing = LinearEasing)) }
     Canvas(Modifier.fillMaxSize().background(Color.Black)) {
