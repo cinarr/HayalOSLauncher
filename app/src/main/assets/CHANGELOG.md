@@ -1,3 +1,9 @@
+## 8.26.0 — 2026-12-12
+### Yenilikler
+- HayalOS Launcher logosu sıfırdan, temiz vektör çizimle yeniden oluşturuldu (H + oynat düğmesi, altın yörünge, gümüş HAYALOS yazısı, altın O içinde oynat simgesi, LAUNCHER); uygulama simgesi, TV afişi, sayfa başlıkları ve VİTRİN PRO üst çubuğu yeni, net ve şeffaf arka planlı logoyu kullanır
+### Düzeltmeler
+- Fotoğraftan kırpılan bulanık logo kenarları kaldırıldı
+
 ## 8.25.0 — 2026-12-12
 ### Yenilikler
 - Yeni HayalOS Launcher markası: H + oynat düğmeli altın yörüngeli logo uygulama simgesi, TV afişi (banner), sayfa başlıklarındaki logo ve VİTRİN PRO üst çubuğundaki yazılı logo olarak kullanıldı
