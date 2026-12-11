@@ -565,6 +565,8 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
     var tab by remember { mutableStateOf(0) }
     var nameEdit by remember { mutableStateOf(false) }
     var armed by remember { mutableStateOf("") }
+    var keyEdit by remember { mutableStateOf(false) }
+    if (keyEdit) TextEditDialog("TMDB API anahtarı", "themoviedb.org'da ücretsiz hesap açıp Ayarlar → API'den aldığın v3 anahtarı yapıştır. Boş bırakırsan TMDB kullanılmaz. Anahtar yalnızca bu cihazda saklanır.", c.tmdbKey.value, { v -> c.saveTmdbKey(v); keyEdit = false }) { keyEdit = false }
     if (nameEdit) TextEditDialog("Karşılama adı", "Selamda görünür (en çok 20 karakter). Boş bırakırsan yalnızca selam gösterilir. Yalnızca bu cihazda saklanır.", c.userName.value, { v -> c.saveName(v); nameEdit = false }) { nameEdit = false }
     val glassN = listOf("Düşük", "Orta", "Yüksek"); val growN = listOf("Düşük", "Orta", "Yüksek")
     val countN = listOf("5 uygulama", "7 uygulama", "9 uygulama"); val curveN = listOf("Düz", "Orta", "Derin"); val sizeN = listOf("Küçük", "Orta", "Büyük")
@@ -612,6 +614,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
                 val cand = listOf("") + (ui.dock + ui.favorites).map { it.pkg }.distinct()
                 Idle.setBootApp(ctx, cand[(cand.indexOf(Idle.bootApp) + 1) % cand.size])
             },
+            SRow("TMDB afiş ve içerik", "Kurulu Netflix, Prime, Disney+ vb. için o platformun popüler film ve dizilerini afişli çeker (kendi ücretsiz TMDB anahtarınla). Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamıştır", if (c.tmdbKey.value.isBlank()) "Anahtar yok" else if (Tmdb.error.isNotBlank()) Tmdb.error else "Açık") { keyEdit = true },
             SRow("Çevrimiçi film/dizi önerileri", "VİTRİN PRO raflarına afişli popüler film ve diziler ekler (Stremio Cinemeta); açınca cinemeta kataloğuna kişisel veri içermeyen istek gider", onOff(c.onlineRec.value)) { c.flip("onlineRec", c.onlineRec) },
             SRow("Ekran hep açık", "HayalOS açıkken TV ekranı kendiliğinden kararmaz (sistem uykusunu engeller)", onOff(c.keepOn.value)) { c.flip("keepOn", c.keepOn) },
             SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) },

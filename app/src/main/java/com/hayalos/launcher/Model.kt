@@ -47,6 +47,8 @@ class Cfg(private val p: SharedPreferences) {
     val anim = mutableStateOf(p.getBoolean("anim", true))
     val boot = mutableStateOf(p.getBoolean("boot", true))
     val clock24 = mutableStateOf(p.getBoolean("clock24", true))
+    val tmdbKey = mutableStateOf(p.getString("tmdbKey", "") ?: "")
+    fun saveTmdbKey(v: String) { val k = v.trim().take(64); tmdbKey.value = k; p.edit().putString("tmdbKey", k).apply() }
     val onlineRec = mutableStateOf(p.getBoolean("onlineRec", false))
     val tvResume = mutableStateOf(p.getBoolean("tvResume", false))
     val showFx = mutableStateOf(p.getBoolean("showFx", false))

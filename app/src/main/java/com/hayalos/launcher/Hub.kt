@@ -100,6 +100,7 @@ fun entryFilter(l: List<HubEntry>, chip: String): List<HubEntry> = if (chip == "
 fun tvEntry(t: TvItem, provider: String = ""): HubEntry = HubEntry(t.title, t.desc.ifBlank { if (t.watchNext) "Devam et" else t.channel }, provider, t.poster, "", watchProgress(t.posMs, t.durMs), "tv:" + t.pkg + ":" + t.title)
 fun chEntry(c: Channel, badge: String): HubEntry = HubEntry(c.name, badge, c.group, null, c.logo, 0f, "ch:" + c.url)
 fun cmEntry(c: CmItem): HubEntry = HubEntry(c.name, listOf(c.year, if (c.rating.isNotBlank()) "★" + c.rating else "").filter { it.isNotBlank() }.joinToString(" • "), c.genre, c.poster, "", 0f, "cm:" + c.type + ":" + c.id)
+fun tmEntry(t: TmItem): HubEntry = HubEntry(t.title, listOf(t.year, if (t.rating.isNotBlank()) "★" + t.rating else "", t.genre).filter { it.isNotBlank() }.joinToString(" • "), t.provider, t.poster, "", 0f, "tm:" + t.type + ":" + t.id + ":" + t.pkg)
 fun appEntry(a: TvApp, caption: String, shelf: String): HubEntry = HubEntry(a.label, caption, "Uygulamalar", null, "", 0f, "app:" + shelf + ":" + a.pkg, a.pkg)
 
 @Composable
@@ -147,6 +148,11 @@ fun HubHome(ui: UiCtx) {
     fun openKey(key: String, tv: List<TvItem>) {
         if (key.startsWith("ch:")) Iptv.channels.firstOrNull { "ch:" + it.url == key }?.let { play(it) }
         else if (key.startsWith("app:")) ui.apps.firstOrNull { it.pkg == key.substringAfterLast(":") }?.let { ui.open(it) }
+        else if (key.startsWith("tm:")) {
+            val p = key.removePrefix("tm:").split(":", limit = 3)
+            val app = ui.apps.firstOrNull { it.pkg == p.getOrNull(2) }
+            if (app != null) ui.open(app) else try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.themoviedb.org/" + p[0] + "/" + p[1])).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) { Toast.makeText(ctx, "Açılamadı", Toast.LENGTH_SHORT).show() }
+        }
         else if (key.startsWith("cm:")) {
             val (type, id) = key.removePrefix("cm:").split(":", limit = 2)
             val stremio = ui.apps.firstOrNull { it.pkg.contains("stremio", true) }
@@ -164,13 +170,15 @@ fun HubHome(ui: UiCtx) {
     fun prov(pkg: String) = ui.apps.firstOrNull { it.pkg == pkg }?.label ?: ""
     val onlineOn = ui.cfg.onlineRec.value
     LaunchedEffect(onlineOn) { if (onlineOn) Cinemeta.refresh(System.currentTimeMillis()) }
+    val tmKey = ui.cfg.tmdbKey.value
     val (vodApps, liveApps) = remember(ui.apps) { providerApps(ui.apps, ctx.packageName) }
+    LaunchedEffect(tmKey, vodApps) { Tmdb.refresh(tmKey, vodApps, System.currentTimeMillis()) }
     val icons = remember(ui.apps) { ui.apps.associate { it.pkg to it.icon } }
     val movies = tv.filter { it.type == TvType.MOVIE }.map { tvEntry(it, prov(it.pkg)) } +
-        (if (onlineOn) Cinemeta.movies.map { cmEntry(it) } else emptyList()) +
+        Tmdb.movies.map { tmEntry(it) } + (if (onlineOn) Cinemeta.movies.map { cmEntry(it) } else emptyList()) +
         Iptv.channels.filter { hubCategory(it) == 0 }.map { chEntry(it, "FİLMLER") } + vodApps.map { appEntry(it, "Filmleri aç", "m") }
     val series = tv.filter { it.type == TvType.SERIES || it.type == TvType.SEASON || it.type == TvType.EPISODE }.map { tvEntry(it, prov(it.pkg)) } +
-        (if (onlineOn) Cinemeta.series.map { cmEntry(it) } else emptyList()) +
+        Tmdb.series.map { tmEntry(it) } + (if (onlineOn) Cinemeta.series.map { cmEntry(it) } else emptyList()) +
         Iptv.channels.filter { hubCategory(it) == 1 }.map { chEntry(it, "DİZİLER") } + vodApps.map { appEntry(it, "Dizileri aç", "s") }
     val chans = (Iptv.channels.filter { it.url in favSet } + Iptv.channels.filter { it.url !in favSet }).take(80).map { chEntry(it, if (it.url in favSet) "FAVORİ" else "KANAL") } +
         liveApps.map { appEntry(it, "Canlı TV", "l") }
@@ -287,6 +295,7 @@ fun HubHome(ui: UiCtx) {
         }
         // Raflar
         LazyColumn(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (tmKey.isNotBlank() && Tmdb.error.isNotBlank()) item { Text("TMDB: " + Tmdb.error, color = Ink.muted, fontSize = 10.sp) }
             if (tv.isEmpty() && TvContent.denied) item {
                 Text("Android, uygulamaların içerik kataloğunu yalnızca varsayılan ana ekrana verir; Netflix gibi uygulamaların içeriği bu yüzden listelenemez. Raflarda yüklü uygulamaların kartları ve (açıksa) çevrimiçi öneriler görünür.", color = Ink.muted, fontSize = 11.sp)
             }

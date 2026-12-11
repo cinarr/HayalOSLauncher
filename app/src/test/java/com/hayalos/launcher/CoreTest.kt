@@ -242,4 +242,15 @@ class CoreTest {
         assertEquals(1, l.size); assertEquals("Action", l[0].genre); assertEquals("2024", l[0].year); assertEquals(0, parseCinemeta("x", "movie").size)
         assertEquals("2024 • ★8.1", cmEntry(l[0]).sub)
     }
+
+    @Test fun tmdbMatchAndParse() {
+        val prov = mapOf("Netflix" to 8, "Amazon Prime Video" to 119, "Disney Plus" to 337, "Apple TV Plus" to 350, "Max" to 1899, "Exxen" to 1000)
+        assertEquals(8, matchProvider("Netflix", prov)); assertEquals(119, matchProvider("Prime Video", prov))
+        assertEquals(337, matchProvider("Disney+", prov)); assertEquals(350, matchProvider("Apple TV+", prov))
+        assertEquals(1899, matchProvider("Max", prov)); assertEquals(null, matchProvider("MX Player", prov)); assertEquals(null, matchProvider("Hesap Makinesi", prov))
+        val j = "{\"results\":[{\"id\":5,\"title\":\"Film\",\"poster_path\":\"/a.jpg\",\"release_date\":\"2024-05-01\",\"vote_average\":7.84,\"genre_ids\":[28]},{\"id\":6,\"title\":\"X\"}]}"
+        val l = parseTmdb(j, "movie", mapOf(28 to "Aksiyon"), "Netflix", "com.netflix")
+        assertEquals(1, l.size); assertEquals("https://image.tmdb.org/t/p/w342/a.jpg", l[0].poster); assertEquals("2024 • ★7.8 • Aksiyon", tmEntry(l[0]).sub)
+        assertEquals("Aksiyon", parseGenres("{\"genres\":[{\"id\":28,\"name\":\"Aksiyon\"}]}")[28])
+    }
 }

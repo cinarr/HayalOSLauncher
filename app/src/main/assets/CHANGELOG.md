@@ -1,3 +1,9 @@
+## 8.28.0 — 2026-12-12
+### Yenilikler
+- TMDB ile platform bazlı afiş ve içerik (Ayarlar → Genel → TMDB afiş ve içerik): kendi ücretsiz TMDB anahtarını girersen, cihazda kurulu Netflix, Prime Video, Disney+, Apple TV+, Max, Hulu, Exxen, BluTV, Tabii vb. platformların Türkiye'de popüler film ve dizileri afişli, puanlı ve türlü olarak FİLMLER / DİZİLER raflarında o uygulamanın adıyla çipli görünür; karta basınca ilgili uygulama açılır
+- Platform adı TMDB listesiyle otomatik eşleşir; eşleşmeyen uygulamalar yalnızca uygulama kartı olarak kalır
+- Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamış ya da sertifikalandırılmamıştır
+
 ## 8.27.0 — 2026-12-12
 ### Yenilikler
 - VİTRİN PRO rafları artık boş kalmaz: FİLMLER, DİZİLER ve KANALLAR her zaman görünür ve cihazda kurulu film/dizi/canlı TV uygulamalarının (Netflix, Prime Video, Disney+, Hulu, Exxen, BluTV, Tabii, Stremio, Nuvio, Cloudstream, İnat TV / İnatbox, BelesTV, TV Heryerde, YouTube vb.) kartlarını gösterir; karta basınca uygulama açılır
