@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.gestures.animateScrollBy
 import kotlinx.coroutines.withContext
 
 /** Raf: FİL (filmler), DİZİ (diziler), KAN (favori kanallar). */
