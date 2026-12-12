@@ -13,6 +13,29 @@
     <queries>
         <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent>
         <intent><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LEANBACK_LAUNCHER"/></intent>
+        <package android:name="org.smarttube.stable" />
+        <package android:name="org.schabi.newpipe" />
+        <package android:name="org.jellyfin.androidtv" />
+        <package android:name="org.xbmc.kodi" />
+        <package android:name="org.videolan.vlc" />
+        <package android:name="com.brouken.player" />
+        <package android:name="com.plexapp.android" />
+        <package android:name="com.netflix.ninja" />
+        <package android:name="com.google.android.youtube.tv" />
+        <package android:name="com.amazon.amazonvideo.livingroom" />
+        <package android:name="com.disney.disneyplus" />
+        <package android:name="com.spotify.tv.android" />
+        <package android:name="tv.twitch.android.app" />
+        <package android:name="com.swordfish.lemuroid" />
+        <package android:name="com.limelight" />
+        <package android:name="com.valvesoftware.steamlink" />
+        <package android:name="com.phlox.tvwebbrowser" />
+        <package android:name="com.esaba.downloader" />
+        <package android:name="org.localsend.localsend_app" />
+        <package android:name="io.github.sds100.keymapper" />
+        <package android:name="com.neilturner.aerialviews" />
+        <package android:name="com.tailscale.ipn" />
+        <package android:name="de.blinkt.openvpn" />
     </queries>
     <application
         android:allowBackup="false"

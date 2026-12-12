@@ -268,4 +268,90 @@ class CoreTest {
         assertEquals(true, isAdultGroup("XXX Movies")); assertEquals(true, isAdultGroup("Yetişkin")); assertEquals(false, isAdultGroup("Sinema"))
         assertEquals(listOf(0, 15, 30, 60, 90), sleepOptions)
     }
+
+    @Test fun hubScaleAndTint() {
+        assertEquals(1f, hubScale(1120f, 630f), 0.0001f)
+        assertEquals(0.857f, hubScale(960f, 540f), 0.001f)
+        assertEquals(0.5f, hubScale(560f, 900f), 0.0001f)   // dar ekran: genişlik belirleyici
+        assertEquals(0.4f, hubScale(100f, 100f), 0.0001f)   // alt sınır
+        val red = IntArray(64) { 0xFFE02020.toInt() }
+        val t = tintOf(red); assertEquals(0xE0, (t shr 16) and 255); assertEquals(0x20, t and 255)
+        assertEquals(0xFFFFC21A.toInt(), tintOf(IntArray(64) { 0xFFFFFFFF.toInt() }))   // renksiz: altın
+        assertEquals(0xFFFFC21A.toInt(), tintOf(IntArray(64) { 0x00FF0000 }))            // saydam: altın
+    }
+
+    @Test fun hubIsDefaultTheme() {
+        val hub = LayoutStyles.indexOfFirst { it.id == "hub" }
+        assertEquals(hub * PALETTE_COUNT, hubThemeIndex(0))
+        assertEquals(hub * PALETTE_COUNT + 3, hubThemeIndex(3))
+        assertEquals(hub * PALETTE_COUNT + 3, hubThemeIndex(1 * PALETTE_COUNT + 3))
+        assertEquals("hub", Themes[hubThemeIndex(5)].layout)
+    }
+
+    @Test fun goldParse() {
+        assertEquals(6206.24, parseGold("""{"xau":{"price":6206.24,"currency":"TRY","unit":"gram"},"spot_usd_oz":4300.5}""")!!, 0.0001)
+        assertEquals(null, parseGold("""{"spot_usd_oz":4300.5}"""))
+        assertEquals(null, parseGold("""{"xau":{"price":0}}"""))
+        assertEquals("6206,24", goldText(6206.24))
+    }
+
+    private val sh = listOf(
+        GhAsset("SmartTube_stable_32.80_arm64-v8a.apk", 1, "https://github.com/x/a.apk", ""),
+        GhAsset("SmartTube_stable_32.80_armeabi-v7a.apk", 1, "https://github.com/x/b.apk", ""),
+        GhAsset("SmartTube_stable_32.80_universal.apk", 1, "https://github.com/x/c.apk", ""),
+        GhAsset("SmartTube_stable_32.80_x86.apk", 1, "https://github.com/x/d.apk", ""),
+        GhAsset("SmartTube_beta_32.80_arm64-v8a.apk", 1, "https://github.com/x/e.apk", ""),
+        GhAsset("app-debug.apk", 1, "https://github.com/x/f.apk", ""),
+        GhAsset("notes.txt", 1, "https://github.com/x/g.txt", "")
+    )
+
+    @Test fun marketPickApk() {
+        assertEquals("SmartTube_stable_32.80_arm64-v8a.apk", pickApk(sh, listOf("arm64-v8a", "armeabi-v7a"), "stable")!!.name)
+        assertEquals("SmartTube_stable_32.80_armeabi-v7a.apk", pickApk(sh, listOf("armeabi-v7a"), "stable")!!.name)
+        assertEquals("SmartTube_stable_32.80_x86.apk", pickApk(sh, listOf("x86_64", "x86"), "stable")!!.name)
+        assertEquals("SmartTube_stable_32.80_universal.apk", pickApk(sh, listOf("mips"), "stable")!!.name)
+        assertEquals(null, pickApk(listOf(GhAsset("a-debug.apk", 1, "https://github.com/a", ""), GhAsset("b.zip", 1, "https://github.com/b", "")), listOf("arm64-v8a")))
+        assertEquals("tek.apk", pickApk(listOf(GhAsset("tek.apk", 1, "https://github.com/t", "")), listOf("arm64-v8a"))!!.name)
+        assertEquals(null, pickApk(listOf(GhAsset("tek.apk", 1, "http://github.com/t", "")), listOf("arm64-v8a")))   // https değil
+        assertEquals("arm64-v8a", nameAbi("x_arm64-v8a.apk")); assertEquals("x86_64", nameAbi("x_x86_64.apk")); assertEquals(null, nameAbi("latest-release.apk"))
+    }
+
+    @Test fun marketReleaseAndVersions() {
+        val r = parseGhRelease("""{"tag_name":"32.80s","assets":[{"name":"a.apk","size":5,"browser_download_url":"https://github.com/a.apk","digest":null},{"name":"b.apk","size":6,"browser_download_url":"https://github.com/b.apk","digest":"sha256:ab12"}]}""")!!
+        assertEquals("32.80s", r.tag); assertEquals(2, r.assets.size); assertEquals("", r.assets[0].digest); assertEquals("sha256:ab12", r.assets[1].digest)
+        assertEquals(null, parseGhRelease("{}")); assertEquals(null, parseGhRelease("bozuk"))
+        assertEquals("32.80", normVer("32.80s")); assertEquals("1.2.3", normVer("v1.2.3-beta")); assertEquals("", normVer("yok"))
+        assertEquals(false, hasNewer("32.80s", "32.80")); assertEquals(true, hasNewer("32.81s", "32.80")); assertEquals(false, hasNewer("", "1.0")); assertEquals(false, hasNewer("v2", "bozuk"))
+        assertEquals(true, digestOk("", "abc")); assertEquals(true, digestOk("sha256:ABC", "abc")); assertEquals(false, digestOk("sha256:abd", "abc"))
+        assertEquals(true, trustedHost("github.com")); assertEquals(true, trustedHost("release-assets.githubusercontent.com")); assertEquals(false, trustedHost("evilgithub.com")); assertEquals(false, trustedHost("github.com.evil.io"))
+    }
+
+    @Test fun marketCatalogSane() {
+        assertEquals(MarketCatalog.size, MarketCatalog.map { it.id }.toSet().size)
+        assertEquals(MarketCatalog.size, MarketCatalog.map { it.pkg }.toSet().size)
+        MarketCatalog.forEach { a ->
+            assertEquals(a.id, true, a.cat in MarketCats)
+            assertEquals(a.id, true, a.repo.isNotBlank() || a.play)
+            assertEquals(a.id, true, a.repo.isBlank() || Regex("[\\w.-]+/[\\w.-]+").matches(a.repo))
+            assertEquals(a.id, true, Regex("[a-z][a-z0-9_]*(\\.[a-zA-Z0-9_]+)+").matches(a.pkg))
+        }
+        // Her paket adı manifest <queries> içinde olmalı; yoksa "kurulu" durumu okunamaz.
+        val mf = listOf("src/main/AndroidManifest.xml", "app/src/main/AndroidManifest.xml").map { java.io.File(it) }.first { it.exists() }.readText()
+        MarketCatalog.forEach { a -> assertEquals(a.pkg, true, mf.contains("<package android:name=\"" + a.pkg + "\"")) }
+    }
+
+    @Test fun marketFilterAndStatus() {
+        val all = MarketCatalog
+        assertEquals(all.size, filterMarket(all, "Tümü", "", emptySet()).size)
+        assertEquals(true, filterMarket(all, "Oyun", "", emptySet()).all { it.cat == "Oyun" })
+        assertEquals(listOf("vlc"), filterMarket(all, "Tümü", "videolan", emptySet()).map { it.id })
+        assertEquals(listOf("smarttube"), filterMarket(all, "Kurulu", "", setOf("org.smarttube.stable")).map { it.id })
+        assertEquals(listOf("lemuroid"), filterMarket(all, "Tümü", "retro lemu", emptySet()).map { it.id })
+        val a = all.first { it.id == "vlc" }
+        assertEquals("Video • GPL-2.0 • TV uyumlu", marketStatus(a, null, null, MSt()))
+        assertEquals("Kurulu • v3.6", marketStatus(a, 1L to "3.6", null, MSt()))
+        assertEquals("Güncelleme var (3.7)", marketStatus(a, 1L to "3.6", "3.7", MSt()))
+        assertEquals("İndiriliyor %42", marketStatus(a, null, null, MSt(MPhase.DOWNLOADING, 0.42f)))
+        assertEquals("Başarısız: hata", marketStatus(a, null, null, MSt(MPhase.FAILED, 0f, "hata")))
+    }
 }

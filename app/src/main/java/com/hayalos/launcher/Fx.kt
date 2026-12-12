@@ -36,3 +36,29 @@ object Fx {
         }.start()
     }
 }
+
+/** xaus.com /api/v1/spot yanıtından (para=TRY, birim=gram) fiyatı okur; eksik ya da geçersizse null. */
+fun parseGold(json: String): Double? {
+    val p = Regex("\"xau\"\\s*:\\s*\\{[^{}]*?\"price\"\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)").find(json)?.groupValues?.get(1)?.toDoubleOrNull() ?: return null
+    return if (p > 0.0) p else null
+}
+
+/** "6206,24" biçimi (virgüllü, iki hane, binlik ayırıcı yok). */
+fun goldText(v: Double): String = String.format(java.util.Locale("tr", "TR"), "%.2f", v)
+
+/** Gram altın (TL): yalnızca kullanıcı açarsa ücretsiz ve anahtarsız xaus.com'a bir GET isteği gider (kişisel veri gitmez). Değer göstergedir, alım-satım fiyatı değildir. */
+object GoldRate {
+    var gram by mutableStateOf<Double?>(null)
+    @Volatile private var at = 0L
+    @Volatile private var busy = false
+    fun refresh(now: Long) {
+        if (busy || (gram != null && now - at < 10 * 60_000L)) return
+        busy = true
+        Thread {
+            try {
+                val c = (URL("https://xaus.com/api/v1/spot?currency=TRY&unit=gram&compact=1").openConnection() as HttpURLConnection).apply { connectTimeout = 6000; readTimeout = 8000; setRequestProperty("User-Agent", "HayalOS") }
+                if (c.responseCode == 200) parseGold(c.inputStream.use { it.readBytes().decodeToString() })?.let { gram = it; at = now }
+            } catch (_: Exception) {} finally { busy = false }
+        }.start()
+    }
+}

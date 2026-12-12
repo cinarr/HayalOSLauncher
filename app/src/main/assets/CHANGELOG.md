@@ -1,3 +1,15 @@
+## 8.30.0 — 2026-12-12
+### Yenilikler
+- VİTRİN PRO artık varsayılan ana ekran: mevcut kullanıcılarda bir kez uygulanır, renk temasın korunur; Ayarlar → Görünüm'den istediğin stile dönebilirsin
+- Referans görsele göre yeniden çizildi: yuvarlak üst menü (logo + hızlı erişim, ikonlu sekmeler, arama, Sesli Asistan, 5 günlük hava, namaz, saat, durum simgeleri), çerçeveli kapak ve sayfalayıcı, yatay "İzlemeye Devam Et" kartları, dikey raf etiketleri, renkli eğik tür çipleri, 2:1 kartlar ve eğik renkli dock
+- Tasarım 1120×630 dp uzayında çizilip ekrana ölçekleniyor: TV, kutu ve farklı yoğunluklarda taşmadan tek ekrana sığar
+- Dock kutularının rengi, uygulamanın kendi simgesinden hesaplanır
+- Gram altın (TL) kutusu: Ayarlar → Döviz ve altın bölümünden açılır (varsayılan kapalı), xaus.com'dan çekilir; gösterge niteliğindedir
+- HayStore: üst menüde yeni sekme. Açık kaynaklı ve resmî TV uygulamaları (SmartTube, Jellyfin, Lemuroid, TV Bro, NewPipe; Kodi, VLC, Moonlight, Netflix, YouTube ve diğerleri için Play Store bağlantısı); kategori, arama, kurulu/güncelleme durumu
+- HayStore doğrudan kurulum: yalnızca listedeki projelerin kendi GitHub sürümlerinden, cihaz mimarisine uygun APK'yı indirir; paket adı ve (GitHub verirse) SHA-256 özeti doğrulanır; kurulum her zaman Android onayıyla yapılır
+### Düzeltmeler
+- Ana ekran kartları artık sabit dp yerine ekrana oranlı: raflar kaydırma gerektirmeden tek ekranda görünür
+
 ## 8.29.0 — 2026-12-12
 ### Yenilikler
 - Canlı TV: Xtream Codes girişi (sunucu, kullanıcı, şifre) — M3U ve rehber adresleri otomatik oluşturulur

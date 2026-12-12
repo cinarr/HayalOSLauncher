@@ -101,7 +101,7 @@ internal val FONT_SCALE = floatArrayOf(0.9f, 1f, 1.15f, 1.3f)
 internal val UI_SCALE = floatArrayOf(0.85f, 1f, 1.15f, 1.3f)
 internal val CORNER_SCALE = floatArrayOf(0.4f, 1f, 1.5f, 2f)
 
-private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame", "phone", "iptv")
+private val lockedPages = setOf("settings", "control", "widgets", "keytest", "notif", "remap", "cards", "perf", "tvinput", "update", "wallpaper", "icons", "audio", "frame", "phone", "iptv", "market")
 
 @Composable
 fun HayalApp(homeSignal: Int) {
@@ -443,6 +443,7 @@ fun HayalApp(homeSignal: Int) {
                 "iptv" -> IptvPage(ui) { page = "home" }
                 "content" -> ContentHubPage(ui) { page = "home" }
                 "games" -> GamesPage(ui) { page = "settings" }
+                "market" -> MarketPage(ui) { page = "home" }
                 "phone" -> PhoneEditPage(ui) { page = "settings" }
                 else -> HomeLayout(ui, theme)
             }
@@ -506,5 +507,6 @@ fun HayalApp(homeSignal: Int) {
 fun keyHintFor(page: String): String = when (page) {
     "home" -> "OK: aç • OK'a uzun bas: seçenekler • Menü: kontrol merkezi • CH±: ana ekran stili"
     "iptv" -> "OK: oynat • Uzun bas: favori • Geri: önceki ekran"
+    "market" -> "OK: ayrıntı ve kur • Geri: ana ekran"
     else -> "OK: seç • Geri: önceki ekran • Menü: kontrol merkezi"
 }

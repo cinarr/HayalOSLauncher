@@ -588,6 +588,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Icon Studio", "Simge biçimi, arka planı, boyutu", "Aç") { ui.go("icons") },
             SRow("Canlı TV: son kanalla aç", "Ana ekrandaki Canlı TV düğmesi listeye değil, en son izlediğin kanala gider", onOff(c.tvResume.value)) { c.flip("tvResume", c.tvResume) },
             SRow("Canlı TV (IPTV)", "Kendi M3U listen ve XMLTV rehberinle tam ekran oynatıcı (Media3)", "Aç") { ui.go("iptv") },
+            SRow("HayStore", "Açık kaynaklı ve resmî TV uygulamalarını GitHub / Play Store'dan kur, güncelle, aç, kaldır", "Aç") { ui.go("market") },
             SRow("Oyun odası", "XOX, Dört Taş, Hafıza ve Mangala (Kalaha kuralları)", "Aç") { ui.go("games") },
             SRow("Telefonla düzenle", "Telefondan tema, widget ve not ayarla (yerel ağ, kodlu)", "Aç") { ui.go("phone") },
             SRow("Ses kontrol merkezi", "Ses profilleri ve açılış sesi", "Aç") { ui.go("audio") },
@@ -649,6 +650,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Tarihi göster", "Saatin altında gün ve tarih", onOff(c.showDate.value)) { c.flip("showDate", c.showDate) },
             SRow("Karşılama adı", "Ana ekran selamında adın görünür", if (c.userName.value.isBlank()) "Ayarlanmadı" else c.userName.value) { nameEdit = true },
             SRow("Döviz kuru (VİTRİN PRO)", "Üst çubukta USD / EUR; açınca open.er-api.com'dan kur çekilir (kişisel veri gitmez)", onOff(c.showFx.value)) { c.flip("showFx", c.showFx) },
+            SRow("Gram altın (VİTRİN PRO)", "Üst çubukta gram altın (TL); açınca ücretsiz xaus.com'dan fiyat çekilir (kişisel veri gitmez). Gösterge niteliğindedir, alım-satım fiyatı değildir", onOff(c.showGold.value)) { c.flip("showGold", c.showGold) },
             SRow("Saat boyutu", "Ana ekran saatinin büyüklüğü", listOf("Küçük", "Normal", "Büyük")[c.clockSize.intValue.coerceIn(0, 2)]) { c.cycle("clockSize", c.clockSize, 3) },
             SRow("Tarih biçimi", "Saatin altındaki tarih", listOf("Uzun", "Kısa", "Sayısal")[c.dateFmt.intValue.coerceIn(0, 2)]) { c.cycle("dateFmt", c.dateFmt, 3) }
         )

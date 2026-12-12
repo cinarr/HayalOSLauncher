@@ -202,6 +202,7 @@ fun CinemaHome(ui: UiCtx) {
                 SideItem("Favoriler", Icons.Rounded.Star, false) { ui.goApps("Favoriler") }
                 SideItem("Canlı TV", Icons.Rounded.Tv, false) { openLiveTv(ui) }
                 SideItem("İçerik", Icons.Rounded.Movie, false) { ui.go("content") }
+                SideItem("HayStore", Icons.Rounded.ShoppingBag, false) { ui.go("market") }
                 SideItem("Oyun odası", Icons.Rounded.SportsEsports, false) { ui.go("games") }
                 SideItem("Ara", Icons.Rounded.Search, false) { ui.go("search") }
                 SideItem("Ayarlar", Icons.Rounded.Settings, false) { ui.go("settings") }

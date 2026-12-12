@@ -52,6 +52,7 @@ class Cfg(private val p: SharedPreferences) {
     val onlineRec = mutableStateOf(p.getBoolean("onlineRec", false))
     val tvResume = mutableStateOf(p.getBoolean("tvResume", false))
     val showFx = mutableStateOf(p.getBoolean("showFx", false))
+    val showGold = mutableStateOf(p.getBoolean("showGold", false))
     val keepOn = mutableStateOf(p.getBoolean("keepOn", false))
     val clockSize = mutableIntStateOf(p.getInt("clockSize", 1))
     val dateFmt = mutableIntStateOf(p.getInt("dateFmt", 0))
@@ -81,6 +82,10 @@ class Cfg(private val p: SharedPreferences) {
         // v8.11: renk teması 5 → 8; kayıtlı tema dizini yeni düzene taşınır.
         if (!p.contains("themeMig4")) {
             p.edit().putInt("theme", migrateThemeIndex(p.getInt("theme", 0), 5, PALETTE_COUNT)).putBoolean("themeMig4", true).apply()
+        }
+        // v8.30: ana ekran varsayılanı VİTRİN PRO (referans arayüz). Bir kez uygulanır, renk teması korunur; Ayarlar → Görünüm'den istenen stile dönülebilir.
+        if (!p.contains("themeMig5")) {
+            p.edit().putInt("theme", hubThemeIndex(p.getInt("theme", 0))).putBoolean("themeMig5", true).apply()
         }
     }
 
@@ -196,7 +201,7 @@ class Cfg(private val p: SharedPreferences) {
             "night" -> { setInt("theme", theme, themeOf("tvos", "obsidian")); setBool("anim", anim, false); setInt("glass", glass, 1); setInt("dimLvl", dimLvl, 2); setBool("autoNight", autoNight, true) }
             "minimal" -> { setInt("theme", theme, themeIdx("tvos")); hide("wNews", "wFx", "wContinue", "wContent", "wSystem", "wQuick", "wMedia", "wRecent", "wNote", "wTimer", "wCalendar", "wWorld", "wAnalog") }
             "saver" -> { setBool("anim", anim, false); setBool("boot", boot, false); setInt("glass", glass, 0); setInt("focusGrow", focusGrow, 0) }
-            else -> { setInt("theme", theme, 0); setBool("anim", anim, true); setBool("boot", boot, true); setInt("glass", glass, 1); setInt("focusGrow", focusGrow, 1); setInt("dimLvl", dimLvl, 0); setBool("autoNight", autoNight, false) }
+            else -> { setInt("theme", theme, themeOf("hub", "cosmic")); setBool("anim", anim, true); setBool("boot", boot, true); setInt("glass", glass, 1); setInt("focusGrow", focusGrow, 1); setInt("dimLvl", dimLvl, 0); setBool("autoNight", autoNight, false) }
         }
     }
 
