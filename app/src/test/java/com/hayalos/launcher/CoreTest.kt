@@ -419,7 +419,7 @@ class CoreTest {
         val b2 = b.copyOf(); b2[(BH - 2) * BW + 9] = 5
         val lk2 = blockLock(BlockState(b2, 0, 0, 0, BH - 1, 2, 0, 0, false), r); assertEquals(5, lk2.board[(BH - 1) * BW + 9])
         // doluyken yeni parça sığmıyorsa oyun biter
-        val top = IntArray(BW * BH) { if (it < BW * 3) 1 else 0 }
+        val top = IntArray(BW * BH) { if (it < BW * 3 && it % BW != 9) 1 else 0 }   // satırlar tam dolu değil: silinmez
         assertEquals(true, blockLock(BlockState(top, 1, 0, 0, 5, 0, 0, 0, false), r).over)
         assertEquals(700, blockDelay(0)); assertEquals(640, blockDelay(10)); assertEquals(100, blockDelay(1000))
     }
