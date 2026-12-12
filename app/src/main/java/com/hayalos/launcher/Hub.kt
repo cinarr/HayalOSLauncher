@@ -192,13 +192,13 @@ fun HubHome(ui: UiCtx) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val d = LocalDensity.current
         val k = hubScale(maxWidth.value, maxHeight.value)
-        CompositionLocalProvider(LocalDensity provides Density(d.density * k, d.fontScale)) { HubContent(ui) }
+        CompositionLocalProvider(LocalDensity provides Density(d.density * k, d.fontScale)) { HubContent(ui, maxWidth.value / k) }
     }
 }
 
 /** VİTRİN PRO içeriği (1120×630 dp tasarım uzayında). */
 @Composable
-private fun HubContent(ui: UiCtx) {
+private fun HubContent(ui: UiCtx, designW: Float) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { Iptv.init(ctx); if (Iptv.channels.isEmpty() && Iptv.url.isNotBlank()) Iptv.load(ctx) }
     val items = rememberTvItems()
@@ -266,7 +266,7 @@ private fun HubContent(ui: UiCtx) {
         drawRect(Brush.radialGradient(listOf(glowB.copy(alpha = 0.26f), Color.Transparent), Offset(size.width, size.height), size.width * 0.6f))
     }) {
         Column(Modifier.fillMaxSize().padding(start = 36.dp, end = 36.dp, top = 20.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            HubTopBar(ui)
+            HubTopBar(ui, designW)
             Row(Modifier.fillMaxWidth().weight(1.08f), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                 HeroCard(Modifier.width(320.dp).fillMaxHeight(), hero.title, hero.sub, heroBmp, slides.size, hi.coerceIn(0, slides.size - 1),
                     { hi = (hi - 1 + slides.size) % slides.size }, { hi = (hi + 1) % slides.size }, hero.onClick)
@@ -294,7 +294,7 @@ private fun HubContent(ui: UiCtx) {
 }
 
 @Composable
-private fun HubTopBar(ui: UiCtx) {
+private fun HubTopBar(ui: UiCtx, designW: Float) {
     val ctx = LocalContext.current
     val now = rememberNow(10_000)
     val wx = ui.live.weather
@@ -307,10 +307,12 @@ private fun HubTopBar(ui: UiCtx) {
     val gold = GoldRate.gram
     val fx = Fx.rates
     val bar = RoundedCornerShape(27.dp)
-    Row(Modifier.fillMaxWidth().height(53.dp).clip(bar)
+    // Altın/döviz kutuları açıkken dar tasarım genişliğinde arama ve asistan yalnızca simgeye iner; sığmazsa çubuk kaydırılır.
+    val compact = designW < 1250f && ((goldOn && gold != null) || (fxOn && fx != null))
+    BoxWithConstraints(Modifier.fillMaxWidth().height(53.dp).clip(bar)
         .background(Brush.horizontalGradient(listOf(Color(0xCC0B1020), Color(0xAA0F1530), Color(0xCC0B1020))))
-        .border(1.dp, Brush.horizontalGradient(listOf(Color(0x66FFC21A), Color(0x4D6FB3FF), Color(0x66FF4D5E))), bar)
-        .padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        .border(1.dp, Brush.horizontalGradient(listOf(Color(0x66FFC21A), Color(0x4D6FB3FF), Color(0x66FF4D5E))), bar)) {
+    Row(Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).widthIn(min = maxWidth).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         // Logo + hızlı erişim (X)
         Row(Modifier.height(41.dp).clip(RoundedCornerShape(21.dp)).background(Brush.horizontalGradient(listOf(Color(0x40FFFFFF), Color(0x18FFFFFF)))).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -331,9 +333,9 @@ private fun HubTopBar(ui: UiCtx) {
         }
         // Arama + sesli asistan
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            FocusBox(Modifier.width(88.dp).height(28.dp), RoundedCornerShape(10.dp), onClick = { ui.go("search") }) {
-                Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Icon(Icons.Rounded.Search, "Ara", tint = Ink.muted, modifier = Modifier.size(13.dp)); Text("Arama...", color = Ink.muted, fontSize = 8.5.sp, maxLines = 1)
+            FocusBox(Modifier.then(if (compact) Modifier.width(30.dp) else Modifier.width(88.dp)).height(28.dp), RoundedCornerShape(10.dp), onClick = { ui.go("search") }) {
+                Row(Modifier.fillMaxSize().padding(horizontal = if (compact) 0.dp else 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = if (compact) Arrangement.Center else Arrangement.spacedBy(5.dp)) {
+                    Icon(Icons.Rounded.Search, "Ara", tint = Ink.muted, modifier = Modifier.size(13.dp)); if (!compact) Text("Arama...", color = Ink.muted, fontSize = 8.5.sp, maxLines = 1)
                 }
             }
             val ab = RoundedCornerShape(10.dp)
@@ -341,7 +343,7 @@ private fun HubTopBar(ui: UiCtx) {
                 Row(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x552A8CFF), Color(0x331A3A7A)))).border(1.dp, Color(0xFF58B4FF), ab).padding(horizontal = 9.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Icon(Icons.Rounded.Mic, "Sesli asistan", tint = Color(0xFF8FD3FF), modifier = Modifier.size(13.dp))
-                    Text("Sesli Asistan", color = Color.White, fontSize = 8.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    if (!compact) Text("Sesli Asistan", color = Color.White, fontSize = 8.5.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }
@@ -382,6 +384,7 @@ private fun HubTopBar(ui: UiCtx) {
             HubRound(if (ui.live.muted || ui.live.volumePct == 0) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp, "Ses") { ui.quick() }
             HubRound(Icons.Rounded.Notifications, "Bildirimler", ui.live.notifCount) { ui.go("notif") }
         }
+    }
     }
 }
 
