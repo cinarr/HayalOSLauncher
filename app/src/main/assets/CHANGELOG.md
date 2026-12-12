@@ -1,3 +1,12 @@
+## 8.31.0 — 2026-12-12
+### Yenilikler
+- Oyun odası kumandayla oynanan üç yeni oyunla genişledi: 2048, Yılan ve Blok Düşür (parça düşürme oyunu); XOX, Dört Taş, Hafıza ve Mangala yerinde
+- Ok tuşları ve OK ile oynanır; Geri tuşu duraklatır, duraklatma ekranından devam edilir ya da yeniden başlanır
+- Her oyun için en yüksek puan cihazda saklanır
+- Blok Düşür: döndürmede duvar kaydırma, 10 satırda bir hızlanma, OK ile sert bırakma, sıradaki parça önizlemesi
+### Düzeltmeler
+- Oyun odası sekmeleri dar ekranda yana kaydırılır
+
 ## 8.30.1 — 2026-12-12
 ### Düzeltmeler
 - Üst menü: içerik ekrana sığmazsa artık yan kaydırılır ve odakla birlikte kayar (önceden sağdaki sekmeler kesilebiliyordu)

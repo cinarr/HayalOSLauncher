@@ -1,6 +1,8 @@
 package com.hayalos.launcher
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -297,16 +299,19 @@ private fun Mangala() {
 
 @Composable
 fun GamesPage(ui: UiCtx, onBack: () -> Unit) {
-    var g by remember { mutableIntStateOf(0) }
+    var g by remember { mutableIntStateOf(4) }
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 18.dp)) {
-        PageHeader("Oyun odası", "Bilgisayara karşı • kumandayla oyna", onBack)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PageHeader("Oyun odası", "Kumandayla oyna • ok tuşları, OK ve Geri", onBack)
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            GlassButton("2048", Icons.Rounded.Apps, selected = g == 4) { g = 4 }
+            GlassButton("Yılan", Icons.Rounded.Apps, selected = g == 5) { g = 5 }
+            GlassButton("Blok Düşür", Icons.Rounded.Apps, selected = g == 6) { g = 6 }
             GlassButton("XOX", Icons.Rounded.Apps, selected = g == 0) { g = 0 }
             GlassButton("Dört Taş", Icons.Rounded.Apps, selected = g == 1) { g = 1 }
             GlassButton("Hafıza", Icons.Rounded.Apps, selected = g == 2) { g = 2 }
             GlassButton("Mangala", Icons.Rounded.Apps, selected = g == 3) { g = 3 }
         }
         Spacer(Modifier.height(10.dp))
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { when (g) { 0 -> Xox(); 1 -> ConnectFour(); 2 -> Memory(); else -> Mangala() } }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { when (g) { 0 -> Xox(); 1 -> ConnectFour(); 2 -> Memory(); 3 -> Mangala(); 4 -> Game2048(); 5 -> SnakeGame(); else -> BlocksGame() } }
     }
 }

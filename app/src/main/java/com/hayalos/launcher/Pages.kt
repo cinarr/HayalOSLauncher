@@ -589,7 +589,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             SRow("Canlı TV: son kanalla aç", "Ana ekrandaki Canlı TV düğmesi listeye değil, en son izlediğin kanala gider", onOff(c.tvResume.value)) { c.flip("tvResume", c.tvResume) },
             SRow("Canlı TV (IPTV)", "Kendi M3U listen ve XMLTV rehberinle tam ekran oynatıcı (Media3)", "Aç") { ui.go("iptv") },
             SRow("HayStore", "Açık kaynaklı ve resmî TV uygulamalarını GitHub / Play Store'dan kur, güncelle, aç, kaldır", "Aç") { ui.go("market") },
-            SRow("Oyun odası", "XOX, Dört Taş, Hafıza ve Mangala (Kalaha kuralları)", "Aç") { ui.go("games") },
+            SRow("Oyun odası", "2048, Yılan, Blok Düşür; XOX, Dört Taş, Hafıza ve Mangala (Kalaha kuralları)", "Aç") { ui.go("games") },
             SRow("Telefonla düzenle", "Telefondan tema, widget ve not ayarla (yerel ağ, kodlu)", "Aç") { ui.go("phone") },
             SRow("Ses kontrol merkezi", "Ses profilleri ve açılış sesi", "Aç") { ui.go("audio") },
             SRow("Fotoğraf çerçevesi", "Kendi fotoğraflarınla çerçeve", "Aç") { ui.go("frame") },

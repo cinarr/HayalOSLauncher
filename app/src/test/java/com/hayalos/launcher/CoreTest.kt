@@ -354,4 +354,73 @@ class CoreTest {
         assertEquals("İndiriliyor %42", marketStatus(a, null, null, MSt(MPhase.DOWNLOADING, 0.42f)))
         assertEquals("Başarısız: hata", marketStatus(a, null, null, MSt(MPhase.FAILED, 0f, "hata")))
     }
+
+    @Test fun game2048() {
+        assertEquals(listOf(4, 4, 0, 0), slideRow(intArrayOf(2, 2, 2, 2)).first.toList()); assertEquals(8, slideRow(intArrayOf(2, 2, 2, 2)).second)
+        assertEquals(listOf(4, 4, 0, 0), slideRow(intArrayOf(2, 0, 2, 4)).first.toList())
+        assertEquals(listOf(8, 8, 0, 0), slideRow(intArrayOf(4, 4, 8, 0)).first.toList())
+        assertEquals(listOf(4, 2, 0, 0), slideRow(intArrayOf(2, 2, 2, 0)).first.toList())   // bir kez birleşir
+        val b = IntArray(16); b[0] = 2; b[1] = 2; b[5] = 4
+        assertEquals(listOf(4, 0, 0, 0), slide2048(b, 0).first.take(4)); assertEquals(4, slide2048(b, 0).second)
+        assertEquals(listOf(0, 0, 0, 4), slide2048(b, 2).first.take(4))
+        val up = slide2048(b, 1).first; assertEquals(2, up[0]); assertEquals(2, up[1]); assertEquals(4, up[5])
+        val dn = slide2048(b, 3).first; assertEquals(2, dn[12]); assertEquals(4, dn[13])
+        assertEquals(true, slide2048(IntArray(16), 0).first.contentEquals(IntArray(16)))
+        val full = IntArray(16) { if ((it / 4 + it % 4) % 2 == 0) 2 else 4 }
+        assertEquals(false, canMove2048(full)); assertEquals(true, canMove2048(b))
+        val sp = spawn2048(IntArray(16), java.util.Random(1)); assertEquals(1, sp.count { it != 0 }); assertEquals(true, sp.first { it != 0 } in listOf(2, 4))
+        assertEquals(full.toList(), spawn2048(full, java.util.Random(1)).toList())
+    }
+
+    @Test fun gameSnake() {
+        val r = java.util.Random(7)
+        var s = snakeNew(20, 12, r)
+        assertEquals(3, s.body.size); assertEquals(2, s.dir); assertEquals(true, s.food !in s.body)
+        val head = s.body[0]
+        s = snakeStep(s.copy(food = 0), 2, r); assertEquals(head + 1, s.body[0]); assertEquals(3, s.body.size)
+        assertEquals(s.dir, snakeTurn(s.dir, 0))   // ters yön yok sayılır
+        assertEquals(1, snakeTurn(2, 1))
+        // yem: uzar ve 10 puan
+        val e = snakeStep(s.copy(food = s.body[0] + 1), 2, r); assertEquals(4, e.body.size); assertEquals(10, e.score); assertEquals(true, e.food !in e.body)
+        // duvar
+        val wall = SnakeState(5, 5, listOf(4, 3, 2), 2, 24, 0, true); assertEquals(false, snakeStep(wall, 2, r).alive)
+        // kendine çarpma
+        val self = SnakeState(5, 5, listOf(12, 13, 8, 7, 6, 11), 3, 24, 0, true)
+        // baş 12 (2,2) aşağı → 17 boş; sola dön → 11 gövdede (kuyruk 11 ilerleyince boşalır, çarpmaz)
+        assertEquals(true, snakeStep(self, 0, r).alive)
+        val self2 = SnakeState(5, 5, listOf(12, 13, 8, 7, 11, 16, 15), 1, 24, 0, true)   // baş 12, yukarı=7 gövdede
+        assertEquals(false, snakeStep(self2, 1, r).alive)
+        assertEquals(170, snakeDelay(0)); assertEquals(160, snakeDelay(50)); assertEquals(70, snakeDelay(10_000))
+        assertEquals(-1, snakeFood(4, listOf(0, 1, 2, 3), r))
+    }
+
+    @Test fun gameBlocks() {
+        BLOCK_SHAPES.forEachIndexed { i, c ->
+            assertEquals(4, c.size)
+            var cur = c; repeat(4) { cur = rotateCells(cur) }
+            assertEquals(c.sortedWith(compareBy({ it.second }, { it.first })), cur.sortedWith(compareBy({ it.second }, { it.first })))
+            for (r in 0..3) { val p = pieceCells(i, r); assertEquals(4, p.size); assertEquals(0, p.minOf { it.first }); assertEquals(0, p.minOf { it.second }) }
+        }
+        assertEquals(4, pieceCells(0, 0).maxOf { it.first } + 1); assertEquals(4, pieceCells(0, 1).maxOf { it.second } + 1)   // I yatay/dikey
+        val empty = IntArray(BW * BH)
+        assertEquals(true, blockFits(empty, 0, 0, 0, 0)); assertEquals(false, blockFits(empty, 0, 0, -1, 0)); assertEquals(false, blockFits(empty, 0, 0, 7, 0))
+        assertEquals(false, blockFits(empty, 0, 0, 0, BH))
+        val r = java.util.Random(3)
+        val s0 = BlockState(empty, 0, 0, 3, 0, 1, 0, 0, false)
+        assertEquals(2, blockMove(s0, -1).px); assertEquals(0, blockMove(s0.copy(px = 0), -1).px)
+        assertEquals(1, blockRotate(s0).rot)
+        // sert bırakma: boş tahtada yatay I en alt satırı doldurur
+        val hd = blockHardDrop(s0, r); assertEquals(4, hd.board.count { it != 0 }); assertEquals(true, (BH - 1) * BW + 3 in hd.board.indices.filter { hd.board[it] != 0 }); assertEquals(2 * (BH - 1), hd.score)
+        // satır silme: alt satırda 0..3 boş, yatay I oraya oturur
+        val b = IntArray(BW * BH); for (x in 4 until BW) b[(BH - 1) * BW + x] = 3
+        val lk = blockLock(BlockState(b, 0, 0, 0, BH - 1, 2, 0, 0, false), r)
+        assertEquals(1, lk.lines); assertEquals(100, lk.score); assertEquals(0, lk.board.count { it != 0 }); assertEquals(2, lk.shape)
+        // üstte kalan bloklar aşağı kayar
+        val b2 = b.copyOf(); b2[(BH - 2) * BW + 9] = 5
+        val lk2 = blockLock(BlockState(b2, 0, 0, 0, BH - 1, 2, 0, 0, false), r); assertEquals(5, lk2.board[(BH - 1) * BW + 9])
+        // doluyken yeni parça sığmıyorsa oyun biter
+        val top = IntArray(BW * BH) { if (it < BW * 3) 1 else 0 }
+        assertEquals(true, blockLock(BlockState(top, 1, 0, 0, 5, 0, 0, 0, false), r).over)
+        assertEquals(700, blockDelay(0)); assertEquals(640, blockDelay(10)); assertEquals(100, blockDelay(1000))
+    }
 }
