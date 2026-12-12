@@ -1,3 +1,13 @@
+## 8.29.0 — 2026-12-12
+### Yenilikler
+- Canlı TV: Xtream Codes girişi (sunucu, kullanıcı, şifre) — M3U ve rehber adresleri otomatik oluşturulur
+- Canlı TV: Listelerim — kullandığın çalma listeleri otomatik saklanır, tek tıkla geçiş, uzun basınca silme
+- Canlı TV: +18 grupları gizle (kapalı gelir); ana ekran raflarında da geçerlidir
+- Oynatıcı: uyku zamanlayıcısı (15 / 30 / 60 / 90 dk), önceki kanala dön (seçenekler menüsü ve kumandadaki son kanal tuşu)
+- Oynatıcı: bağlantı koparsa kanalı otomatik 3 kez yeniden dener
+### Düzeltmeler
+- Yayın hatasında önce yeniden denenir, hata mesajı yalnızca denemeler bitince görünür
+
 ## 8.28.0 — 2026-12-12
 ### Yenilikler
 - TMDB ile platform bazlı afiş ve içerik (Ayarlar → Genel → TMDB afiş ve içerik): kendi ücretsiz TMDB anahtarını girersen, cihazda kurulu Netflix, Prime Video, Disney+, Apple TV+, Max, Hulu, Exxen, BluTV, Tabii vb. platformların Türkiye'de popüler film ve dizileri afişli, puanlı ve türlü olarak FİLMLER / DİZİLER raflarında o uygulamanın adıyla çipli görünür; karta basınca ilgili uygulama açılır

@@ -99,6 +99,36 @@ fun filterChannels(all: List<Channel>, group: String, favs: Set<String>, recents
     return if (q.isBlank()) base else base.filter { it.name.contains(q, ignoreCase = true) }
 }
 
+/** Kayıtlı çalma listesi. */
+data class SavedList(val name: String, val url: String, val epg: String)
+
+/** Xtream Codes girişi "sunucu kullanıcı şifre" (boşluk ya da satır sonuyla ayrılmış) → üçlü; eksikse null. */
+fun parseXtreamInput(text: String): Triple<String, String, String>? {
+    val t = text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+    return if (t.size == 3) Triple(t[0], t[1], t[2]) else null
+}
+
+/** Xtream Codes bilgilerinden M3U ve XMLTV adresleri; eksik bilgi varsa null. http(s):// yoksa http:// eklenir. */
+fun xtreamUrls(server: String, user: String, pass: String): Pair<String, String>? {
+    val s = server.trim().trimEnd('/')
+    if (s.isBlank() || user.isBlank() || pass.isBlank()) return null
+    val base = if (s.startsWith("http://", true) || s.startsWith("https://", true)) s else "http://$s"
+    val u = java.net.URLEncoder.encode(user.trim(), "UTF-8"); val p = java.net.URLEncoder.encode(pass.trim(), "UTF-8")
+    return "$base/get.php?username=$u&password=$p&type=m3u_plus&output=ts" to "$base/xmltv.php?username=$u&password=$p"
+}
+
+/** Listeye verilecek ad: adresin sunucu adı. */
+fun listName(url: String): String = try { URL(url).host.removePrefix("www.").ifBlank { "Liste" } } catch (_: Exception) { "Liste" }
+
+fun encodeLists(l: List<SavedList>): String = l.joinToString("\n") { it.name.replace('\t', ' ').replace('\n', ' ') + "\t" + it.url + "\t" + it.epg }
+fun decodeLists(s: String): List<SavedList> = s.split('\n').mapNotNull { ln -> val p = ln.split('\t'); if (p.size >= 2 && p[1].isNotBlank()) SavedList(p[0], p[1], p.getOrElse(2) { "" }) else null }
+
+/** Yeni listeyi başa ekler, aynı adresi tekrarlamaz, en çok 12 tutar. */
+fun addSaved(old: List<SavedList>, n: SavedList): List<SavedList> = (listOf(n) + old.filter { it.url != n.url }).take(12)
+
+/** Yetişkin içerik grubu mu (ad üzerinden). */
+fun isAdultGroup(g: String): Boolean = Regex("xxx|adult|\\+18|18\\+|erotic|yeti[sş]kin|porn", RegexOption.IGNORE_CASE).containsMatchIn(g)
+
 /** Canlı TV kaynağı: çalma listesi + isteğe bağlı XMLTV rehberi. Tüm veri cihazda tutulur; adresler yalnızca kullanıcının girdiği sunuculara gider. */
 object Iptv {
     var channels by mutableStateOf<List<Channel>>(emptyList())
@@ -112,6 +142,10 @@ object Iptv {
     val favs = mutableStateListOf<String>()
     val recents = mutableStateListOf<String>()
     private var loaded = false
+    val saved = mutableStateListOf<SavedList>()
+    var hideAdult by mutableStateOf(false)
+    /** +18 gruplar gizli seçiliyse onlar çıkarılmış kanal listesi. */
+    val visible: List<Channel> get() = if (hideAdult) channels.filter { !isAdultGroup(it.group) } else channels
 
     private fun g(ctx: Context) = ctx.getSharedPreferences("hayalos_global", Context.MODE_PRIVATE)
     private fun cacheM3u(ctx: Context) = File(ctx.cacheDir, "iptv/playlist.m3u")
@@ -122,14 +156,20 @@ object Iptv {
         loaded = true
         val p = g(ctx)
         url = p.getString("iptvUrl", "") ?: ""; epgUrl = p.getString("iptvEpg", "") ?: ""
+        saved.clear(); saved.addAll(decodeLists(p.getString("iptvLists", "") ?: ""))
+        hideAdult = p.getBoolean("iptvAdult", false)
         favs.clear(); favs.addAll((p.getString("iptvFav", "") ?: "").split('\n').filter { it.isNotBlank() })
         recents.clear(); recents.addAll((p.getString("iptvRecent", "") ?: "").split('\n').filter { it.isNotBlank() })
     }
 
     fun setSource(ctx: Context, playlist: String, epgAddr: String) {
         url = playlist.trim(); epgUrl = epgAddr.trim()
-        g(ctx).edit().putString("iptvUrl", url).putString("iptvEpg", epgUrl).apply()
+        if (url.startsWith("http", true)) { val l = addSaved(saved.toList(), SavedList(listName(url), url, epgUrl)); saved.clear(); saved.addAll(l) }
+        g(ctx).edit().putString("iptvUrl", url).putString("iptvEpg", epgUrl).putString("iptvLists", encodeLists(saved)).apply()
     }
+
+    fun removeSaved(ctx: Context, u: String) { saved.removeAll { it.url == u }; g(ctx).edit().putString("iptvLists", encodeLists(saved)).apply() }
+    fun setHideAdult(ctx: Context, b: Boolean) { hideAdult = b; g(ctx).edit().putBoolean("iptvAdult", b).apply() }
 
     fun toggleFav(ctx: Context, u: String) {
         if (u in favs) favs.remove(u) else favs.add(u)

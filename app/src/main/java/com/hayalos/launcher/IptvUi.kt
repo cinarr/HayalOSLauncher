@@ -95,6 +95,8 @@ fun IptvPage(ui: UiCtx, onBack: () -> Unit) {
     var q by remember { mutableStateOf("") }
     var editSrc by remember { mutableStateOf(false) }
     var editEpg by remember { mutableStateOf(false) }
+    var editXt by remember { mutableStateOf(false) }
+    var showLists by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
         if (u != null) scope.launch {
             if (Iptv.importFile(ctx, u)) Iptv.load(ctx, true) else Toast.makeText(ctx, "Dosya okunamadı", Toast.LENGTH_SHORT).show()
@@ -102,15 +104,16 @@ fun IptvPage(ui: UiCtx, onBack: () -> Unit) {
     }
     val now = rememberNow(60_000)
     val favs = Iptv.favs.toList(); val rec = Iptv.recents.toList()
-    val list = remember(Iptv.channels, group, q, favs, rec) { filterChannels(Iptv.channels, group, favs.toSet(), rec, q) }
-    val groups = remember(Iptv.channels) { Iptv.channels.groupingBy { it.group }.eachCount().toList().sortedBy { it.first.lowercase() } }
+    val vis = Iptv.visible
+    val list = remember(vis, group, q, favs, rec) { filterChannels(vis, group, favs.toSet(), rec, q) }
+    val groups = remember(vis) { vis.groupingBy { it.group }.eachCount().toList().sortedBy { it.first.lowercase() } }
 
     LaunchedEffect(Iptv.channels.size) {
         val u = Iptv.pendingPlay
         if (u != null) Iptv.channels.firstOrNull { it.url == u }?.let { playing = it; Iptv.pendingPlay = null }
     }
     val p = playing
-    if (p != null) { IptvPlayer(list.ifEmpty { Iptv.channels }, p) { playing = null }; return }
+    if (p != null) { IptvPlayer(list.ifEmpty { vis }, p) { playing = null }; return }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PageHeader("Canlı TV", if (Iptv.channels.isEmpty()) "IPTV oynatıcı • Media3" else Iptv.channels.size.toString() + " kanal • " + (if (Iptv.epg.isEmpty()) "rehber yok" else "rehber hazır"), onBack)
@@ -119,6 +122,11 @@ fun IptvPage(ui: UiCtx, onBack: () -> Unit) {
             GlassButton("Dosyadan ekle", Icons.Rounded.Folder) { try { picker.launch(arrayOf("*/*")) } catch (_: Exception) { Toast.makeText(ctx, "Bu cihazda dosya seçici yok", Toast.LENGTH_LONG).show() } }
             GlassButton("Rehber adresi", Icons.Rounded.Schedule) { editEpg = true }
             GlassButton(if (Iptv.loading) "Yükleniyor…" else "Yenile", Icons.Rounded.Refresh) { if (!Iptv.loading) scope.launch { Iptv.load(ctx, true) } }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            GlassButton("Xtream girişi", Icons.Rounded.Link) { editXt = true }
+            GlassButton("Listelerim (" + Iptv.saved.size + ")", Icons.Rounded.Apps) { showLists = true }
+            GlassButton("+18 gruplar: " + (if (Iptv.hideAdult) "gizli" else "görünür"), Icons.Rounded.Close) { Iptv.setHideAdult(ctx, !Iptv.hideAdult) }
         }
         if (Iptv.status.isNotBlank()) Text(Iptv.status, color = Ink.muted, fontSize = 11.sp)
         if (Iptv.channels.isEmpty() && !Iptv.loading) {
@@ -161,6 +169,26 @@ fun IptvPage(ui: UiCtx, onBack: () -> Unit) {
     }
     if (editSrc) TextEditDialog("IPTV çalma listesi adresi", "M3U / M3U8 adresi (http:// veya https://). Adres yalnızca bu cihazda saklanır ve sadece o sunucuya gönderilir.", Iptv.url.takeIf { it.startsWith("http") } ?: "",
         { v -> Iptv.setSource(ctx, v, Iptv.epgUrl); editSrc = false; scope.launch { Iptv.load(ctx, true) } }, { editSrc = false })
+    if (editXt) TextEditDialog("Xtream Codes girişi", "sunucu kullanıcı şifre (boşlukla ayır). Örn: http://sunucu:8080 kullanici sifre. Bilgiler yalnızca bu cihazda saklanır ve sadece o sunucuya gönderilir.", "",
+        { v ->
+            val t = parseXtreamInput(v); val u = t?.let { xtreamUrls(it.first, it.second, it.third) }
+            if (u == null) Toast.makeText(ctx, "Üç bilgi gerekli: sunucu kullanıcı şifre", Toast.LENGTH_LONG).show()
+            else { Iptv.setSource(ctx, u.first, u.second); editXt = false; scope.launch { Iptv.load(ctx, true) } }
+        }, { editXt = false })
+    if (showLists) androidx.compose.ui.window.Dialog(onDismissRequest = { showLists = false }) {
+        Column(Modifier.clip(RoundedCornerShape(20.dp)).background(Color(0xF0101828)).padding(18.dp).widthIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Listelerim", color = Ink.text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("OK: listeyi aç • Uzun bas: sil. Kullandığın adresler burada otomatik saklanır.", color = Ink.muted, fontSize = 10.sp)
+            if (Iptv.saved.isEmpty()) Text("Henüz liste yok.", color = Ink.muted, fontSize = 12.sp)
+            Iptv.saved.toList().forEach { s ->
+                FocusBox(Modifier.fillMaxWidth(), RoundedCornerShape(12.dp), selected = s.url == Iptv.url, onLongClick = { Iptv.removeSaved(ctx, s.url) },
+                    onClick = { Iptv.setSource(ctx, s.url, s.epg); showLists = false; scope.launch { Iptv.load(ctx, true) } }) {
+                    Column(Modifier.padding(10.dp)) { Text(s.name, color = Ink.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1); Text(if (s.epg.isBlank()) "rehber yok" else "rehber var", color = Ink.muted, fontSize = 10.sp) }
+                }
+            }
+            GlassButton("Kapat", Icons.Rounded.Close, Modifier.fillMaxWidth()) { showLists = false }
+        }
+    }
     if (editEpg) TextEditDialog("Program rehberi (XMLTV) adresi", "İsteğe bağlı: .xml veya .xml.gz. Kanallardaki tvg-id ile eşleşir.", Iptv.epgUrl,
         { v -> Iptv.setSource(ctx, Iptv.url, v); editEpg = false; scope.launch { Iptv.loadEpg(ctx) } }, { editEpg = false })
 }
@@ -197,6 +225,9 @@ private fun cycleText(p: ExoPlayer): String {
     }
 }
 
+/** Uyku zamanlayıcısı seçenekleri (dakika; 0 kapalı). */
+val sleepOptions = listOf(0, 15, 30, 60, 90)
+
 @Composable
 private fun IptvPlayer(list: List<Channel>, start: Channel, onExit: () -> Unit) {
     val ctx = LocalContext.current
@@ -210,6 +241,10 @@ private fun IptvPlayer(list: List<Channel>, start: Channel, onExit: () -> Unit) 
     var resize by remember { mutableIntStateOf(AspectRatioFrameLayout.RESIZE_MODE_FIT) }
     var digits by remember { mutableStateOf("") }
     var retry by remember { mutableIntStateOf(0) }
+    var errTick by remember { mutableIntStateOf(0) }
+    var sleepMin by remember { mutableIntStateOf(0) }
+    var prev by remember { mutableStateOf<Channel?>(null) }
+    var lastCur by remember { mutableStateOf<Channel?>(null) }
     val now = rememberNow(30_000)
     val fr = remember { FocusRequester() }
 
@@ -222,8 +257,8 @@ private fun IptvPlayer(list: List<Channel>, start: Channel, onExit: () -> Unit) 
     }
     DisposableEffect(exo) {
         val l = object : Player.Listener {
-            override fun onPlaybackStateChanged(s: Int) { buffering = s == Player.STATE_BUFFERING; if (s == Player.STATE_READY) err = "" }
-            override fun onPlayerError(e: PlaybackException) { err = "Yayın açılamadı (" + (e.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')) + ")"; buffering = false }
+            override fun onPlaybackStateChanged(s: Int) { buffering = s == Player.STATE_BUFFERING; if (s == Player.STATE_READY) { err = ""; errTick = 0 } }
+            override fun onPlayerError(e: PlaybackException) { errTick++; err = if (errTick <= 3) "Bağlantı koptu, yeniden deneniyor ($errTick/3)…" else "Yayın açılamadı (" + (e.errorCodeName.removePrefix("ERROR_CODE_").lowercase().replace('_', ' ')) + ")"; buffering = false }
         }
         exo.addListener(l)
         val lc = ctx.findActivity()?.lifecycle
@@ -236,6 +271,9 @@ private fun IptvPlayer(list: List<Channel>, start: Channel, onExit: () -> Unit) 
         exo.setMediaItem(MediaItem.fromUri(cur.url)); exo.prepare(); exo.playWhenReady = true
         Iptv.played(ctx, cur.url)
     }
+    LaunchedEffect(cur) { errTick = 0; val l = lastCur; if (l != null && l.url != cur.url) prev = l; lastCur = cur }
+    LaunchedEffect(errTick) { if (errTick in 1..3) { delay(1500L * errTick); retry++ } }
+    LaunchedEffect(sleepMin) { if (sleepMin > 0) { delay(sleepMin * 60_000L); Toast.makeText(ctx, "Uyku zamanlayıcısı: oynatıcı kapatıldı", Toast.LENGTH_LONG).show(); onExit() } }
     LaunchedEffect(info, cur, ov) { if (info && ov == Ov.NONE) { delay(4500); info = false } }
     LaunchedEffect(note) { if (note.isNotEmpty()) { delay(2200); note = "" } }
     LaunchedEffect(ov) { if (ov == Ov.NONE) { delay(80); try { fr.requestFocus() } catch (_: Exception) {} } }
@@ -260,6 +298,7 @@ private fun IptvPlayer(list: List<Channel>, start: Channel, onExit: () -> Unit) 
                 kc == KeyEvent.KEYCODE_DPAD_DOWN || kc == KeyEvent.KEYCODE_CHANNEL_DOWN -> { zap(1); true }
                 kc == KeyEvent.KEYCODE_DPAD_CENTER || kc == KeyEvent.KEYCODE_ENTER || kc == KeyEvent.KEYCODE_NUMPAD_ENTER -> { ov = Ov.CHANNELS; true }
                 kc == KeyEvent.KEYCODE_DPAD_LEFT || kc == KeyEvent.KEYCODE_MENU -> { ov = Ov.OPTIONS; true }
+                kc == KeyEvent.KEYCODE_LAST_CHANNEL -> { prev?.let { cur = it }; true }
                 kc == KeyEvent.KEYCODE_DPAD_RIGHT || kc == KeyEvent.KEYCODE_INFO -> { info = true; true }
                 kc in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 && digits.length < 4 -> { digits += (kc - KeyEvent.KEYCODE_0).toString(); true }
                 else -> false
@@ -325,7 +364,11 @@ private fun IptvPlayer(list: List<Channel>, start: Channel, onExit: () -> Unit) 
                         note = "Görüntü: " + when (resize) { AspectRatioFrameLayout.RESIZE_MODE_FIT -> "sığdır"; AspectRatioFrameLayout.RESIZE_MODE_ZOOM -> "yakınlaştır"; else -> "doldur" }
                     }
                     GlassButton(if (cur.url in Iptv.favs) "Favoriden çıkar" else "Favoriye ekle", Icons.Rounded.Star, Modifier.fillMaxWidth()) { Iptv.toggleFav(ctx, cur.url); note = if (cur.url in Iptv.favs) "Favorilere eklendi" else "Favoriden çıkarıldı" }
-                    GlassButton("Yeniden yükle", Icons.Rounded.Refresh, Modifier.fillMaxWidth()) { retry++; ov = Ov.NONE }
+                    GlassButton("Önceki kanal" + (prev?.let { ": " + it.name.take(14) } ?: ""), Icons.Rounded.Refresh, Modifier.fillMaxWidth()) { prev?.let { cur = it; ov = Ov.NONE } ?: run { note = "Önceki kanal yok" } }
+                    GlassButton("Uyku zamanlayıcısı: " + (if (sleepMin == 0) "kapalı" else "$sleepMin dk"), Icons.Rounded.Schedule, Modifier.fillMaxWidth()) {
+                        sleepMin = sleepOptions[(sleepOptions.indexOf(sleepMin) + 1) % sleepOptions.size]; note = if (sleepMin == 0) "Uyku zamanlayıcısı kapalı" else "$sleepMin dakika sonra oynatıcı kapanır"
+                    }
+                    GlassButton("Yeniden yükle", Icons.Rounded.Refresh, Modifier.fillMaxWidth()) { errTick = 0; retry++; ov = Ov.NONE }
                     GlassButton("Kanal listesi", Icons.Rounded.Apps, Modifier.fillMaxWidth()) { ov = Ov.CHANNELS }
                     GlassButton("Oynatıcıdan çık", Icons.Rounded.Close, Modifier.fillMaxWidth()) { onExit() }
                 }

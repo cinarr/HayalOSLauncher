@@ -176,11 +176,11 @@ fun HubHome(ui: UiCtx) {
     val icons = remember(ui.apps) { ui.apps.associate { it.pkg to it.icon } }
     val movies = tv.filter { it.type == TvType.MOVIE }.map { tvEntry(it, prov(it.pkg)) } +
         Tmdb.movies.map { tmEntry(it) } + (if (onlineOn) Cinemeta.movies.map { cmEntry(it) } else emptyList()) +
-        Iptv.channels.filter { hubCategory(it) == 0 }.map { chEntry(it, "FİLMLER") } + vodApps.map { appEntry(it, "Filmleri aç", "m") }
+        Iptv.visible.filter { hubCategory(it) == 0 }.map { chEntry(it, "FİLMLER") } + vodApps.map { appEntry(it, "Filmleri aç", "m") }
     val series = tv.filter { it.type == TvType.SERIES || it.type == TvType.SEASON || it.type == TvType.EPISODE }.map { tvEntry(it, prov(it.pkg)) } +
         Tmdb.series.map { tmEntry(it) } + (if (onlineOn) Cinemeta.series.map { cmEntry(it) } else emptyList()) +
-        Iptv.channels.filter { hubCategory(it) == 1 }.map { chEntry(it, "DİZİLER") } + vodApps.map { appEntry(it, "Dizileri aç", "s") }
-    val chans = (Iptv.channels.filter { it.url in favSet } + Iptv.channels.filter { it.url !in favSet }).take(80).map { chEntry(it, if (it.url in favSet) "FAVORİ" else "KANAL") } +
+        Iptv.visible.filter { hubCategory(it) == 1 }.map { chEntry(it, "DİZİLER") } + vodApps.map { appEntry(it, "Dizileri aç", "s") }
+    val chans = (Iptv.visible.filter { it.url in favSet } + Iptv.visible.filter { it.url !in favSet }).take(80).map { chEntry(it, if (it.url in favSet) "FAVORİ" else "KANAL") } +
         liveApps.map { appEntry(it, "Canlı TV", "l") }
     val shelves = listOf("FİLMLER" to movies, "DİZİLER" to series, "KANALLAR" to chans)
     val slides = remember(tv, Iptv.channels, Iptv.recents.size) {

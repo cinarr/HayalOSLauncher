@@ -253,4 +253,19 @@ class CoreTest {
         assertEquals(1, l.size); assertEquals("https://image.tmdb.org/t/p/w342/a.jpg", l[0].poster); assertEquals("2024 • ★7.8 • Aksiyon", tmEntry(l[0]).sub)
         assertEquals("Aksiyon", parseGenres("{\"genres\":[{\"id\":28,\"name\":\"Aksiyon\"}]}")[28])
     }
+
+    @Test fun iptvXtreamAndLists() {
+        val u = xtreamUrls("sunucu.tv:8080/", " ali ", "p w")!!
+        assertEquals("http://sunucu.tv:8080/get.php?username=ali&password=p+w&type=m3u_plus&output=ts", u.first)
+        assertEquals("http://sunucu.tv:8080/xmltv.php?username=ali&password=p+w", u.second)
+        assertEquals(null, xtreamUrls("", "a", "b")); assertEquals(null, parseXtreamInput("sadece iki"))
+        assertEquals(Triple("http://s", "u", "p"), parseXtreamInput("http://s\nu  p"))
+        assertEquals("sunucu.tv", listName("http://www.sunucu.tv:8080/x")); assertEquals("Liste", listName("x"))
+        val l = addSaved(listOf(SavedList("a", "u1", ""), SavedList("b", "u2", "e")), SavedList("c", "u2", "z"))
+        assertEquals(listOf("u2", "u1"), l.map { it.url }); assertEquals("z", l[0].epg)
+        assertEquals(l, decodeLists(encodeLists(l)))
+        assertEquals(12, addSaved((1..20).map { SavedList("n$it", "u$it", "") }, SavedList("x", "ux", "")).size)
+        assertEquals(true, isAdultGroup("XXX Movies")); assertEquals(true, isAdultGroup("Yetişkin")); assertEquals(false, isAdultGroup("Sinema"))
+        assertEquals(listOf(0, 15, 30, 60, 90), sleepOptions)
+    }
 }
