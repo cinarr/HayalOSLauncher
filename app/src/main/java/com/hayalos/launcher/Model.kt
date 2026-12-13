@@ -54,6 +54,7 @@ class Cfg(private val p: SharedPreferences) {
     val showFx = mutableStateOf(p.getBoolean("showFx", false))
     val showGold = mutableStateOf(p.getBoolean("showGold", false))
     val orbitMood = mutableIntStateOf(p.getInt("orbitMood", 0))
+    val orbitEn = mutableStateOf(p.getBoolean("orbitEn", true))
     val landLock = mutableStateOf(p.getBoolean("landLock", false))
     val keepOn = mutableStateOf(p.getBoolean("keepOn", false))
     val clockSize = mutableIntStateOf(p.getInt("clockSize", 1))
@@ -88,6 +89,10 @@ class Cfg(private val p: SharedPreferences) {
         // v8.30: ana ekran varsayılanı VİTRİN PRO (referans arayüz). Bir kez uygulanır, renk teması korunur; Ayarlar → Görünüm'den istenen stile dönülebilir.
         if (!p.contains("themeMig5")) {
             p.edit().putInt("theme", hubThemeIndex(p.getInt("theme", 0))).putBoolean("themeMig5", true).apply()
+        }
+        // v8.33: ana ekran varsayılanı ORBIT (ikinci referans arayüz). Bir kez uygulanır, renk teması korunur; VİTRİN PRO ve diğer stiller Ayarlar → Görünüm'den seçilir.
+        if (!p.contains("themeMig6")) {
+            p.edit().putInt("theme", layoutThemeIndex("orbit", p.getInt("theme", 0))).putBoolean("themeMig6", true).apply()
         }
     }
 
@@ -203,7 +208,7 @@ class Cfg(private val p: SharedPreferences) {
             "night" -> { setInt("theme", theme, themeOf("tvos", "obsidian")); setBool("anim", anim, false); setInt("glass", glass, 1); setInt("dimLvl", dimLvl, 2); setBool("autoNight", autoNight, true) }
             "minimal" -> { setInt("theme", theme, themeIdx("tvos")); hide("wNews", "wFx", "wContinue", "wContent", "wSystem", "wQuick", "wMedia", "wRecent", "wNote", "wTimer", "wCalendar", "wWorld", "wAnalog") }
             "saver" -> { setBool("anim", anim, false); setBool("boot", boot, false); setInt("glass", glass, 0); setInt("focusGrow", focusGrow, 0) }
-            else -> { setInt("theme", theme, themeOf("hub", "cosmic")); setBool("anim", anim, true); setBool("boot", boot, true); setInt("glass", glass, 1); setInt("focusGrow", focusGrow, 1); setInt("dimLvl", dimLvl, 0); setBool("autoNight", autoNight, false) }
+            else -> { setInt("theme", theme, themeOf("orbit", "cosmic")); setBool("anim", anim, true); setBool("boot", boot, true); setInt("glass", glass, 1); setInt("focusGrow", focusGrow, 1); setInt("dimLvl", dimLvl, 0); setBool("autoNight", autoNight, false) }
         }
     }
 

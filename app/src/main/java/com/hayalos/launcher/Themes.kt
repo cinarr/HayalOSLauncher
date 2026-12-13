@@ -113,7 +113,10 @@ val PALETTE_COUNT: Int get() = ColorSets.size
 
 /** Eski (5 renkli) tema dizinini yeni düzene çevirir. */
 /** Kayıtlı tema dizinini VİTRİN PRO yerleşimine taşır; renk teması (dizin % PALETTE_COUNT) aynı kalır. */
-fun hubThemeIndex(old: Int): Int = LayoutStyles.indexOfFirst { it.id == "hub" }.coerceAtLeast(0) * PALETTE_COUNT + Math.floorMod(old, PALETTE_COUNT)
+fun hubThemeIndex(old: Int): Int = layoutThemeIndex("hub", old)
+
+/** Kayıtlı tema dizinini verilen ana ekran stiline taşır; renk teması (dizin % PALETTE_COUNT) aynı kalır. */
+fun layoutThemeIndex(layout: String, old: Int): Int = LayoutStyles.indexOfFirst { it.id == layout }.coerceAtLeast(0) * PALETTE_COUNT + Math.floorMod(old, PALETTE_COUNT)
 
 fun migrateThemeIndex(old: Int, oldPalettes: Int, newPalettes: Int): Int = (old / oldPalettes) * newPalettes + old % oldPalettes
 

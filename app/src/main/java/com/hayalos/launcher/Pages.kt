@@ -624,6 +624,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
         )
         "Görünüm" -> listOf(
             SRow("Ana ekran stili", LayoutStyles.first { it.id == LocalTheme.current.layout }.tagline, layoutTitle(LocalTheme.current)) { c.nextLayout() },
+            SRow("ORBIT yazıları", "ORBIT stilindeki sabit yazılar: görseldeki gibi İngilizce (Continue Watching, Tonight…) ya da Türkçe", if (c.orbitEn.value) "Görseldeki gibi" else "Türkçe") { c.flip("orbitEn", c.orbitEn) },
             SRow("Renk teması", "Renkler, cam yüzey ve arka plan", paletteTitle(LocalTheme.current)) { c.nextPalette() },
             SRow("Cam şeffaflığı", "Panel yüzey yoğunluğu", glassN[c.glass.intValue.coerceIn(0, 2)]) { c.cycle("glass", c.glass, 3) },
             SRow("Köşe yuvarlaklığı", "Kartların ve panellerin köşeleri", listOf("Keskin", "Tema", "Yuvarlak", "Çok yuvarlak")[c.cornerLvl.intValue.coerceIn(0, 3)]) { c.cycle("cornerLvl", c.cornerLvl, 4) },

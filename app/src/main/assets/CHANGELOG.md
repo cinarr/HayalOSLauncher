@@ -1,3 +1,10 @@
+## 8.33.0 — 2026-12-14
+### Yenilikler
+- ORBIT artık varsayılan ana ekran (bir kez uygulanır, renk temasın korunur). VİTRİN PRO ve diğer stiller Ayarlar → Görünüm → Ana ekran stili ile seçilir
+- ORBIT referans görselle üst üste bindirilerek ölçüldü ve düzeltildi: halka çapları ve elips biçimi, merkez kart konumu, yörünge kartlarının yana yatık (kenarları dik) biçimi, çip genişlikleri, noktalı yay
+- ORBIT yazıları görseldeki gibi (Continue Watching, Tonight, Family, Focus, Sport, Mood: Cozy Night, 10:42 PM, Tue, May 20); Ayarlar → Görünüm → "ORBIT yazıları" ile Türkçeye çevrilir
+- Seçili ruh hali çipi görseldeki gibi parlar
+
 ## 8.32.1 — 2026-12-14
 ### Düzeltmeler
 - Ayarlar: "Kapak geçişi" satırı ORBIT stilini de kapsadığını belirtir

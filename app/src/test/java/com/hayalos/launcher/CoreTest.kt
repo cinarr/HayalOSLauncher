@@ -288,6 +288,14 @@ class CoreTest {
         assertEquals("hub", Themes[hubThemeIndex(5)].layout)
     }
 
+    @Test fun orbitIsDefaultTheme() {
+        val orbit = LayoutStyles.indexOfFirst { it.id == "orbit" }
+        assertEquals(orbit * PALETTE_COUNT, layoutThemeIndex("orbit", 0))
+        assertEquals(orbit * PALETTE_COUNT + 3, layoutThemeIndex("orbit", 9 * PALETTE_COUNT + 3))   // VİTRİN PRO'daki renk korunur
+        assertEquals("orbit", Themes[layoutThemeIndex("orbit", 77)].layout)
+        assertEquals(hubThemeIndex(5), layoutThemeIndex("hub", 5))
+    }
+
     @Test fun goldParse() {
         assertEquals(6206.24, parseGold("""{"xau":{"price":6206.24,"currency":"TRY","unit":"gram"},"spot_usd_oz":4300.5}""")!!, 0.0001)
         assertEquals(null, parseGold("""{"spot_usd_oz":4300.5}"""))
@@ -438,6 +446,8 @@ class CoreTest {
         assertEquals(false, moodMatches(OrbitMood.SPORT, e("Gelin")))
         assertEquals(true, moodMatches(OrbitMood.TONIGHT, e("x")))
         assertEquals("Rahat Gece", orbitMoodLabel(OrbitMood.TONIGHT, 22)); assertEquals("Rahat Gece", orbitMoodLabel(OrbitMood.TONIGHT, 2))
+        assertEquals("Cozy Night", orbitMoodLabel(OrbitMood.TONIGHT, 22, true)); assertEquals("Game Day", orbitMoodLabel(OrbitMood.SPORT, 3, true))
+        assertEquals("Tonight", OrbitMood.TONIGHT.label(true)); assertEquals("Bu Akşam", OrbitMood.TONIGHT.label(false))
         assertEquals("Sakin Sabah", orbitMoodLabel(OrbitMood.TONIGHT, 8)); assertEquals("Maç Heyecanı", orbitMoodLabel(OrbitMood.SPORT, 3))
         val cont = listOf(e("A"), e("B")); val movies = listOf(e("M1"), e("M2", g = "Spor")); val series = listOf(e("S1"))
         val chans = listOf(e("TRT Spor", k = "ch:1"), e("Kanal", k = "ch:2"))

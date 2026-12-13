@@ -53,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -61,9 +62,12 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -99,7 +103,10 @@ const val ORBIT_H = 630f
 fun orbitScale(wDp: Float, hDp: Float): Float = minOf(hDp / ORBIT_H, wDp / 1120f).coerceIn(0.4f, 4f)
 
 /** Alt çiplerdeki ruh halleri; her biri merkezdeki ve yörüngedeki içeriği süzer. */
-enum class OrbitMood(val title: String) { TONIGHT("Bu Akşam"), FAMILY("Aile"), FOCUS("Odak"), SPORT("Spor") }
+enum class OrbitMood(val title: String, val en: String) {
+    TONIGHT("Bu Akşam", "Tonight"), FAMILY("Aile", "Family"), FOCUS("Odak", "Focus"), SPORT("Spor", "Sport");
+    fun label(english: Boolean) = if (english) en else title
+}
 
 private val FAMILY_RE = Regex("aile|family|çocuk|cocuk|kids|animasyon|animation|çizgi|cizgi|cartoon|disney|pixar|junior|masal|bebek")
 private val FOCUS_RE = Regex("belgesel|documentary|docu|bilim|science|tarih|history|biyografi|biography|eğitim|egitim|education|haber|news|geographic|discovery|wildlife|doğa|nature")
@@ -114,8 +121,13 @@ fun moodMatches(m: OrbitMood, e: HubEntry): Boolean {
     return re.containsMatchIn(a) || re.containsMatchIn(b)
 }
 
-/** Alt yazıdaki "Ruh hali: …" metni; "Bu Akşam" günün saatine göre değişir. */
-fun orbitMoodLabel(m: OrbitMood, hour: Int): String = when (m) {
+/** Alt yazıdaki "Mood: …" / "Ruh hali: …" metni; "Tonight" günün saatine göre değişir. */
+fun orbitMoodLabel(m: OrbitMood, hour: Int, english: Boolean = false): String = if (english) when (m) {
+    OrbitMood.TONIGHT -> when (hour) { in 5..10 -> "Calm Morning"; in 11..16 -> "Easy Afternoon"; in 17..21 -> "Cozy Evening"; else -> "Cozy Night" }
+    OrbitMood.FAMILY -> "Family Time"
+    OrbitMood.FOCUS -> "Deep Focus"
+    OrbitMood.SPORT -> "Game Day"
+} else when (m) {
     OrbitMood.TONIGHT -> when (hour) { in 5..10 -> "Sakin Sabah"; in 11..16 -> "Gün Ortası"; in 17..21 -> "Rahat Akşam"; else -> "Rahat Gece" }
     OrbitMood.FAMILY -> "Aile Zamanı"
     OrbitMood.FOCUS -> "Derin Odak"
@@ -160,14 +172,16 @@ fun dayFrac(t: Long, ref: Long): Float {
 
 private class OrbitPal(val main: Color, val left: Color, val right: Color, val pink: Color)
 
-private data class OrbitSlot(val dx: Float, val dy: Float, val w: Float, val h: Float, val rz: Float)
+/** Kart yuvası: halka merkezine göre konum, boyut ve dikey eğim (k = dy/dx; görseldeki kartlar yana yatık paralelkenar gibidir). */
+private data class OrbitSlot(val dx: Float, val dy: Float, val w: Float, val h: Float, val k: Float)
 
 /** Görselden ölçülen konum (halka merkezine göre dp), boyut ve eğim. */
 private val OrbitSlots = listOf(
-    OrbitSlot(-317f, -100f, 131f, 88f, -12f),
-    OrbitSlot(350f, -83f, 137f, 102f, 11f),
-    OrbitSlot(291f, 97f, 153f, 99f, -15f),
-    OrbitSlot(-290f, 103f, 158f, 130f, 11f)
+    OrbitSlot(-317f, -100f, 147f, 82f, -0.221f),
+    OrbitSlot(350f, -83f, 154f, 96f, 0.200f),
+    OrbitSlot(291f, 97f, 171f, 96f, -0.265f),
+    OrbitSlot(-290f, 103f, 180f, 123f, 0.199f)
+)
 )
 
 /** ORBIT: tasarım 630 dp yüksekliğinde çizilir ve ekrana ölçeklenir (TV, kutu, telefon). */
@@ -221,25 +235,27 @@ private fun OrbitBackdrop(cx: Float, cy: Float, pal: OrbitPal, modifier: Modifie
             Brush.horizontalGradient(listOf(pal.left.copy(alpha = 0.6f), Color.White.copy(alpha = 0.22f), pal.right.copy(alpha = 0.6f)), startX = ec.x - ea, endX = ec.x + ea),
             Offset(ec.x - ea, ec.y - eb), Size(ea * 2, eb * 2), style = Stroke(dp(1.2f))
         )
-        // Koyu merkez disk
-        drawCircle(Brush.radialGradient(listOf(Color(0xFF0A0614), Color(0xE6120A26), Color.Transparent), center = c, radius = dp(175f)), dp(175f), c)
-        // Dış buzlu cam bant
-        val band = Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.40f), pal.main.copy(alpha = 0.30f), pal.pink.copy(alpha = 0.45f), pal.main.copy(alpha = 0.25f), Color.White.copy(alpha = 0.40f)), center = c)
-        drawCircle(band, dp(219f), c, style = Stroke(dp(30f)))
-        drawCircle(Color.White.copy(alpha = 0.30f), dp(234f), c, style = Stroke(dp(1f)))
-        drawCircle(Color.White.copy(alpha = 0.18f), dp(204f), c, style = Stroke(dp(1f)))
-        // İnce mor halka ve parlak bant
-        drawCircle(pal.main.copy(alpha = 0.6f), dp(186f), c, style = Stroke(dp(1.4f)))
-        val glowBand = Brush.sweepGradient(listOf(pal.main.copy(alpha = 0.25f), pal.pink.copy(alpha = 0.65f), pal.main.copy(alpha = 0.25f), Color.White.copy(alpha = 0.35f), pal.main.copy(alpha = 0.25f)), center = c)
-        drawCircle(glowBand, dp(163f), c, style = Stroke(dp(9f)))
-        // Beyaz ince halka + parlama
-        drawCircle(Color.White.copy(alpha = 0.14f), dp(140f), c, style = Stroke(dp(8f)))
-        drawCircle(Color.White.copy(alpha = 0.85f), dp(140f), c, style = Stroke(dp(1.8f)))
-        drawCircle(Color.White.copy(alpha = 0.45f), dp(120f), c, style = Stroke(dp(1f)))
-        // Sağ üstteki noktalı yay
+        // Halkalar: görselden ölçüldü; yatayda %3,5 geniş (elips). Merkez disk, dış buzlu bant, ince halkalar, parlak halka
+        scale(1f, 0.965f, c) {
+            drawCircle(Brush.radialGradient(listOf(Color(0xFF07040F), Color(0xF00E0820), Color.Transparent), center = c, radius = dp(150f)), dp(150f), c)
+            val band = Brush.sweepGradient(listOf(pal.main.copy(alpha = 0.40f), pal.pink.copy(alpha = 0.42f), Color.White.copy(alpha = 0.44f), Color(0xFFCFC6F0).copy(alpha = 0.40f), pal.main.copy(alpha = 0.40f)), center = c)
+            drawCircle(band, dp(202.2f), c, style = Stroke(dp(36.9f)))
+            drawCircle(Color.White.copy(alpha = 0.34f), dp(220.6f), c, style = Stroke(dp(1.2f)))
+            drawCircle(Color.White.copy(alpha = 0.22f), dp(183.7f), c, style = Stroke(dp(1.2f)))
+            drawCircle(Color.White.copy(alpha = 0.30f), dp(164.4f), c, style = Stroke(dp(2.4f)))
+            drawCircle(Color.White.copy(alpha = 0.24f), dp(154.6f), c, style = Stroke(dp(2f)))
+            drawCircle(Color.White.copy(alpha = 0.14f), dp(140f), c, style = Stroke(dp(1.5f)))
+            drawCircle(Color.White.copy(alpha = 0.16f), dp(130.5f), c, style = Stroke(dp(9f)))
+            drawCircle(Color.White.copy(alpha = 0.95f), dp(130.5f), c, style = Stroke(dp(2.2f)))
+            for (i in 0 until 160) {
+                val a = 2 * PI * i / 160
+                drawCircle(Color.White.copy(alpha = 0.55f), dp(0.8f), Offset(c.x + dp(122.5f) * cos(a).toFloat(), c.y + dp(122.5f) * sin(a).toFloat()))
+            }
+        }
+        // Dış bantta sağ üstteki noktalı yay (-50° … -23°)
         for (r in listOf(196f, 201f, 206f)) for (i in 0..26) {
-            val a = Math.toRadians(-52.0 + i)
-            drawCircle(Color.White.copy(alpha = 0.55f), dp(0.9f), Offset(c.x + dp(r) * cos(a).toFloat(), c.y + dp(r) * sin(a).toFloat()))
+            val a = Math.toRadians(-50.0 + i)
+            drawCircle(Color.White.copy(alpha = 0.55f), dp(0.9f), Offset(c.x + dp(r) * cos(a).toFloat(), c.y + dp(r * 0.965f) * sin(a).toFloat()))
         }
     }
 }
@@ -281,12 +297,14 @@ private fun OrbitRail(ui: UiCtx, pal: OrbitPal, hasNew: Boolean, onHome: () -> U
 }
 
 @Composable
-private fun OrbitTopRight(ui: UiCtx, pal: OrbitPal, modifier: Modifier) {
+private fun OrbitTopRight(ui: UiCtx, pal: OrbitPal, english: Boolean, modifier: Modifier) {
     val now = rememberNow(10_000)
     val wx = ui.live.weather
     val name = ui.cfg.userName.value.ifBlank { ProfileIds.title(ui.prof.current.value) }
-    val time = java.text.SimpleDateFormat(if (ui.cfg.clock24.value) "HH:mm" else "h:mm a", if (ui.cfg.clock24.value) Locale("tr") else Locale.US).format(java.util.Date(now))
-    val date = java.text.SimpleDateFormat("EEE, d MMM", Locale("tr")).format(java.util.Date(now))
+    // Görseldeki gibi modda saat 12 saatlik ("10:42 PM") ve tarih "Tue, May 20"; Türkçe modda saat ayarı (24 sa) ve Türkçe tarih geçerli
+    val h24 = !english && ui.cfg.clock24.value
+    val time = java.text.SimpleDateFormat(if (h24) "HH:mm" else "h:mm a", if (english) Locale.US else Locale("tr")).format(java.util.Date(now))
+    val date = java.text.SimpleDateFormat(if (english) "EEE, MMM d" else "EEE, d MMM", if (english) Locale.US else Locale("tr")).format(java.util.Date(now))
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Box(Modifier.size(34.dp)) {
             FocusBox(Modifier.fillMaxSize(), CircleShape, onClick = { ui.go("settings") }) {
@@ -312,7 +330,7 @@ private fun OrbitTopRight(ui: UiCtx, pal: OrbitPal, modifier: Modifier) {
 }
 
 @Composable
-private fun OrbitCenterCard(e: HubEntry?, caption: String, icons: Map<String, ImageBitmap>, pal: OrbitPal, modifier: Modifier, onClick: () -> Unit) {
+private fun OrbitCenterCard(e: HubEntry?, caption: String, english: Boolean, icons: Map<String, ImageBitmap>, pal: OrbitPal, modifier: Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     FocusBox(modifier.shadow(22.dp, shape, ambientColor = pal.main, spotColor = pal.main), shape, onClick = onClick) {
         Crossfade(e, animationSpec = tween(500), label = "orbitCenter") { en ->
@@ -320,9 +338,9 @@ private fun OrbitCenterCard(e: HubEntry?, caption: String, icons: Map<String, Im
                 if (en != null) EntryArt(en, icons, Modifier.fillMaxSize()) else Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF3A2468), Color(0xFF0B0914)))))
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0x77000000), Color(0x00000000), Color(0xCC000000)))))
                 Box(Modifier.fillMaxSize().border(1.dp, Brush.linearGradient(listOf(Color(0x77FFFFFF), Color(0x11FFFFFF), Color(0x55B79CFF))), shape))
-                val title = en?.title ?: "İçerik bekleniyor"
+                val title = en?.title ?: (if (english) "Nothing here yet" else "İçerik bekleniyor")
                 val chip = en?.group?.take(16) ?: ""
-                val sub = en?.sub ?: "IPTV listesi ekle ya da film/dizi uygulaması kur"
+                val sub = en?.sub ?: (if (english) "Add an IPTV list or install a movie/series app" else "IPTV listesi ekle ya da film/dizi uygulaması kur")
                 val pill = when {
                     en == null -> ""
                     en.progress > 0f -> (en.progress * 100).toInt().toString() + "%"
@@ -356,9 +374,14 @@ private fun OrbitCenterCard(e: HubEntry?, caption: String, icons: Map<String, Im
 
 @Composable
 private fun OrbitSideCard(e: HubEntry, slot: OrbitSlot, cx: Float, cy: Float, icons: Map<String, ImageBitmap>, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Box(Modifier.offset((cx + slot.dx - slot.w / 2f).dp, (cy + slot.dy - slot.h / 2f).dp).size(slot.w.dp, slot.h.dp).graphicsLayer { rotationZ = slot.rz }) {
-        FocusBox(Modifier.fillMaxSize().shadow(14.dp, shape, ambientColor = Color.Black, spotColor = Color.Black), shape, onClick = onClick) {
+    val shape = RoundedCornerShape(16.dp)
+    Box(Modifier.offset((cx + slot.dx - slot.w / 2f).dp, (cy + slot.dy - slot.h / 2f).dp).size(slot.w.dp, slot.h.dp)
+        .drawWithContent {
+            // Dikey eğim: sol/sağ kenarlar dik kalır, üst/alt kenarlar eğilir (görseldeki yörünge kartları)
+            val m = Matrix().apply { this[1, 0] = slot.k }
+            withTransform({ translate(size.width / 2f, size.height / 2f); transform(m); translate(-size.width / 2f, -size.height / 2f) }) { this@drawWithContent.drawContent() }
+        }) {
+        FocusBox(Modifier.fillMaxSize(), shape, onClick = onClick) {
             Crossfade(e, animationSpec = tween(500), label = "orbitSide") { en ->
                 Box(Modifier.fillMaxSize()) {
                     EntryArt(en, icons, Modifier.fillMaxSize())
@@ -376,15 +399,15 @@ private fun OrbitSideCard(e: HubEntry, slot: OrbitSlot, cx: Float, cy: Float, ic
 }
 
 @Composable
-private fun MoodChip(m: OrbitMood, icon: ImageVector, selected: Boolean, pal: OrbitPal, onClick: () -> Unit) {
+private fun MoodChip(m: OrbitMood, icon: ImageVector, selected: Boolean, pal: OrbitPal, width: Float, english: Boolean, onClick: () -> Unit) {
     val shape = RoundedCornerShape(19.dp)
     val sel = Brush.horizontalGradient(listOf(lerp(Color.White, pal.main, 0.30f), lerp(Color.White, pal.main, 0.48f)))
-    FocusBox(Modifier.width(104.dp).height(38.dp), shape, selected = selected, onClick = onClick) {
+    FocusBox(Modifier.width(width.dp).height(38.dp).then(if (selected) Modifier.shadow(12.dp, shape, ambientColor = pal.main, spotColor = pal.main) else Modifier), shape, selected = selected, onClick = onClick) {
         Row(Modifier.fillMaxSize().then(if (selected) Modifier.background(sel) else Modifier.background(Color(0x66140E26)).border(1.dp, pal.main.copy(alpha = 0.45f), shape)),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-            Icon(icon, m.title, tint = if (selected) lerp(Color.Black, pal.main, 0.8f) else Color(0xFFEDE7FF), modifier = Modifier.size(17.dp))
+            Icon(icon, m.label(english), tint = if (selected) lerp(Color.Black, pal.main, 0.8f) else Color(0xFFEDE7FF), modifier = Modifier.size(17.dp))
             Spacer(Modifier.width(6.dp))
-            Text(m.title, color = if (selected) Color(0xFF241447) else Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+            Text(m.label(english), color = if (selected) Color(0xFF241447) else Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
         }
     }
 }
@@ -472,6 +495,7 @@ private fun OrbitContent(ui: UiCtx, designW: Float) {
         if (theme.bg == "cosmic") OrbitPal(Color(0xFF8B5CF6), Color(0xFF1FB5A0), Color(0xFFD9A441), Color(0xFFE85CD8))
         else OrbitPal(hues.b, hues.a, hues.c, lerp(hues.b, hues.a, 0.5f))
     }
+    val english = ui.cfg.orbitEn.value
     val mood = OrbitMood.values()[ui.cfg.orbitMood.intValue.coerceIn(0, OrbitMood.values().size - 1)]
     val (pool, fellBack) = remember(mood, feed.cont, feed.movies, feed.series, feed.chans) { orbitPool(mood, feed.cont, feed.movies, feed.series, feed.chans) }
     var idx by remember { mutableIntStateOf(0) }
@@ -505,8 +529,8 @@ private fun OrbitContent(ui: UiCtx, designW: Float) {
         } else false
     }) {
         Box(Modifier.align(Alignment.Center).width(designW.dp).height(ORBIT_H.dp)) {
-            val cx = designW / 2f + 20f
-            val cy = 283f
+            val cx = designW / 2f + 18.5f
+            val cy = 283.4f
             OrbitBackdrop(cx, cy, pal, Modifier.fillMaxSize())
 
             // Yörüngedeki dört kart
@@ -514,28 +538,31 @@ private fun OrbitContent(ui: UiCtx, designW: Float) {
 
             // Merkez: İzlemeye devam et
             val isCont = center != null && feed.cont.any { it.key == center.key }
-            OrbitCenterCard(center, if (isCont) "İzlemeye Devam Et" else if (center == null) "Henüz içerik yok" else "Senin İçin", feed.icons, pal,
-                Modifier.offset((cx - 145.5f).dp, (cy + 16f - 97.5f).dp).size(291.dp, 195.dp).focusRequester(fr)) {
+            val caption = if (english) (if (isCont) "Continue Watching" else if (center == null) "No content yet" else "Recommended")
+                else (if (isCont) "İzlemeye Devam Et" else if (center == null) "Henüz içerik yok" else "Senin İçin")
+            OrbitCenterCard(center, caption, english, feed.icons, pal,
+                Modifier.offset((cx + 6.7f - 145.5f).dp, (cy + 16f - 97.5f).dp).size(291.dp, 195.dp).focusRequester(fr)) {
                 if (center != null) feed.open(center.key) else ui.go("iptv")
             }
 
             OrbitRail(ui, pal, feed.cont.isNotEmpty(), { ui.cfg.setInt("orbitMood", ui.cfg.orbitMood, 0); idx = 0 }, Modifier.offset(32.dp, 31.dp).size(70.dp, 568.dp))
-            OrbitTopRight(ui, pal, Modifier.align(Alignment.TopEnd).padding(top = 36.dp, end = 42.dp))
+            OrbitTopRight(ui, pal, english, Modifier.align(Alignment.TopEnd).padding(top = 36.dp, end = 42.dp))
 
             // Alt: ruh hali çipleri, gün çizelgesi ve ruh hali yazısı
             Row(Modifier.align(Alignment.TopCenter).padding(top = 512.dp), horizontalArrangement = Arrangement.spacedBy(11.dp)) {
                 val icons = listOf(Icons.Rounded.Nightlight, Icons.Rounded.Groups, Icons.Rounded.TrackChanges, Icons.AutoMirrored.Rounded.DirectionsRun)
+                val widths = listOf(106f, 101f, 99f, 98f)
                 OrbitMood.values().forEachIndexed { i, m ->
-                    MoodChip(m, icons[i], m == mood, pal) { ui.cfg.setInt("orbitMood", ui.cfg.orbitMood, i); idx = 0 }
+                    MoodChip(m, icons[i], m == mood, pal, widths[i], english) { ui.cfg.setInt("orbitMood", ui.cfg.orbitMood, i); idx = 0 }
                 }
             }
             OrbitTimeline(ui, now, pal, Modifier.align(Alignment.TopCenter).padding(top = 553.dp).size(526.dp, 24.dp))
             Column(Modifier.align(Alignment.TopCenter).padding(top = 579.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     SparkStar(Color(0xFFA98BFF), Modifier.size(11.dp))
-                    Text("Ruh hali: " + orbitMoodLabel(mood, hour), color = Color(0xFFC9B8FF), fontSize = 12.sp, maxLines = 1, softWrap = false)
+                    Text((if (english) "Mood: " else "Ruh hali: ") + orbitMoodLabel(mood, hour, english), color = Color(0xFFC9B8FF), fontSize = 12.sp, maxLines = 1, softWrap = false)
                 }
-                if (fellBack) Text("Bu ruh hali için içerik bulunamadı; genel öneriler gösteriliyor", color = Color(0x99FFFFFF), fontSize = 7.5.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 2.dp))
+                if (fellBack) Text(if (english) "No match for this mood; showing general picks" else "Bu ruh hali için içerik bulunamadı; genel öneriler gösteriliyor", color = Color(0x99FFFFFF), fontSize = 7.5.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 2.dp))
             }
 
             OrbitVoiceOrb(ui, pal, Modifier.offset((designW - 153f - 53f).dp, (529f - 53f).dp).size(106.dp))
