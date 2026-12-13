@@ -617,6 +617,7 @@ fun SettingsPage(ui: UiCtx, all: List<TvApp>, onBack: () -> Unit) {
             },
             SRow("TMDB afiş ve içerik", "Kurulu Netflix, Prime, Disney+ vb. için o platformun popüler film ve dizilerini afişli çeker (kendi ücretsiz TMDB anahtarınla). Bu ürün TMDB API'sini kullanır ancak TMDB tarafından onaylanmamıştır", if (c.tmdbKey.value.isBlank()) "Anahtar yok" else if (Tmdb.error.isNotBlank()) Tmdb.error else "Açık") { keyEdit = true },
             SRow("Çevrimiçi film/dizi önerileri", "VİTRİN PRO raflarına afişli popüler film ve diziler ekler (Stremio Cinemeta); açınca cinemeta kataloğuna kişisel veri içermeyen istek gider", onOff(c.onlineRec.value)) { c.flip("onlineRec", c.onlineRec) },
+            SRow("Ekran yönü", "Telefon ve tabletlerde ana ekranı yatay kilitler (TV'de etkisi yoktur)", if (c.landLock.value) "Yatay kilitli" else "Otomatik") { c.flip("landLock", c.landLock) },
             SRow("Ekran hep açık", "HayalOS açıkken TV ekranı kendiliğinden kararmaz (sistem uykusunu engeller)", onOff(c.keepOn.value)) { c.flip("keepOn", c.keepOn) },
             SRow("Açılış animasyonu", "Parçacık, logo ve portal animasyonu", onOff(c.boot.value)) { c.flip("boot", c.boot) },
             SRow("Şehir", "Hava durumu ve namaz vakitleri için", ui.city.name) { c.cycle("city", c.city, Cities.size) }

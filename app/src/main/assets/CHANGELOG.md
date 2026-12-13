@@ -1,3 +1,14 @@
+## 8.32.0 — 2026-12-13
+### Yenilikler
+- Yeni ana ekran stili: ORBIT (Ayarlar → Görünüm → Ana ekran stili). Sol dikey ray (Ana, Canlı TV, Ara, Oyunlar, Uygulamalar, HayStore), sağ üstte profil, hava ve saat, ortada cam halkalı "İzlemeye Devam Et" kartı, yörüngede eğik dört kart, altta ruh hali çipleri (Bu Akşam, Aile, Odak, Spor) ve sağ altta ses asistanı küresi
+- Kartlar VİTRİN PRO ile aynı gerçek kaynaklardan gelir: Android TV önerileri, izlemeye devam edilenler, IPTV kanalları, TMDB/Cinemeta ve film/dizi uygulamaları; içerik yoksa uydurma kart gösterilmez, nasıl dolacağı yazılır
+- Ruh hali çipleri içeriği süzer (Aile: çocuk/animasyon, Odak: belgesel/haber, Spor: spor kanalları ve yayınları); uyan içerik yoksa genel öneriler gösterilir ve bu yazılır. Seçim hatırlanır
+- Alt çizelge günün akışıdır: gün doğumu ve akşam vakti işaretlenir, parlak nokta şu anı gösterir; "Ruh hali" yazısı seçime ve saate göre değişir
+- Kapak kartı kumandaya 20 sn dokunulmazsa kendiliğinden döner (Ayarlar → Ana ekran → Kapak süresi); medya ileri/geri tuşları da kartı değiştirir
+- Ayarlar → Genel: "Ekran yönü" (Yatay kilitli); telefon ve tabletlerde ana ekranı yatay tutar
+### Teknik
+- VİTRİN PRO ve ORBIT aynı içerik kaynağını (HubFeed) kullanır; VİTRİN PRO görünümü ve davranışı değişmedi
+
 ## 8.31.0 — 2026-12-12
 ### Yenilikler
 - Oyun odası kumandayla oynanan üç yeni oyunla genişledi: 2048, Yılan ve Blok Düşür (parça düşürme oyunu); XOX, Dört Taş, Hafıza ve Mangala yerinde

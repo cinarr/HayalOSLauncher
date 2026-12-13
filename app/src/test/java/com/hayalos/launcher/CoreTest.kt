@@ -177,7 +177,7 @@ class CoreTest {
         assertEquals(0, migrateThemeIndex(0, 5, 8))
         assertEquals(8 + 3, migrateThemeIndex(5 + 3, 5, 8))
         assertEquals(4 * 8 + 4, migrateThemeIndex(24, 5, 8))
-        assertEquals(80, Themes.size)
+        assertEquals(88, Themes.size)
         assertEquals(8, ColorSets.map { it.id }.toSet().size)
     }
 
@@ -422,5 +422,41 @@ class CoreTest {
         val top = IntArray(BW * BH) { if (it < BW * 3 && it % BW != 9) 1 else 0 }   // satırlar tam dolu değil: silinmez
         assertEquals(true, blockLock(BlockState(top, 1, 0, 0, 5, 0, 0, 0, false), r).over)
         assertEquals(700, blockDelay(0)); assertEquals(640, blockDelay(10)); assertEquals(100, blockDelay(1000))
+    }
+
+    @Test fun orbitLogic() {
+        assertEquals(1f, orbitScale(1120f, 630f), 0.0001f)
+        assertEquals(1f, orbitScale(1400f, 630f), 0.0001f)   // geniş ekran: yükseklik belirler
+        assertEquals(0.5f, orbitScale(560f, 900f), 0.0001f)  // dar ekran: genişlik belirler
+        assertEquals(11, LayoutStyles.size); assertEquals("orbit", LayoutStyles.last().id)
+        assertEquals("ORBIT • COSMIC", Themes[LayoutStyles.size.let { (it - 1) * PALETTE_COUNT }].title)
+        fun e(t: String, sub: String = "", g: String = "", k: String = t) = HubEntry(t, sub, g, null, "", 0f, k)
+        assertEquals(true, moodMatches(OrbitMood.SPORT, e("beIN SPORTS 1")))
+        assertEquals(true, moodMatches(OrbitMood.FAMILY, e("Pamuk Prenses", g = "ÇOCUK")))
+        assertEquals(true, moodMatches(OrbitMood.FOCUS, e("Dünya", g = "BELGESEL")))
+        assertEquals(true, moodMatches(OrbitMood.FOCUS, e("Bir Film", sub = "BİLİM kurgu belgesel")))
+        assertEquals(false, moodMatches(OrbitMood.SPORT, e("Gelin")))
+        assertEquals(true, moodMatches(OrbitMood.TONIGHT, e("x")))
+        assertEquals("Rahat Gece", orbitMoodLabel(OrbitMood.TONIGHT, 22)); assertEquals("Rahat Gece", orbitMoodLabel(OrbitMood.TONIGHT, 2))
+        assertEquals("Sakin Sabah", orbitMoodLabel(OrbitMood.TONIGHT, 8)); assertEquals("Maç Heyecanı", orbitMoodLabel(OrbitMood.SPORT, 3))
+        val cont = listOf(e("A"), e("B")); val movies = listOf(e("M1"), e("M2", g = "Spor")); val series = listOf(e("S1"))
+        val chans = listOf(e("TRT Spor", k = "ch:1"), e("Kanal", k = "ch:2"))
+        val (tonight, fb) = orbitPool(OrbitMood.TONIGHT, cont, movies, series, chans)
+        assertEquals(listOf("A", "B", "M1", "S1", "TRT Spor", "M2", "Kanal"), tonight.map { it.title }); assertEquals(false, fb)
+        val (sport, fb2) = orbitPool(OrbitMood.SPORT, cont, movies, series, chans)
+        assertEquals(listOf("M2", "TRT Spor"), sport.map { it.title }); assertEquals(false, fb2)
+        val (fam, fb3) = orbitPool(OrbitMood.FAMILY, cont, movies, series, chans)   // uyan içerik yok: genel öneriye düşer ve bunu bildirir
+        assertEquals(tonight, fam); assertEquals(true, fb3)
+        // aynı uygulama hem film hem dizi rafında olsa da bir kez girer
+        val app1 = HubEntry("Netflix", "Filmleri aç", "Uygulamalar", null, "", 0f, "app:m:com.netflix", "com.netflix")
+        val app2 = HubEntry("Netflix", "Dizileri aç", "Uygulamalar", null, "", 0f, "app:s:com.netflix", "com.netflix")
+        assertEquals(1, orbitInterleave(listOf(app1), listOf(app2)).size)
+        assertEquals(listOf("C", "A", "B"), orbitPick(listOf(e("A"), e("B"), e("C")), 2, 4).map { it.title })
+        assertEquals(listOf("B"), orbitPick(listOf(e("A"), e("B")), 3, 1).map { it.title })
+        assertEquals(emptyList<HubEntry>(), orbitPick(emptyList(), 0, 4))
+        assertEquals(listOf(1), orbitSlotIdx(1)); assertEquals(listOf(0, 2), orbitSlotIdx(2)); assertEquals(listOf(0, 1, 2, 3), orbitSlotIdx(9)); assertEquals(emptyList<Int>(), orbitSlotIdx(0))
+        val noon = java.util.Calendar.getInstance().apply { set(2026, java.util.Calendar.JUNE, 1, 12, 0, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
+        assertEquals(0.5f, dayFrac(noon, noon), 0.001f)
+        assertEquals(0f, dayFrac(noon - 86_400_000L, noon), 0.0001f)   // dünün anı: 0'a kırpılır
     }
 }

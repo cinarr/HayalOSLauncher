@@ -49,6 +49,7 @@ fun HomeLayout(ui: UiCtx, theme: AppTheme) {
         "grid" -> GridHome(ui)
         "immersive" -> ImmersiveHome(ui)
         "hub" -> HubHome(ui)
+        "orbit" -> OrbitHome(ui)
         else -> CinemaHome(ui)
     }
 }

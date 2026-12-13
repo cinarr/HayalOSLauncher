@@ -118,7 +118,7 @@ fun openLiveTv(ui: UiCtx) {
 }
 
 /** Rafta ve "devam et" alanında gösterilen tek içerik: Android TV önerisi (afişli) ya da IPTV kanalı (logolu). */
-data class HubEntry(val title: String, val sub: String, val group: String, val poster: String?, val logo: String, val progress: Float, val key: String, val appPkg: String = "")
+data class HubEntry(val title: String, val sub: String, val group: String, val poster: String?, val logo: String, val progress: Float, val key: String, val appPkg: String = "", val rate: String = "")
 
 /** İzleme ilerlemesi 0..1; süre bilinmiyorsa 0. */
 fun watchProgress(pos: Long, dur: Long): Float = if (dur <= 0L || pos <= 0L) 0f else (pos.toFloat() / dur).coerceIn(0f, 1f)
@@ -126,10 +126,10 @@ fun watchProgress(pos: Long, dur: Long): Float = if (dur <= 0L || pos <= 0L) 0f 
 fun entryChips(l: List<HubEntry>): List<String> = listOf("Tümü") + l.map { it.group }.filter { it.isNotBlank() }.distinct().take(10)
 fun entryFilter(l: List<HubEntry>, chip: String): List<HubEntry> = if (chip == "Tümü") l else l.filter { it.group == chip }
 
-fun tvEntry(t: TvItem, provider: String = ""): HubEntry = HubEntry(t.title, t.desc.ifBlank { if (t.watchNext) "Devam et" else t.channel }, provider, t.poster, "", watchProgress(t.posMs, t.durMs), "tv:" + t.pkg + ":" + t.title)
+fun tvEntry(t: TvItem, provider: String = ""): HubEntry = HubEntry(t.title, t.desc.ifBlank { if (t.watchNext) "Devam et" else t.channel }, provider, t.poster, "", watchProgress(t.posMs, t.durMs), "tv:" + t.pkg + ":" + t.title, "", if (t.rating > 0) "%.1f".format(java.util.Locale.US, t.rating) else "")
 fun chEntry(c: Channel, badge: String): HubEntry = HubEntry(c.name, badge, c.group, null, c.logo, 0f, "ch:" + c.url)
-fun cmEntry(c: CmItem): HubEntry = HubEntry(c.name, listOf(c.year, if (c.rating.isNotBlank()) "★" + c.rating else "").filter { it.isNotBlank() }.joinToString(" • "), c.genre, c.poster, "", 0f, "cm:" + c.type + ":" + c.id)
-fun tmEntry(t: TmItem): HubEntry = HubEntry(t.title, listOf(t.year, if (t.rating.isNotBlank()) "★" + t.rating else "", t.genre).filter { it.isNotBlank() }.joinToString(" • "), t.provider, t.poster, "", 0f, "tm:" + t.type + ":" + t.id + ":" + t.pkg)
+fun cmEntry(c: CmItem): HubEntry = HubEntry(c.name, listOf(c.year, if (c.rating.isNotBlank()) "★" + c.rating else "").filter { it.isNotBlank() }.joinToString(" • "), c.genre, c.poster, "", 0f, "cm:" + c.type + ":" + c.id, "", c.rating)
+fun tmEntry(t: TmItem): HubEntry = HubEntry(t.title, listOf(t.year, if (t.rating.isNotBlank()) "★" + t.rating else "", t.genre).filter { it.isNotBlank() }.joinToString(" • "), t.provider, t.poster, "", 0f, "tm:" + t.type + ":" + t.id + ":" + t.pkg, "", t.rating)
 fun appEntry(a: TvApp, caption: String, shelf: String): HubEntry = HubEntry(a.label, caption, "Uygulamalar", null, "", 0f, "app:" + shelf + ":" + a.pkg, a.pkg)
 
 @Composable
@@ -179,7 +179,7 @@ private fun ContinueCard(e: HubEntry, icons: Map<String, ImageBitmap>, modifier:
 
 private data class HeroSlide(val title: String, val sub: String, val poster: String?, val onClick: () -> Unit)
 
-private fun assistant(ctx: android.content.Context) {
+fun assistant(ctx: android.content.Context) {
     val ok = listOf(android.content.Intent.ACTION_VOICE_COMMAND, android.content.Intent.ACTION_ASSIST).any { a ->
         try { ctx.startActivity(android.content.Intent(a).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: Exception) { false }
     }
@@ -196,14 +196,22 @@ fun HubHome(ui: UiCtx) {
     }
 }
 
-/** VİTRİN PRO içeriği (1120×630 dp tasarım uzayında). */
+/** Ortak içerik kaynağı: VİTRİN PRO ve ORBIT aynı gerçek verileri gösterir (Android TV önerileri, TMDB, Cinemeta, IPTV, uygulamalar). */
+class HubFeed(
+    val tv: List<TvItem>, val recCh: List<Channel>, val cont: List<HubEntry>,
+    val movies: List<HubEntry>, val series: List<HubEntry>, val chans: List<HubEntry>,
+    val icons: Map<String, ImageBitmap>, val tmErr: String,
+    val play: (Channel) -> Unit, val open: (String) -> Unit
+)
+
 @Composable
-private fun HubContent(ui: UiCtx, designW: Float) {
+fun rememberHubFeed(ui: UiCtx): HubFeed {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { Iptv.init(ctx); if (Iptv.channels.isEmpty() && Iptv.url.isNotBlank()) Iptv.load(ctx) }
     val items = rememberTvItems()
-    fun play(c: Channel) { Iptv.pendingPlay = c.url; ui.go("iptv") }
-    fun openKey(key: String, tv: List<TvItem>) {
+    val tv = items ?: emptyList()
+    val play: (Channel) -> Unit = { c -> Iptv.pendingPlay = c.url; ui.go("iptv") }
+    fun openKey(key: String) {
         if (key.startsWith("ch:")) Iptv.channels.firstOrNull { "ch:" + it.url == key }?.let { play(it) }
         else if (key.startsWith("app:")) ui.apps.firstOrNull { it.pkg == key.substringAfterLast(":") }?.let { ui.open(it) }
         else if (key.startsWith("tm:")) {
@@ -220,7 +228,6 @@ private fun HubContent(ui: UiCtx, designW: Float) {
         }
         else tv.firstOrNull { "tv:" + it.pkg + ":" + it.title == key }?.let { if (!TvContent.open(ctx, it)) Toast.makeText(ctx, "İçerik açılamadı", Toast.LENGTH_SHORT).show() }
     }
-    val tv = items ?: emptyList()
     val favSet = Iptv.favs.toSet()
     val recCh = Iptv.recents.mapNotNull { u -> Iptv.channels.firstOrNull { it.url == u } }
     // İzlemeye devam et: önce ilerlemesi olan öneriler, sonra son izlenen kanallar
@@ -240,7 +247,17 @@ private fun HubContent(ui: UiCtx, designW: Float) {
         Iptv.visible.filter { hubCategory(it) == 1 }.map { chEntry(it, "DİZİLER") } + vodApps.map { appEntry(it, "Dizileri aç", "s") }
     val chans = (Iptv.visible.filter { it.url in favSet } + Iptv.visible.filter { it.url !in favSet }).take(80).map { chEntry(it, if (it.url in favSet) "FAVORİ" else "KANAL") } +
         liveApps.map { appEntry(it, "Canlı TV", "l") }
-    val shelves = listOf("FİLMLER" to movies, "DİZİLER" to series, "KANALLAR" to chans)
+    val tmErr = if (tmKey.isNotBlank()) Tmdb.error else ""
+    return HubFeed(tv, recCh, cont, movies, series, chans, icons, tmErr, play) { k -> openKey(k) }
+}
+
+/** VİTRİN PRO içeriği (1120×630 dp tasarım uzayında). */
+@Composable
+private fun HubContent(ui: UiCtx, designW: Float) {
+    val ctx = LocalContext.current
+    val feed = rememberHubFeed(ui)
+    val tv = feed.tv; val recCh = feed.recCh; val cont = feed.cont; val icons = feed.icons; val tmErr = feed.tmErr; val play = feed.play
+    val shelves = listOf("FİLMLER" to feed.movies, "DİZİLER" to feed.series, "KANALLAR" to feed.chans)
     val slides = remember(tv, Iptv.channels, Iptv.recents.size) {
         buildList {
             tv.take(10).forEach { t -> add(HeroSlide(t.title, t.desc.ifBlank { "Android TV önerisi" }, t.poster) { if (!TvContent.open(ctx, t)) Toast.makeText(ctx, "İçerik açılamadı", Toast.LENGTH_SHORT).show() }) }
@@ -259,7 +276,6 @@ private fun HubContent(ui: UiCtx, designW: Float) {
     val hues = LocalHues.current
     val glowA = if (cosmic) Color(0xFFB8862B) else hues.c
     val glowB = if (cosmic) Color(0xFFB0203A) else hues.b
-    val tmErr = if (tmKey.isNotBlank()) Tmdb.error else ""
 
     Box(Modifier.fillMaxSize().background(Color(0xFF05070D)).drawBehind {
         drawRect(Brush.radialGradient(listOf(glowA.copy(alpha = 0.26f), Color.Transparent), Offset(0f, 0f), size.width * 0.55f))
@@ -278,7 +294,7 @@ private fun HubContent(ui: UiCtx, designW: Float) {
                     } else Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         cont.chunked(3).forEach { row ->
                             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                row.forEach { e -> ContinueCard(e, icons, Modifier.weight(1f).fillMaxHeight()) { openKey(e.key, tv) } }
+                                row.forEach { e -> ContinueCard(e, icons, Modifier.weight(1f).fillMaxHeight()) { feed.open(e.key) } }
                                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
@@ -286,7 +302,7 @@ private fun HubContent(ui: UiCtx, designW: Float) {
                 }
             }
             shelves.forEach { (label, list) ->
-                ShelfBlock(label, list, icons, if (label == "FİLMLER") tmErr else "", Modifier.fillMaxWidth().weight(1f), ui, { openKey(it, tv) })
+                ShelfBlock(label, list, icons, if (label == "FİLMLER") tmErr else "", Modifier.fillMaxWidth().weight(1f), ui, { feed.open(it) })
             }
             HubDock(ui)
         }

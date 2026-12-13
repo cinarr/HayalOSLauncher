@@ -495,6 +495,12 @@ fun HayalApp(homeSignal: Int) {
                 if (keepOnNow) keepWin?.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                 else keepWin?.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
+            val landNow = cfg.landLock.value
+            val landAct = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+            SideEffect {
+                landAct?.requestedOrientation =
+                    if (landNow) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            }
             val dim = dimAlpha(cfg.dimLvl.intValue, cfg.autoNight.value, dimHour)
             if (dim > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)))
             whatsNew?.let { n -> WhatsNewDialog(baseVersion(), n) { whatsNew = null } }

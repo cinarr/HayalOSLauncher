@@ -90,7 +90,8 @@ val LayoutStyles = listOf(
     LayoutStyle("focus", "ODAK", "Ortada büyük saat, altta tek sıra büyük simgeler; sade ve dikkat dağıtmaz", 24.dp, FontWeight.Thin, 0),
     LayoutStyle("grid", "IZGARA", "Sekmeli kategoriler ve tam ekran uygulama ızgarası", 14.dp, FontWeight.Normal, 0),
     LayoutStyle("immersive", "İMMERSİF", "Odaktaki uygulama büyük sahnede açılır, arka plan onun rengini alır", 20.dp, FontWeight.Light, 0),
-    LayoutStyle("hub", "VİTRİN PRO", "Üst menü, kapak, izlemeye devam et, FİL/DİZİ/KAN rafları ve alt dock (IPTV listenden dolar)", 12.dp, FontWeight.Bold, 0)
+    LayoutStyle("hub", "VİTRİN PRO", "Üst menü, kapak, izlemeye devam et, FİL/DİZİ/KAN rafları ve alt dock (IPTV listenden dolar)", 12.dp, FontWeight.Bold, 0),
+    LayoutStyle("orbit", "ORBIT", "Sol ray, cam halkalı merkez kart, yörüngede kartlar, ruh hali çipleri ve ses küresi", 22.dp, FontWeight.Light, 0)
 )
 
 /** Renk teması: renkler, cam yüzey ve arka plan. Yerleşimden bağımsızdır. */
@@ -116,7 +117,7 @@ fun hubThemeIndex(old: Int): Int = LayoutStyles.indexOfFirst { it.id == "hub" }.
 
 fun migrateThemeIndex(old: Int, oldPalettes: Int, newPalettes: Int): Int = (old / oldPalettes) * newPalettes + old % oldPalettes
 
-/** 10 stil × 8 renk = 80 birleşim. Dizin = stil * 8 + renk. */
+/** 11 stil × 8 renk = 88 birleşim. Dizin = stil * 8 + renk. */
 val Themes: List<AppTheme> = LayoutStyles.flatMap { l ->
     ColorSets.map { p ->
         AppTheme(l.id + "_" + p.id, l.title + " • " + p.title, l.tagline, p.hues, p.panelFill, p.border1, p.border2, l.corner, false, l.clockWeight, true, false, 0, l.dockStyle, l.id, p.id)
