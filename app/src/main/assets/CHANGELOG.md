@@ -1,3 +1,7 @@
+## 8.33.1 — 2026-12-14
+### Düzeltmeler
+- ORBIT renkleri referans görselden ölçülen piksel değerlerine yaklaştırıldı: dış halka artık buzlu cam gibi arkadaki ışımayı yansıtır (solda turkuaz, sağda pembe), merkez halkaların arası mor ışıklı, arka plan lacivert-mor, ses küresi inci tonlu
+
 ## 8.33.0 — 2026-12-14
 ### Yenilikler
 - ORBIT artık varsayılan ana ekran (bir kez uygulanır, renk temasın korunur). VİTRİN PRO ve diğer stiller Ayarlar → Görünüm → Ana ekran stili ile seçilir

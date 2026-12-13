@@ -170,7 +170,7 @@ fun dayFrac(t: Long, ref: Long): Float {
 
 // ───────────────────────── Görsel ögeler ─────────────────────────
 
-private class OrbitPal(val main: Color, val left: Color, val right: Color, val pink: Color)
+private class OrbitPal(val main: Color, val left: Color, val right: Color, val pink: Color, val haloL: Color, val haloR: Color)
 
 /** Kart yuvası: halka merkezine göre konum, boyut ve dikey eğim (k = dy/dx; görseldeki kartlar yana yatık paralelkenar gibidir). */
 private data class OrbitSlot(val dx: Float, val dy: Float, val w: Float, val h: Float, val k: Float)
@@ -224,9 +224,11 @@ private fun OrbitBackdrop(cx: Float, cy: Float, pal: OrbitPal, modifier: Modifie
             val o = Offset(dp(x), dp(y))
             drawCircle(Brush.radialGradient(listOf(col.copy(alpha = a), col.copy(alpha = a * 0.35f), Color.Transparent), center = o, radius = dp(r)), dp(r), o)
         }
-        glow(cx, cy, 340f, pal.main, 0.55f)
-        glow(cx - 395f, cy + 8f, 230f, pal.left, 0.42f)
-        glow(cx + 400f, cy + 30f, 240f, pal.right, 0.36f)
+        glow(cx, cy, 330f, pal.main, 0.46f)
+        glow(cx - 300f, cy + 10f, 260f, pal.left, 0.45f)
+        glow(cx - 215f, cy + 10f, 150f, pal.haloL, 0.35f)
+        glow(cx + 330f, cy + 30f, 260f, pal.right, 0.40f)
+        glow(cx + 215f, cy + 10f, 160f, pal.haloR, 0.40f)
         glow(cx + 300f, cy + 255f, 170f, pal.pink, 0.30f)
         // Yörünge elipsi
         val ea = dp(448f); val eb = dp(140f); val ec = Offset(dp(cx + 8f), dp(cy + 8f))
@@ -236,8 +238,13 @@ private fun OrbitBackdrop(cx: Float, cy: Float, pal: OrbitPal, modifier: Modifie
         )
         // Halkalar: görselden ölçüldü; yatayda %3,5 geniş (elips). Merkez disk, dış buzlu bant, ince halkalar, parlak halka
         scale(1f, 0.965f, c) {
-            drawCircle(Brush.radialGradient(listOf(Color(0xFF07040F), Color(0xF00E0820), Color.Transparent), center = c, radius = dp(150f)), dp(150f), c)
-            val band = Brush.sweepGradient(listOf(pal.main.copy(alpha = 0.40f), pal.pink.copy(alpha = 0.42f), Color.White.copy(alpha = 0.44f), Color(0xFFCFC6F0).copy(alpha = 0.40f), pal.main.copy(alpha = 0.40f)), center = c)
+            drawCircle(lerp(Color.Black, pal.main, 0.78f).copy(alpha = 0.26f), dp(183.7f), c)
+            drawCircle(lerp(Color.Black, pal.main, 0.45f).copy(alpha = 0.30f), dp(154.6f), c)
+            drawCircle(Brush.radialGradient(0f to Color(0xFA1E1634), 0.8f to Color(0xF2282046), 1f to Color(0x993C2D6E), center = c, radius = dp(128f)), dp(128f), c)
+            val band = Brush.sweepGradient(listOf(
+                lerp(Color.White, pal.pink, 0.35f).copy(alpha = 0.52f), lerp(Color.White, pal.main, 0.6f).copy(alpha = 0.34f),
+                lerp(Color.White, pal.haloL, 0.2f).copy(alpha = 0.40f), lerp(Color.White, pal.main, 0.6f).copy(alpha = 0.26f),
+                lerp(Color.White, pal.pink, 0.35f).copy(alpha = 0.52f)), center = c)
             drawCircle(band, dp(202.2f), c, style = Stroke(dp(36.9f)))
             drawCircle(Color.White.copy(alpha = 0.34f), dp(220.6f), c, style = Stroke(dp(1.2f)))
             drawCircle(Color.White.copy(alpha = 0.22f), dp(183.7f), c, style = Stroke(dp(1.2f)))
@@ -464,7 +471,7 @@ private fun OrbitVoiceOrb(ui: UiCtx, pal: OrbitPal, modifier: Modifier) {
             Canvas(Modifier.fillMaxSize()) {
                 val r = size.minDimension / 2f; val c = center
                 fun dp(v: Float) = v.dp.toPx()
-                drawCircle(Brush.radialGradient(listOf(Color(0xFF160B2C), Color(0xFF331A5E), pal.pink.copy(alpha = 0.9f)), center = c, radius = r), r, c)
+                drawCircle(Brush.radialGradient(0f to Color(0xFF2A1750), 0.55f to Color(0xFF4A2A86), 0.85f to Color(0xE6AA78BE), 1f to Color(0xF2C8A0DC), center = c, radius = r), r, c)
                 drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.34f), Color.Transparent), center = Offset(c.x - r * 0.3f, c.y - r * 0.5f), radius = r * 0.75f), r, c)
                 drawCircle(Brush.sweepGradient(listOf(Color.White.copy(alpha = 0.9f), pal.pink, pal.main, Color.White.copy(alpha = 0.9f)), center = c), r - dp(1f), c, style = Stroke(dp(2f)))
                 val phase = if (anim) ph.value else 0.6f
@@ -491,8 +498,8 @@ private fun OrbitContent(ui: UiCtx, designW: Float) {
     val theme = LocalTheme.current
     val hues = LocalHues.current
     val pal = remember(theme.bg, hues) {
-        if (theme.bg == "cosmic") OrbitPal(Color(0xFF8B5CF6), Color(0xFF1FB5A0), Color(0xFFD9A441), Color(0xFFE85CD8))
-        else OrbitPal(hues.b, hues.a, hues.c, lerp(hues.b, hues.a, 0.5f))
+        if (theme.bg == "cosmic") OrbitPal(Color(0xFF8B5CF6), Color(0xFF1FB5A0), Color(0xFFD9A441), Color(0xFFE85CD8), Color(0xFF3BA6C8), Color(0xFFE39AA6))
+        else OrbitPal(hues.b, hues.a, hues.c, lerp(hues.b, hues.a, 0.5f), lerp(hues.a, Color.White, 0.25f), lerp(hues.c, Color.White, 0.25f))
     }
     val english = ui.cfg.orbitEn.value
     val mood = OrbitMood.values()[ui.cfg.orbitMood.intValue.coerceIn(0, OrbitMood.values().size - 1)]
@@ -518,7 +525,7 @@ private fun OrbitContent(ui: UiCtx, designW: Float) {
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(350); runCatching { fr.requestFocus() } }
 
-    val base = if (ui.cfg.wpOn.value) Color.Transparent else Color(0xFF04030A)
+    val base = if (ui.cfg.wpOn.value) Color.Transparent else Color(0xFF0B081C)
     Box(Modifier.fillMaxSize().background(base).onPreviewKeyEvent { ev ->
         lastKey = System.currentTimeMillis()
         if (ev.type == KeyEventType.KeyDown) when (ev.key) {
