@@ -182,7 +182,6 @@ private val OrbitSlots = listOf(
     OrbitSlot(291f, 97f, 171f, 96f, -0.265f),
     OrbitSlot(-290f, 103f, 180f, 123f, 0.199f)
 )
-)
 
 /** ORBIT: tasarım 630 dp yüksekliğinde çizilir ve ekrana ölçeklenir (TV, kutu, telefon). */
 @Composable
