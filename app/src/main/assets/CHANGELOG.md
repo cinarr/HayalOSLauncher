@@ -1,3 +1,13 @@
+## 8.35.0 — 2026-12-15
+### Yenilikler
+- Canlı TV oynatıcısı yeni referans görsele göre baştan yapıldı: tam ekran video üstünde sol üstte HAYALOS işareti, üst ortada "Yayın akışı" çubuğu (kanal logosu, ŞİMDİ + ilerleme çubuğu ve sıradaki üç program), sağ üstte CANLI rozeti, saat ve "KB/s · çözünürlük · FPS" satırı
+- Sağ kenarda ARAÇLAR (ses dili, altyazı, kalite, görüntü, hız, uyku zamanlayıcısı, önceki kanal, yeniden yükle, rehberi yenile) ve KÜTÜPHANE (favoriler, son izlenenler, kayıtlı listeler) sekmeleri
+- Altta cam panel: TV / DİZİ / FİLM / RADYO sekmeleri, listendeki gerçek gruplardan sayılı kategori çipleri (Tümü, Favori TV, Favori Radyo, Ulusal, Haber, Spor…), kanal numaralı kanal kartları ve kontrol çubuğu (oynat/duraklat, önceki/sonraki, 10 sn geri/ileri, ses, görüntü oranı, favori, pencere içinde pencere, altyazı, ses dili, hız, kalite, bilgi, kanal listesi, ebeveyn kilidi, ayarlar)
+- Her değer gerçektir: rehber (XMLTV) yoksa yalnızca "Rehber bilgisi yok" yazar; çözünürlük, kare hızı ve bant oynatıcıdan okunur; kayıtlı (canlı olmayan) yayınlarda CANLI yerine KAYIT yazar
+- Yayın bilgisi paneli (çözünürlük, kodek, bant, sunucu adı); ses seviyesi çubuğu (OK ile düzenle, ←/→ ile ayarla)
+- Kumanda: ↑/↓ kanal değiştirir ve üst bilgiyi gösterir, OK tam paneli açar, Menü Araçlar'ı açar, rakamlarla kanal numarası, medya tuşları çalışır; Geri önce paneli, sonra arayüzü kapatır
+- Pencere içinde pencere ve yayın aktarma düğmeleri yalnızca cihaz destekliyorsa görünür
+
 ## 8.34.0 — 2026-12-14
 ### Yenilikler
 - ORBIT alt çipleri artık Türkçe içerik bölümleri: Diziler, Filmler, Kanallar, Uygulamalar. Hangi çip seçilirse seçilsin ekran aynı kalır, yalnızca kartlar o bölümün içeriğiyle değişir

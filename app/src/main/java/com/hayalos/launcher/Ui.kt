@@ -105,6 +105,7 @@ fun FocusBox(
     selected: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit,
+    plain: Boolean = false,
     content: @Composable BoxScope.(Boolean) -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -116,6 +117,7 @@ fun FocusBox(
     val scale by animateFloatAsState(if (focused) grow else 1f, tween(animMs(120, spd)), label = "focusScale")
     val fill = when {
         focused -> Ink.glassHi
+        plain -> Color.Transparent
         selected -> h.a.copy(alpha = 0.16f)
         else -> Ink.glass
     }
@@ -125,7 +127,7 @@ fun FocusBox(
             .then(if (focused && ring == 2) Modifier.shadow(14.dp, shape, ambientColor = h.a, spotColor = h.a) else Modifier)
             .clip(shape)
             .background(fill)
-            .border(ringWidth(ring, focused).dp, if (focused) (if (ring == 3) Color.White else h.a) else if (selected) h.a.copy(alpha = 0.5f) else Ink.line, shape)
+            .border(ringWidth(ring, focused).dp, if (focused) (if (ring == 3) Color.White else h.a) else if (plain) Color.Transparent else if (selected) h.a.copy(alpha = 0.5f) else Ink.line, shape)
             .onPreviewKeyEvent { e ->
                 if (onLongClick == null) return@onPreviewKeyEvent false
                 val k = e.key
