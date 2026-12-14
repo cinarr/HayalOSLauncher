@@ -53,7 +53,7 @@ class Cfg(private val p: SharedPreferences) {
     val tvResume = mutableStateOf(p.getBoolean("tvResume", false))
     val showFx = mutableStateOf(p.getBoolean("showFx", false))
     val showGold = mutableStateOf(p.getBoolean("showGold", false))
-    val orbitMood = mutableIntStateOf(p.getInt("orbitMood", 0))
+    val orbitSec = mutableIntStateOf(p.getInt("orbitSec", 0))
     val orbitEn = mutableStateOf(p.getBoolean("orbitEn", true))
     val landLock = mutableStateOf(p.getBoolean("landLock", false))
     val keepOn = mutableStateOf(p.getBoolean("keepOn", false))

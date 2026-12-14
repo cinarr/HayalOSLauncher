@@ -201,7 +201,10 @@ class HubFeed(
     val tv: List<TvItem>, val recCh: List<Channel>, val cont: List<HubEntry>,
     val movies: List<HubEntry>, val series: List<HubEntry>, val chans: List<HubEntry>,
     val icons: Map<String, ImageBitmap>, val tmErr: String,
-    val play: (Channel) -> Unit, val open: (String) -> Unit
+    val play: (Channel) -> Unit, val open: (String) -> Unit,
+    /** Bölümlere göre "en son kalınan yer" listeleri (önce son izlenen/açılan, sonra öneriler) */
+    val contSeries: List<HubEntry> = emptyList(), val contMovies: List<HubEntry> = emptyList(), val contChans: List<HubEntry> = emptyList(),
+    val appCards: List<HubEntry> = emptyList()
 )
 
 @Composable
@@ -248,7 +251,13 @@ fun rememberHubFeed(ui: UiCtx): HubFeed {
     val chans = (Iptv.visible.filter { it.url in favSet } + Iptv.visible.filter { it.url !in favSet }).take(80).map { chEntry(it, if (it.url in favSet) "FAVORİ" else "KANAL") } +
         liveApps.map { appEntry(it, "Canlı TV", "l") }
     val tmErr = if (tmKey.isNotBlank()) Tmdb.error else ""
-    return HubFeed(tv, recCh, cont, movies, series, chans, icons, tmErr, play) { k -> openKey(k) }
+    val isSeries = { t: TvItem -> t.type == TvType.SERIES || t.type == TvType.SEASON || t.type == TvType.EPISODE }
+    val watched = tv.filter { it.posMs > 0 && it.durMs > 0 }
+    val contSeries = watched.filter(isSeries).map { tvEntry(it, prov(it.pkg)) }
+    val contMovies = watched.filterNot(isSeries).map { tvEntry(it, prov(it.pkg)) }
+    val contChans = recCh.map { chEntry(it, "Son izlenen kanal") }
+    val appCards = ui.recents.map { appEntry(it, "Son açılan", "a") } + ui.favorites.map { appEntry(it, "Favori", "a") } + ui.apps.map { appEntry(it, "Uygulama", "a") }
+    return HubFeed(tv, recCh, cont, movies, series, chans, icons, tmErr, play, { k -> openKey(k) }, contSeries, contMovies, contChans, appCards)
 }
 
 /** VİTRİN PRO içeriği (1120×630 dp tasarım uzayında). */

@@ -438,6 +438,186 @@ class CoreTest {
         assertEquals(0.5f, orbitScale(560f, 900f), 0.0001f)  // dar ekran: genişlik belirler
         assertEquals(11, LayoutStyles.size); assertEquals("orbit", LayoutStyles.last().id)
         assertEquals("ORBIT • COSMIC", Themes[LayoutStyles.size.let { (it - 1) * PALETTE_COUNT }].title)
+        fun e(t: String, k: String = t) = HubEntry(t, "", "", null, "", 0f, k)
+        fun app(t: String, pkg: String) = HubEntry(t, "Son açılan", "Uygulamalar", null, "", 0f, "app:a:$pkg", pkg)
+        assertEquals(listOf("Diziler", "Filmler", "Kanallar", "Uygulamalar"), OrbitSection.values().map { it.title })
+        val cs = listOf(e("CS1")); val ser = listOf(e("CS1"), e("S2"), e("S3"))   // CS1 hem "devam" hem öneri listesinde: bir kez girer
+        val cm = listOf(e("CM1")); val mov = listOf(e("M1"))
+        val cc = listOf(e("CH0", "ch:0")); val ch = listOf(e("TRT", "ch:1"))
+        val apps = listOf(app("Netflix", "com.netflix"), app("Netflix", "com.netflix"), app("YouTube", "com.yt"))
+        val (a, fa) = orbitPool(OrbitSection.SERIES, cs, ser, cm, mov, cc, ch, apps)
+        assertEquals(listOf("CS1", "S2", "S3"), a.map { it.title }); assertEquals(false, fa)
+        assertEquals(listOf("CM1", "M1"), orbitPool(OrbitSection.MOVIES, cs, ser, cm, mov, cc, ch, apps).first.map { it.title })
+        assertEquals(listOf("CH0", "TRT"), orbitPool(OrbitSection.CHANNELS, cs, ser, cm, mov, cc, ch, apps).first.map { it.title })
+        assertEquals(listOf("Netflix", "YouTube"), orbitPool(OrbitSection.APPS, cs, ser, cm, mov, cc, ch, apps).first.map { it.title })   // aynı uygulama iki kez girmez
+        // bölümde içerik yoksa tüm bölümlere düşer ve bunu bildirir
+        val (f, ff) = orbitPool(OrbitSection.SERIES, emptyList(), emptyList(), cm, mov, cc, ch, apps)
+        assertEquals(true, ff); assertEquals(listOf("CM1", "CH0", "M1", "TRT", "Netflix", "YouTube"), f.map { it.title })
+        val (none, fn) = orbitPool(OrbitSection.MOVIES, emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+        assertEquals(true, fn); assertEquals(0, none.size)
+        // aynı uygulama hem film hem dizi rafında olsa da bir kez girer
+        val app1 = HubEntry("Netflix", "Filmleri aç", "Uygulamalar", null, "", 0f, "app:m:com.netflix", "com.netflix")
+        val app2 = HubEntry("Netflix", "Dizileri aç", "Uygulamalar", null, "", 0f, "app:s:com.netflix", "com.netflix")
+        assertEquals(1, orbitInterleave(listOf(app1), listOf(app2)).size)
+        assertEquals(listOf("C", "A", "B"), orbitPick(listOf(e("A"), e("B"), e("C")), 2, 4).map { it.title })
+        assertEquals(listOf("B"), orbitPick(listOf(e("A"), e("B")), 3, 1).map { it.title })
+        assertEquals(emptyList<HubEntry>(), orbitPick(emptyList(), 0, 4))
+        assertEquals(listOf(1), orbitSlotIdx(1)); assertEquals(listOf(0, 2), orbitSlotIdx(2)); assertEquals(listOf(0, 1, 2, 3), orbitSlotIdx(9)); assertEquals(emptyList<Int>(), orbitSlotIdx(0))
+        val noon = java.util.Calendar.getInstance().apply { set(2026, java.util.Calendar.JUNE, 1, 12, 0, 0); set(java.util.Calendar.MILLISECOND, 0) }.timeInMillis
+        assertEquals(0.5f, dayFrac(noon, noon), 0.001f)
+        assertEquals(0f, dayFrac(noon - 86_400_000L, noon), 0.0001f)   // dünün anı: 0'a kırpılır
+    }
+
+    @Test fun orbitIsDefaultTheme() {
+        val orbit = LayoutStyles.indexOfFirst { it.id == "orbit" }
+        assertEquals(orbit * PALETTE_COUNT, layoutThemeIndex("orbit", 0))
+        assertEquals(orbit * PALETTE_COUNT + 3, layoutThemeIndex("orbit", 9 * PALETTE_COUNT + 3))   // VİTRİN PRO'daki renk korunur
+        assertEquals("orbit", Themes[layoutThemeIndex("orbit", 77)].layout)
+        assertEquals(hubThemeIndex(5), layoutThemeIndex("hub", 5))
+    }
+
+    @Test fun goldParse() {
+        assertEquals(6206.24, parseGold("""{"xau":{"price":6206.24,"currency":"TRY","unit":"gram"},"spot_usd_oz":4300.5}""")!!, 0.0001)
+        assertEquals(null, parseGold("""{"spot_usd_oz":4300.5}"""))
+        assertEquals(null, parseGold("""{"xau":{"price":0}}"""))
+        assertEquals("6206,24", goldText(6206.24))
+    }
+
+    private val sh = listOf(
+        GhAsset("SmartTube_stable_32.80_arm64-v8a.apk", 1, "https://github.com/x/a.apk", ""),
+        GhAsset("SmartTube_stable_32.80_armeabi-v7a.apk", 1, "https://github.com/x/b.apk", ""),
+        GhAsset("SmartTube_stable_32.80_universal.apk", 1, "https://github.com/x/c.apk", ""),
+        GhAsset("SmartTube_stable_32.80_x86.apk", 1, "https://github.com/x/d.apk", ""),
+        GhAsset("SmartTube_beta_32.80_arm64-v8a.apk", 1, "https://github.com/x/e.apk", ""),
+        GhAsset("app-debug.apk", 1, "https://github.com/x/f.apk", ""),
+        GhAsset("notes.txt", 1, "https://github.com/x/g.txt", "")
+    )
+
+    @Test fun marketPickApk() {
+        assertEquals("SmartTube_stable_32.80_arm64-v8a.apk", pickApk(sh, listOf("arm64-v8a", "armeabi-v7a"), "stable")!!.name)
+        assertEquals("SmartTube_stable_32.80_armeabi-v7a.apk", pickApk(sh, listOf("armeabi-v7a"), "stable")!!.name)
+        assertEquals("SmartTube_stable_32.80_x86.apk", pickApk(sh, listOf("x86_64", "x86"), "stable")!!.name)
+        assertEquals("SmartTube_stable_32.80_universal.apk", pickApk(sh, listOf("mips"), "stable")!!.name)
+        assertEquals(null, pickApk(listOf(GhAsset("a-debug.apk", 1, "https://github.com/a", ""), GhAsset("b.zip", 1, "https://github.com/b", "")), listOf("arm64-v8a")))
+        assertEquals("tek.apk", pickApk(listOf(GhAsset("tek.apk", 1, "https://github.com/t", "")), listOf("arm64-v8a"))!!.name)
+        assertEquals(null, pickApk(listOf(GhAsset("tek.apk", 1, "http://github.com/t", "")), listOf("arm64-v8a")))   // https değil
+        assertEquals("arm64-v8a", nameAbi("x_arm64-v8a.apk")); assertEquals("x86_64", nameAbi("x_x86_64.apk")); assertEquals(null, nameAbi("latest-release.apk"))
+    }
+
+    @Test fun marketReleaseAndVersions() {
+        val r = parseGhRelease("""{"tag_name":"32.80s","assets":[{"name":"a.apk","size":5,"browser_download_url":"https://github.com/a.apk","digest":null},{"name":"b.apk","size":6,"browser_download_url":"https://github.com/b.apk","digest":"sha256:ab12"}]}""")!!
+        assertEquals("32.80s", r.tag); assertEquals(2, r.assets.size); assertEquals("", r.assets[0].digest); assertEquals("sha256:ab12", r.assets[1].digest)
+        assertEquals(null, parseGhRelease("{}")); assertEquals(null, parseGhRelease("bozuk"))
+        assertEquals("32.80", normVer("32.80s")); assertEquals("1.2.3", normVer("v1.2.3-beta")); assertEquals("", normVer("yok"))
+        assertEquals(false, hasNewer("32.80s", "32.80")); assertEquals(true, hasNewer("32.81s", "32.80")); assertEquals(false, hasNewer("", "1.0")); assertEquals(false, hasNewer("v2", "bozuk"))
+        assertEquals(true, digestOk("", "abc")); assertEquals(true, digestOk("sha256:ABC", "abc")); assertEquals(false, digestOk("sha256:abd", "abc"))
+        assertEquals(true, trustedHost("github.com")); assertEquals(true, trustedHost("release-assets.githubusercontent.com")); assertEquals(false, trustedHost("evilgithub.com")); assertEquals(false, trustedHost("github.com.evil.io"))
+    }
+
+    @Test fun marketCatalogSane() {
+        assertEquals(MarketCatalog.size, MarketCatalog.map { it.id }.toSet().size)
+        assertEquals(MarketCatalog.size, MarketCatalog.map { it.pkg }.toSet().size)
+        MarketCatalog.forEach { a ->
+            assertEquals(a.id, true, a.cat in MarketCats)
+            assertEquals(a.id, true, a.repo.isNotBlank() || a.play)
+            assertEquals(a.id, true, a.repo.isBlank() || Regex("[\\w.-]+/[\\w.-]+").matches(a.repo))
+            assertEquals(a.id, true, Regex("[a-z][a-z0-9_]*(\\.[a-zA-Z0-9_]+)+").matches(a.pkg))
+        }
+        // Her paket adı manifest <queries> içinde olmalı; yoksa "kurulu" durumu okunamaz.
+        val mf = listOf("src/main/AndroidManifest.xml", "app/src/main/AndroidManifest.xml").map { java.io.File(it) }.first { it.exists() }.readText()
+        MarketCatalog.forEach { a -> assertEquals(a.pkg, true, mf.contains("<package android:name=\"" + a.pkg + "\"")) }
+    }
+
+    @Test fun marketFilterAndStatus() {
+        val all = MarketCatalog
+        assertEquals(all.size, filterMarket(all, "Tümü", "", emptySet()).size)
+        assertEquals(true, filterMarket(all, "Oyun", "", emptySet()).all { it.cat == "Oyun" })
+        assertEquals(listOf("vlc"), filterMarket(all, "Tümü", "videolan", emptySet()).map { it.id })
+        assertEquals(listOf("smarttube"), filterMarket(all, "Kurulu", "", setOf("org.smarttube.stable")).map { it.id })
+        assertEquals(listOf("lemuroid"), filterMarket(all, "Tümü", "retro lemu", emptySet()).map { it.id })
+        val a = all.first { it.id == "vlc" }
+        assertEquals("Video • GPL-2.0 • TV uyumlu", marketStatus(a, null, null, MSt()))
+        assertEquals("Kurulu • v3.6", marketStatus(a, 1L to "3.6", null, MSt()))
+        assertEquals("Güncelleme var (3.7)", marketStatus(a, 1L to "3.6", "3.7", MSt()))
+        assertEquals("İndiriliyor %42", marketStatus(a, null, null, MSt(MPhase.DOWNLOADING, 0.42f)))
+        assertEquals("Başarısız: hata", marketStatus(a, null, null, MSt(MPhase.FAILED, 0f, "hata")))
+    }
+
+    @Test fun game2048() {
+        assertEquals(listOf(4, 4, 0, 0), slideRow(intArrayOf(2, 2, 2, 2)).first.toList()); assertEquals(8, slideRow(intArrayOf(2, 2, 2, 2)).second)
+        assertEquals(listOf(4, 4, 0, 0), slideRow(intArrayOf(2, 0, 2, 4)).first.toList())
+        assertEquals(listOf(8, 8, 0, 0), slideRow(intArrayOf(4, 4, 8, 0)).first.toList())
+        assertEquals(listOf(4, 2, 0, 0), slideRow(intArrayOf(2, 2, 2, 0)).first.toList())   // bir kez birleşir
+        val b = IntArray(16); b[0] = 2; b[1] = 2; b[5] = 4
+        assertEquals(listOf(4, 0, 0, 0), slide2048(b, 0).first.take(4)); assertEquals(4, slide2048(b, 0).second)
+        assertEquals(listOf(0, 0, 0, 4), slide2048(b, 2).first.take(4))
+        val up = slide2048(b, 1).first; assertEquals(2, up[0]); assertEquals(2, up[1]); assertEquals(4, up[5])
+        val dn = slide2048(b, 3).first; assertEquals(2, dn[12]); assertEquals(4, dn[13])
+        assertEquals(true, slide2048(IntArray(16), 0).first.contentEquals(IntArray(16)))
+        val full = IntArray(16) { if ((it / 4 + it % 4) % 2 == 0) 2 else 4 }
+        assertEquals(false, canMove2048(full)); assertEquals(true, canMove2048(b))
+        val sp = spawn2048(IntArray(16), java.util.Random(1)); assertEquals(1, sp.count { it != 0 }); assertEquals(true, sp.first { it != 0 } in listOf(2, 4))
+        assertEquals(full.toList(), spawn2048(full, java.util.Random(1)).toList())
+    }
+
+    @Test fun gameSnake() {
+        val r = java.util.Random(7)
+        var s = snakeNew(20, 12, r)
+        assertEquals(3, s.body.size); assertEquals(2, s.dir); assertEquals(true, s.food !in s.body)
+        val head = s.body[0]
+        s = snakeStep(s.copy(food = 0), 2, r); assertEquals(head + 1, s.body[0]); assertEquals(3, s.body.size)
+        assertEquals(s.dir, snakeTurn(s.dir, 0))   // ters yön yok sayılır
+        assertEquals(1, snakeTurn(2, 1))
+        // yem: uzar ve 10 puan
+        val e = snakeStep(s.copy(food = s.body[0] + 1), 2, r); assertEquals(4, e.body.size); assertEquals(10, e.score); assertEquals(true, e.food !in e.body)
+        // duvar
+        val wall = SnakeState(5, 5, listOf(4, 3, 2), 2, 24, 0, true); assertEquals(false, snakeStep(wall, 2, r).alive)
+        // kendine çarpma
+        val self = SnakeState(5, 5, listOf(12, 13, 8, 7, 6, 11), 3, 24, 0, true)
+        // baş 12 (2,2) aşağı → 17 boş; sola dön → 11 gövdede (kuyruk 11 ilerleyince boşalır, çarpmaz)
+        assertEquals(true, snakeStep(self, 0, r).alive)
+        val self2 = SnakeState(5, 5, listOf(12, 13, 8, 7, 11, 16, 15), 1, 24, 0, true)   // baş 12, yukarı=7 gövdede
+        assertEquals(false, snakeStep(self2, 1, r).alive)
+        assertEquals(170, snakeDelay(0)); assertEquals(160, snakeDelay(50)); assertEquals(70, snakeDelay(10_000))
+        assertEquals(-1, snakeFood(4, listOf(0, 1, 2, 3), r))
+    }
+
+    @Test fun gameBlocks() {
+        BLOCK_SHAPES.forEachIndexed { i, c ->
+            assertEquals(4, c.size)
+            var cur = c; repeat(4) { cur = rotateCells(cur) }
+            assertEquals(c.sortedWith(compareBy({ it.second }, { it.first })), cur.sortedWith(compareBy({ it.second }, { it.first })))
+            for (r in 0..3) { val p = pieceCells(i, r); assertEquals(4, p.size); assertEquals(0, p.minOf { it.first }); assertEquals(0, p.minOf { it.second }) }
+        }
+        assertEquals(4, pieceCells(0, 0).maxOf { it.first } + 1); assertEquals(4, pieceCells(0, 1).maxOf { it.second } + 1)   // I yatay/dikey
+        val empty = IntArray(BW * BH)
+        assertEquals(true, blockFits(empty, 0, 0, 0, 0)); assertEquals(false, blockFits(empty, 0, 0, -1, 0)); assertEquals(false, blockFits(empty, 0, 0, 7, 0))
+        assertEquals(false, blockFits(empty, 0, 0, 0, BH))
+        val r = java.util.Random(3)
+        val s0 = BlockState(empty, 0, 0, 3, 0, 1, 0, 0, false)
+        assertEquals(2, blockMove(s0, -1).px); assertEquals(0, blockMove(s0.copy(px = 0), -1).px)
+        assertEquals(1, blockRotate(s0).rot)
+        // sert bırakma: boş tahtada yatay I en alt satırı doldurur
+        val hd = blockHardDrop(s0, r); assertEquals(4, hd.board.count { it != 0 }); assertEquals(true, (BH - 1) * BW + 3 in hd.board.indices.filter { hd.board[it] != 0 }); assertEquals(2 * (BH - 1), hd.score)
+        // satır silme: alt satırda 0..3 boş, yatay I oraya oturur
+        val b = IntArray(BW * BH); for (x in 4 until BW) b[(BH - 1) * BW + x] = 3
+        val lk = blockLock(BlockState(b, 0, 0, 0, BH - 1, 2, 0, 0, false), r)
+        assertEquals(1, lk.lines); assertEquals(100, lk.score); assertEquals(0, lk.board.count { it != 0 }); assertEquals(2, lk.shape)
+        // üstte kalan bloklar aşağı kayar
+        val b2 = b.copyOf(); b2[(BH - 2) * BW + 9] = 5
+        val lk2 = blockLock(BlockState(b2, 0, 0, 0, BH - 1, 2, 0, 0, false), r); assertEquals(5, lk2.board[(BH - 1) * BW + 9])
+        // doluyken yeni parça sığmıyorsa oyun biter
+        val top = IntArray(BW * BH) { if (it < BW * 3 && it % BW != 9) 1 else 0 }   // satırlar tam dolu değil: silinmez
+        assertEquals(true, blockLock(BlockState(top, 1, 0, 0, 5, 0, 0, 0, false), r).over)
+        assertEquals(700, blockDelay(0)); assertEquals(640, blockDelay(10)); assertEquals(100, blockDelay(1000))
+    }
+
+    @Test fun orbitLogic() {
+        assertEquals(1f, orbitScale(1120f, 630f), 0.0001f)
+        assertEquals(1f, orbitScale(1400f, 630f), 0.0001f)   // geniş ekran: yükseklik belirler
+        assertEquals(0.5f, orbitScale(560f, 900f), 0.0001f)  // dar ekran: genişlik belirler
+        assertEquals(11, LayoutStyles.size); assertEquals("orbit", LayoutStyles.last().id)
+        assertEquals("ORBIT • COSMIC", Themes[LayoutStyles.size.let { (it - 1) * PALETTE_COUNT }].title)
         fun e(t: String, sub: String = "", g: String = "", k: String = t) = HubEntry(t, sub, g, null, "", 0f, k)
         assertEquals(true, moodMatches(OrbitMood.SPORT, e("beIN SPORTS 1")))
         assertEquals(true, moodMatches(OrbitMood.FAMILY, e("Pamuk Prenses", g = "ÇOCUK")))

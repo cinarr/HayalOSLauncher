@@ -1,3 +1,10 @@
+## 8.34.0 — 2026-12-14
+### Yenilikler
+- ORBIT alt çipleri artık Türkçe içerik bölümleri: Diziler, Filmler, Kanallar, Uygulamalar. Hangi çip seçilirse seçilsin ekran aynı kalır, yalnızca kartlar o bölümün içeriğiyle değişir
+- Her bölümde kartlar en son kalınan yerden başlar: Diziler/Filmler'de izlemeye devam edilenler, Kanallar'da son izlenen kanallar, Uygulamalar'da son açılan ve favori uygulamalar; ardından öneriler gelir. Seçili bölüm hatırlanır
+- Bölümde hiç içerik yoksa tüm bölümlerin içeriği gösterilir ve bu altta yazılır
+- Alt yazı artık "Diziler • 12 içerik" gibi gerçek sayıyı gösterir (önceki "Ruh hali" yazısı kaldırıldı)
+
 ## 8.33.1 — 2026-12-14
 ### Düzeltmeler
 - ORBIT renkleri referans görselden ölçülen piksel değerlerine yaklaştırıldı: dış halka artık buzlu cam gibi arkadaki ışımayı yansıtır (solda turkuaz, sağda pembe), merkez halkaların arası mor ışıklı, arka plan lacivert-mor, ses küresi inci tonlu
