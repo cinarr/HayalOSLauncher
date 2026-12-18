@@ -149,6 +149,12 @@ private fun chipLook(key: String, label: String): ChipLook = when (key) {
 
 private enum class Panel { NONE, CHANNELS, TOOLS, LIBRARY, INFO }
 
+private fun liveActivity(c0: android.content.Context): androidx.activity.ComponentActivity? {
+    var c: android.content.Context? = c0
+    while (c is android.content.ContextWrapper) { if (c is androidx.activity.ComponentActivity) return c; c = c.baseContext }
+    return null
+}
+
 /** Uyku zamanlayıcısı seçenekleri (dakika; 0 kapalı). */
 val sleepOptions = listOf(0, 15, 30, 60, 90)
 
@@ -304,7 +310,7 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val h = LocalTheme.current.hues
-    val act = remember { ctx.findActivity() }
+    val act = remember { liveActivity(ctx) }
     var cur by remember { mutableStateOf(start) }
     var cat by remember { mutableStateOf(initialCat(startGroup, start)) }
     var mode by remember { mutableStateOf(if (initialCat(startGroup, start) == CAT_FAV_RADIO) ChKind.RADIO else kindOf(start)) }
@@ -527,9 +533,9 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
                             }
                             Spacer(Modifier.width(19.dp))
                             Column {
-                                Tx("HAYALOS", 27f, Color.White, FontWeight.Bold, Modifier.height(28.dp), spacing = 0.4f)
+                                Tx("HAYALOS", 29f, Color.White, FontWeight.Bold, Modifier.height(28.dp), spacing = 0.4f)
                                 Spacer(Modifier.height(2.dp))
-                                Tx("TV • FİLM • DİZİ", 13f, Color(0xFFC5D7EF), FontWeight.Medium, Modifier.height(15.dp), spacing = 3.2f)
+                                Tx("TV • FİLM • DİZİ", 13f, Color(0xFFC5D7EF), FontWeight.Medium, Modifier.height(15.dp), spacing = 2.5f)
                             }
                         }
                         // Üst orta: yayın akışı
@@ -539,13 +545,13 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
                             Column(Modifier.offset(x = 57.dp, y = 14.dp)) {
                                 Tx(cur.name, 14.5f, Color.White, FontWeight.SemiBold, Modifier.width(76.dp).height(16.dp))
                                 Spacer(Modifier.height(2.dp))
-                                Tx("YAYIN AKIŞI", 10f, Muted, FontWeight.Normal, Modifier.height(12.dp), spacing = 0.3f)
+                                Tx("YAYIN AKIŞI", 10.5f, Muted, FontWeight.Normal, Modifier.height(12.dp), spacing = 0.4f)
                             }
                             if (nowP != null || ups.isNotEmpty()) {
                                 Box(Modifier.offset(x = 136.dp, y = 12.dp).width(1.dp).height(35.dp).background(Color(0x33FFFFFF)))
                                 Column(Modifier.offset(x = 154.dp, y = 10.dp).width(126.dp)) {
                                     Tx("ŞİMDİ:", 12f, PurpleNow, FontWeight.Bold, Modifier.height(14.dp), spacing = 0.3f)
-                                    Tx(nowP?.title ?: "Program bilgisi yok", 14.5f, Color.White, FontWeight.SemiBold, Modifier.height(18.dp))
+                                    Tx(nowP?.title ?: "Program bilgisi yok", 14f, Color.White, FontWeight.SemiBold, Modifier.height(18.dp))
                                     Spacer(Modifier.height(2.dp))
                                     Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x59FFFFFF))) {
                                         if (nowP != null) Box(Modifier.fillMaxWidth(progressOf(nowP, now)).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(Brush.horizontalGradient(listOf(Color(0xFF8E58E1), Color(0xFF4FC3E8)))))
@@ -556,7 +562,7 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
                                 ups.forEachIndexed { i, pr ->
                                     Column(Modifier.offset(x = xs[i], y = 14.dp).width(146.dp)) {
                                         Tx(hhmm.format(Date(pr.start)), 12f, Muted, FontWeight.Normal, Modifier.height(14.dp))
-                                        Tx(pr.title, 14f, Color.White, FontWeight.Medium, Modifier.height(17.dp))
+                                        Tx(pr.title, 13.5f, Color.White, FontWeight.Medium, Modifier.height(17.dp))
                                     }
                                     if (i < ups.lastIndex) Column(Modifier.offset(x = xs[i] + 154.dp, y = 22.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) { repeat(3) { Box(Modifier.size(3.dp).clip(CircleShape).background(Color(0x66FFFFFF))) } }
                                 }
@@ -684,7 +690,7 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
                                     Row(Modifier.then(if (sel) Modifier.background(PillSel).border(1.dp, Color(0x59FFFFFF), RoundedCornerShape(9.dp)) else Modifier).fillMaxHeight().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                                         Icon(icon, null, tint = if (sel || f) Color.White else Color(0xB3FFFFFF), modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
-                                        Tx(m.title, 15f, if (sel || f) Color.White else Color(0xB3FFFFFF), FontWeight.SemiBold, spacing = 0.4f)
+                                        Tx(m.title, 15f, if (sel || f) Color.White else Color(0xB3FFFFFF), FontWeight.SemiBold, spacing = 0.1f)
                                     }
                                 }
                             }
@@ -706,8 +712,8 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
                                         ) {
                                             Icon(if (c.key == CAT_ALL) Icons.Rounded.GridView else lk.vec, null, tint = if (sel) Color.White else if (c.key == CAT_ALL) Color(0xFFDDE8F5) else lk.icon, modifier = Modifier.size(18.dp))
                                             Spacer(Modifier.width(8.dp))
-                                            Tx(c.label, 15f, if (sel) Color(0xFFEAFFFF) else Color.White, FontWeight.Medium, Modifier.widthIn(max = 150.dp))
-                                            if (c.count >= 0) { Spacer(Modifier.width(7.dp)); Tx(c.count.toString(), 15f, if (sel) Color(0xFFA2EDFF) else Color(0xFF8FA1B7), FontWeight.Normal) }
+                                            Tx(c.label, 16f, if (sel) Color(0xFFEAFFFF) else Color.White, FontWeight.Medium, Modifier.widthIn(max = 150.dp))
+                                            if (c.count >= 0) { Spacer(Modifier.width(7.dp)); Tx(c.count.toString(), 16f, if (sel) Color(0xFFA2EDFF) else Color(0xFF8FA1B7), FontWeight.Normal) }
                                         }
                                     }
                                 }
@@ -731,8 +737,8 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
                                                 Spacer(Modifier.height(8.dp))
                                                 ChMark(c, 66.dp, 30.dp, 14f)
                                                 Spacer(Modifier.height(3.dp))
-                                                Tx(c.name, 12f, CardName, FontWeight.SemiBold, Modifier.padding(horizontal = 4.dp).height(14.dp), align = TextAlign.Center)
-                                                Tx(cardSub(channelNumber(all, c), c), 10f, CardSub, FontWeight.Normal, Modifier.height(12.dp), align = TextAlign.Center)
+                                                Tx(c.name, 12.5f, CardName, FontWeight.SemiBold, Modifier.padding(horizontal = 4.dp).height(14.dp), align = TextAlign.Center)
+                                                Tx(cardSub(channelNumber(all, c), c), 11f, CardSub, FontWeight.Normal, Modifier.height(12.dp), align = TextAlign.Center)
                                             }
                                             if (c.url in favs) Icon(Icons.Rounded.Star, null, tint = Color(0xFFFBB94B), modifier = Modifier.align(Alignment.TopEnd).padding(3.dp).size(11.dp))
                                         }
@@ -765,7 +771,7 @@ fun LiveTvPlayer(all: List<Channel>, start: Channel, startGroup: String, onExit:
                                     }, plain = true) { f ->
                                         Row(Modifier.fillMaxHeight().padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                                             Icon(Icons.Rounded.AspectRatio, null, tint = if (f) Color.White else CtrlTint, modifier = Modifier.size(22.dp))
-                                            if (asp.isNotEmpty()) { Spacer(Modifier.width(8.dp)); Tx(asp, 15f, CtrlText, FontWeight.Medium) }
+                                            if (asp.isNotEmpty()) { Spacer(Modifier.width(8.dp)); Tx(asp, 16f, CtrlText, FontWeight.Medium) }
                                         }
                                     }
                                     OsdBtn(if (cur.url in favs) Icons.Rounded.Star else Icons.Rounded.StarBorder, tint = if (cur.url in favs) Color(0xFFFBB94B) else CtrlTint) { Iptv.toggleFav(ctx, cur.url); note = if (cur.url in Iptv.favs) "Favorilere eklendi" else "Favoriden çıkarıldı" }
@@ -804,7 +810,7 @@ private fun SideTab(label: String, icon: ImageVector, onClick: () -> Unit) {
         Column(Modifier.fillMaxWidth().background(TabFill).border(1.dp, TabEdge, RoundedCornerShape(14.dp)).padding(top = 12.dp, bottom = 13.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, null, tint = if (f) Color.White else TabInk, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(11.dp))
-            Tx(label, 12f, if (f) Color.White else TabInk, FontWeight.Medium, Modifier.vertical().rotate(-90f), spacing = 1.2f)
+            Tx(label, 12f, if (f) Color.White else TabInk, FontWeight.Medium, Modifier.vertical().rotate(-90f), spacing = 1.0f)
         }
     }
 }

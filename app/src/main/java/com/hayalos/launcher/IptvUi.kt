@@ -66,7 +66,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-internal fun Context.findActivity(): androidx.activity.ComponentActivity? {
+private fun Context.findActivity(): androidx.activity.ComponentActivity? {
     var c: Context? = this
     while (c is ContextWrapper) { if (c is androidx.activity.ComponentActivity) return c; c = c.baseContext }
     return null
